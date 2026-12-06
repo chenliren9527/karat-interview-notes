@@ -74,7 +74,7 @@
 
 ## 0.1  20 + 30 的结构
 
-*表 0-1  Backend 评估结构*
+*清单 0-1  Backend 评估结构*
 
 - **System Design – Breadth**
   - 时长：20 min
@@ -94,7 +94,7 @@
 
 ## 0.2  评分维度与时间分配
 
-*表 0-2  评分维度与动作*
+*清单 0-2  评分维度与动作*
 
 - **问题理解**
   - 面试官在看什么：有没有澄清输入输出、规模、边界
@@ -126,7 +126,7 @@
 
 ## 0.3  备考计划
 
-*表 0-3  按剩余时间选择路线*
+*清单 0-3  按剩余时间选择路线*
 
 - **14 天**
   - 路线：完整版
@@ -142,7 +142,7 @@
 
 S = System Design，R = Real-World Coding；A/B/C 是原有算法题，已降为第 3 章速查。
 
-*表 0-4  v3.0 题库索引*
+*清单 0-4  v3.0 题库索引*
 
 - **S1** — 题目：API design & idempotency · 类型：设计 · 核心考点：REST、分页、幂等键、错误模型 · 小节：1.2
 - **S2** — 题目：DB schema & index · 类型：设计 · 核心考点：复合索引、N+1、EXPLAIN · 小节：1.3
@@ -174,7 +174,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 ## 1.1  3 分钟答题框架
 
-*表 1-1  System Design 3 分钟结构*
+*清单 1-1  System Design 3 分钟结构*
 
 - **0–20s**
   - 段落：Clarify
@@ -221,9 +221,9 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > “Partners need to page through their payments. How would you design the list endpoint — and why not just use offset?”
 >
-> **→** 用 cursor/keyset：返回 `nextCursor`，查询 `where (created_at, id) < (:createdAt, :id)` 直接走 `(created_at, id)` 复合索引；默认 limit、硬上限 100。offset 深页要先扫掉前 N 行，并发写入还会漏页/重页，只适合小数据或后台导出。
+> **→** 用 cursor/keyset：返回 `nextCursor`，查询 `where tenant_id = :t and (created_at, id) < (:createdAt, :id)`，索引建 `(tenant_id, created_at, id)`；默认 limit、硬上限 100。offset 深页要先扫掉前 N 行，并发写入还会漏页/重页，只适合小数据或后台导出。
 >
-> **EN｜** Use cursor pagination: return a `nextCursor` and query `where (created_at, id) < (:createdAt, :id)`, which the `(created_at, id)` index serves directly, with a default limit and a hard cap. Offset gets slower as pages go deep and skips or repeats rows under concurrent writes — fine for small data or exports, not for a partner-facing list.
+> **EN｜** Use cursor pagination: return a `nextCursor` and query `where tenant_id = :t and (created_at, id) < (:createdAt, :id)`, which the `(tenant_id, created_at, id)` index serves directly, with a default limit and a hard cap. Offset gets slower as pages go deep and skips or repeats rows under concurrent writes — fine for small data or exports, not for a partner-facing list.
 >
 > “We add fields every month and partners integrate once. How do you ship changes without breaking them?”
 >
@@ -251,9 +251,9 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 - **重试时如何保证不重复扣款？**
 
-> **→** `Idempotency-Key` 落库 + 唯一索引 `(tenant_id, idempotency_key)`：先查，已成功就返回同一个 `paymentId`；没查到就插 PENDING 再扣款；插入撞唯一键说明是并发重试，回查已有记录返回。关键是唯一索引兜底，而不是“先查后插”；代价是多一次回查和一张带 TTL 的幂等表。
+> **→** `Idempotency-Key` 落库 + 唯一索引 `(tenant_id, idempotency_key)`：先查，已成功就返回同一个 `paymentId`；没查到就插 PENDING 再扣款；插入撞唯一键说明是并发重试，回查已有记录返回。先查只是少写一次，正确性靠唯一索引兜底——并发下两个请求都可能查不到，最终靠撞键回查收敛；代价是多一次回查和一张带 TTL 的幂等表。
 >
-> **EN｜** Store the client's `Idempotency-Key` and put a unique index on `(tenant_id, idempotency_key)`. If the record already succeeded, return the same `paymentId`; otherwise insert a PENDING row and charge; if the insert hits the unique key, another retry won the race — read that row and return it. The unique index, not a read-then-write check, is the real guard; the cost is one extra lookup plus a TTL table of idempotency records.
+> **EN｜** Store the client's `Idempotency-Key` and put a unique index on `(tenant_id, idempotency_key)`. If the record already succeeded, return the same `paymentId`; otherwise insert a PENDING row and charge; if the insert hits the unique key, another retry won the race — read that row and return it. A pre-check only saves a write; the unique index is the real guard — under concurrency both requests can miss, and the duplicate-key re-read is what converges. The cost is one extra lookup plus a TTL table of idempotency records.
 
 - **offset 分页为什么慢？keyset 怎么实现？**
 
@@ -279,9 +279,9 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “Here's the query: the latest 20 ACTIVE policies for one tenant. Design the table and the index, and explain why the index makes it fast.”
 >
-> **→** 表带 `tenant_id`、`status`、`created_at`；建 `(tenant_id, status, created_at)` 复合索引：两个等值列先缩小范围，`created_at` 直接有序取 20 行，不排序、可覆盖。
+> **→** 表带 `tenant_id`、`status`、`created_at`；建 `(tenant_id, status, created_at)` 复合索引：两个等值列先缩小范围，`created_at` 直接有序取 20 行，不用排序；只有查询列都在索引里才叫覆盖，取保单明细则回表 20 次。
 >
-> **EN｜** Put `tenant_id`, `status` and `created_at` on the table and index `(tenant_id, status, created_at)`. The equality columns narrow the set and `created_at` returns the first 20 rows already ordered — no sort, and a covering index avoids the table lookup.
+> **EN｜** Put `tenant_id`, `status` and `created_at` on the table and index `(tenant_id, status, created_at)`. The equality columns narrow the set and `created_at` returns the first 20 rows already ordered — no sort; it is a covering index only if every selected column is in the index — otherwise the detail columns mean 20 table lookups.
 >
 > “This query is fine in staging and slow in production. Look at the plan — what would you change?”
 >
@@ -381,7 +381,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > **→** 不追求强一致：写路径“更新 DB → 删缓存”，删除失败进消息重试；再用 CDC 订阅 binlog 异步删一遍兜底；读回源时带版本号，旧版本不回填。关键读（余额、保单状态）绕过缓存直读主库，其余接受秒级陈旧，并监控命中率与回源 QPS。
 >
-> **EN｜** I would not promise strong consistency: the write path is update-then-delete, a failed delete goes to a retry queue, and CDC on the binlog does a second delete as a safety net; values carry a version so a stale read cannot overwrite a newer one. Balance and policy-status reads bypass the cache, everything else tolerates sub-second staleness, and I would watch hit rate and origin QPS.
+> **EN｜** I would not promise strong consistency: the write path is update-then-delete, a failed delete goes to a retry queue, and CDC on the binlog does a second delete as a safety net; values carry a version so a stale read cannot overwrite a newer one. Balance and policy-status reads bypass the cache, everything else tolerates a few seconds of staleness, and I would watch hit rate and origin QPS.
 
 > **English answer（可直接背）**
 >
@@ -425,9 +425,9 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 - **如何避免重复消费？**
 
-> **→** 按 at-least-once 设计：消费端用 `event_id` 或业务唯一键建去重表/唯一索引，与业务写入放在同一本地事务；或用状态机条件更新（`update ... where status = 'PENDING'`）保证只推进一次。Redis `setnx` 只能当快速挡板，进程重启就失效，不能替代持久化去重。
+> **→** 按 at-least-once 设计：消费端用 `event_id` 或业务唯一键建去重表/唯一索引，与业务写入放在同一本地事务；或用状态机条件更新（`update ... where status = 'PENDING'`）保证只推进一次。Redis `setnx` 只能当尽力而为的挡板——它和业务写入不在同一事务，Redis 重启、主从切换或内存淘汰后可能丢键，不能替代持久化去重。
 >
-> **EN｜** Design for at-least-once: the consumer keeps a dedup table or unique index keyed by `event_id` or the business key, written in the same local transaction as the business change; or it uses a state machine with a conditional update (`update ... where status = 'PENDING'`) so it only advances once. A Redis `setnx` is only a fast first line — it is lost on restart and cannot replace durable deduplication.
+> **EN｜** Design for at-least-once: the consumer keeps a dedup table or unique index keyed by `event_id` or the business key, written in the same local transaction as the business change; or it uses a state machine with a conditional update (`update ... where status = 'PENDING'`) so it only advances once. A Redis `setnx` is a best-effort first line of defence — it is not in the same transaction as the business write, so a restart, failover or eviction can lose the key; it cannot replace durable deduplication.
 
 - **消息积压怎么办？**
 
@@ -627,9 +627,9 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “How would you authenticate and authorize partners calling this API, and how do you revoke access quickly?”
 >
-> **→** 认证用 OAuth2 client credentials 或 mTLS，短 TTL token + refresh；授权按 scope/RBAC 在服务端判定；撤销靠短 TTL、`jti` 黑名单或 `token_version`。
+> **→** 机器对机器用 OAuth2 client credentials——access token 短 TTL，过期用同一 client 重新申请，**没有 refresh token**（RFC 6749 §4.4），或 mTLS；授权按 scope/RBAC 在服务端判定；撤销靠短 TTL、`jti` 黑名单或 `token_version`。
 >
-> **EN｜** Authenticate with OAuth2 client credentials or mTLS, using short-lived tokens plus refresh. Authorize with scopes or RBAC on the server, and revoke via short TTLs plus a `jti` denylist or a per-client token version.
+> **EN｜** For machine-to-machine, use OAuth2 client credentials — a short-lived access token re-requested by the same client, with no refresh token (RFC 6749 §4.4) — or mTLS. Authorize with scopes or RBAC on the server, and revoke via short TTLs plus a `jti` denylist or a per-client token version.
 >
 > “A partner changes the policy id in the URL and sees another tenant's data. How do you prevent that?”
 >
@@ -807,9 +807,9 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “We expect a hundred million daily users next year. Walk me through your capacity estimate.”
 >
-> **→** `QPS = DAU × 人均请求 / 86400 × 峰值系数`：1e8 × 20 / 86400 ≈ 23k 平均，峰值 3–5 倍 → 70k–115k；存储按单条大小 × 日增 × 保留天数 × 副本估，读写分开、按接口估。
+> **→** `QPS = DAU × 人均请求 / 86400 × 峰值系数`：1e8 × 20 / 86400 ≈ 23k 平均，峰值 3–5 倍 → 70k–115k；存储按单条大小 × 日增 × 保留天数 × 副本估；带宽 = 峰值 QPS × 平均响应大小（70k × 2KB ≈ 140MB/s，压缩后更小）。
 >
-> **EN｜** QPS is DAU times requests per user over 86400, times a peak factor: 100M users at 20 requests is about 23k average, and a 3–5x peak makes it 70–115k. Storage is row size times daily volume times retention times replicas; split reads and writes and estimate per endpoint.
+> **EN｜** QPS is DAU times requests per user over 86400, times a peak factor: 100M users at 20 requests is about 23k average, and a 3–5x peak makes it 70–115k. Storage is row size times daily volume times retention times replicas, and bandwidth is peak QPS times average payload — 70k × 2 KB is about 140 MB/s before compression.
 >
 > “How would that number change your design?”
 >
@@ -819,9 +819,9 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > “The request fans out to five services. How do you set a latency budget?”
 >
-> **→** 先定端到端 SLO（如 P99 800ms），按跳分配预算（网关 20、每个服务 50、DB 50），每层超时小于上游剩余预算；用 trace 看哪一跳超支，再砍调用、加缓存或并行化。
+> **→** 先定端到端 SLO（如 P99 800ms）：网关 20 + 5 个服务各 50（并行）+ DB 50 ≈ 320ms，剩余约 480ms 留给重试与抖动；每层超时小于上游剩余预算，用 trace 看哪一跳超支，再砍调用、加缓存或并行化。
 >
-> **EN｜** Start from an end-to-end SLO — say P99 800 ms — then allocate a budget per hop: gateway 20, each service 50, database 50. Set each timeout below the caller's remaining budget, and use traces to see which hop overspends; then cut calls, add caching, or parallelize.
+> **EN｜** Start from an end-to-end SLO — say P99 800 ms. Gateway 20 + five services at 50 each in parallel + database 50 is about 320 ms, leaving roughly 480 ms for retries and jitter; each timeout stays below the caller's remaining budget, and traces show which hop overspends.
 
 **3 分钟答法（中文）**
 
@@ -843,9 +843,9 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 - **1 亿 DAU 的 QPS 怎么估？**
 
-> **→** QPS = DAU × 人均请求 / 86400 × 峰值系数。1e8 × 20 / 86400 ≈ 23k 平均；峰值系数 3–5 → 70k–115k。读写分开估、按接口估，别用平均值掩盖热点；给区间 + 明确假设。
+> **→** QPS = DAU × 人均请求 / 86400 × 峰值系数。先把假设写明（人均 20 次、峰值 3–5 倍），再拆读写：1e8 × 20 / 86400 ≈ 23k 平均，峰值 70k–115k；读靠缓存/副本扛，写才是分片依据。给区间而不是单点。
 >
-> **EN｜** QPS is DAU times requests per user over 86400, scaled by a peak factor. For 100M DAU and 20 requests each, that is about 23k average; a peak factor of 3–5 gives 70–115k. Split reads and writes, estimate per endpoint, state assumptions and give a range.
+> **EN｜** QPS is DAU times requests per user over 86400, scaled by a peak factor. State the assumptions first — 20 requests per user, 3–5x peak — then split reads and writes: 100M × 20 / 86400 is about 23k average and 70–115k at peak; caching and replicas carry the reads, and writes decide sharding. Give a range, not a single number.
 
 - **存储怎么估？**
 
@@ -925,7 +925,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 每套 4 题、每题 5 分钟，练“快速覆盖 + 一个 tradeoff”。可以让朋友随机抽题，也可以自己录音。
 
-*表 1-2  四套 breadth 模拟*
+*清单 1-2  四套 breadth 模拟*
 
 - **A**
   - 题目：限流、分页、缓存失效、幂等
@@ -1021,7 +1021,7 @@ GET  /policies/{id}
 
 ## 2.1  考什么 / 不考什么
 
-*表 2-1  Real-World Coding 的考察边界*
+*清单 2-1  Real-World Coding 的考察边界*
 
 - **考**：读懂现有代码和数据流；**不考**：从零写一个复杂算法
 - **考**：用测试/日志复现问题；**不考**：背 LeetCode 模板
@@ -1032,7 +1032,7 @@ GET  /policies/{id}
 
 ## 2.2  30 分钟工作流
 
-*表 2-2  30 分钟时间分配*
+*清单 2-2  30 分钟时间分配*
 
 - **3–5 min**
   - 动作：读 README、入口、数据模型；跑测试
@@ -1095,9 +1095,9 @@ GET  /policies/{id}
 
 > “Here's a payment service. When clients retry after a timeout we get duplicate charges. Can you reproduce it and fix it?”
 >
-> **→** 先写一条失败测试：同 key 调两次应只有一条记录；修法是加 `Idempotency-Key` + 唯一索引，先查后插，撞键回查。
+> **→** 先写一条失败测试：同 key 调两次应只有一条记录；修法是加 `Idempotency-Key` + `(tenant_id, idempotency_key)` 唯一索引，先查（省一次写），撞键后再开事务回查。
 >
-> **EN｜** First write a failing test: the same key twice must produce one record. Then add the idempotency key with a unique index, read-then-insert, and re-read on the duplicate-key error.
+> **EN｜** First write a failing test: the same key twice must produce one record. Then add the idempotency key with a unique index on `(tenant_id, idempotency_key)`, pre-check to save a write, and re-read in a new transaction on the duplicate-key error.
 
 **现有代码（节选）**
 
@@ -1132,37 +1132,51 @@ public class PaymentService {
 **R1After.java**
 
 ```java
-@Transactional
-public Payment charge(String orderId, String idempotencyKey,
-                      BigDecimal amount) {
-    // 1) 先查：重试直接返回旧结果
-    return repo.findByIdempotencyKey(idempotencyKey)
-        .orElseGet(() -> {
-            Payment p = new Payment(orderId, idempotencyKey,
-                                    amount, "PENDING");
-            try {
-                return repo.saveAndFlush(p);   // 依赖唯一索引
-            } catch (DataIntegrityViolationException e) {
-                // 2) 并发插入冲突：回查已存在的记录
-                return repo.findByIdempotencyKey(idempotencyKey)
-                           .orElseThrow();
-            }
-        });
+@Service
+public class PaymentService {
+    private final PaymentRepository repo;
+    private final TransactionTemplate tx;   // 让插入/回查各自独立事务
+
+    // charge 本身不加 @Transactional：
+    // 唯一键冲突后必须在新事务里回查，否则当前事务已被标记 rollback-only。
+    public Payment charge(Long tenantId, String orderId,
+                          String idempotencyKey, BigDecimal amount) {
+        Payment existing = repo.findByTenantIdAndIdempotencyKey(
+                tenantId, idempotencyKey).orElse(null);   // 1) 快路径
+        if (existing != null) return sameOrConflict(existing, amount);
+
+        try {
+            return tx.execute(status -> repo.saveAndFlush(
+                    new Payment(tenantId, orderId, idempotencyKey,
+                                amount, "PENDING")));     // 2) 唯一索引兜底
+        } catch (DataIntegrityViolationException e) {
+            Payment p = repo.findByTenantIdAndIdempotencyKey(
+                    tenantId, idempotencyKey).orElseThrow();  // 3) 新事务回查
+            return sameOrConflict(p, amount);
+        }
+    }
+
+    private Payment sameOrConflict(Payment p, BigDecimal amount) {
+        if (p.getAmount().compareTo(amount) != 0) {
+            throw new IllegalStateException("409: key reused with different amount");
+        }
+        return p;
+    }
 }
 ```
 
 **补测试**
 
 - 同一 key 调两次：只有一条记录，返回同一个 paymentId。
-- 不同 key：允许两条；金额不一致时返回 409。
+- 同一 key 不同金额：返回 409（实现里比对金额或 request hash）。
 - 并发 10 个同 key 请求：1 个成功插入，其余返回同一条。
-- 数据库唯一索引：`uk_payment_idem (idempotency_key)`。
+- 唯一索引：`uk_payment_idem (tenant_id, idempotency_key)`；并确认冲突回查发生在新事务里（否则 rollback-only）。
 
 > **答案（中文 / English）**
 >
-> 根因是接口没有幂等键，客户端或网关重试会插入新记录。修法是加 `Idempotency-Key` 和唯一索引，先查后插，插入冲突时回查；测试覆盖同 key 重复、并发和金额不一致。
+> 根因是接口没有幂等键，重试会插新记录。修法是加 `Idempotency-Key` 和 `(tenant_id, idempotency_key)` 唯一索引：先查只是省一次写，并发冲突后在新事务里回查；同 key 不同金额返回 409。测试覆盖重复、并发和金额不一致。
 >
-> The root cause is that the endpoint has no idempotency key, so retries insert new rows. I'd add an idempotency key with a unique constraint, return the existing payment on retry, and handle the concurrent insert conflict by re-reading. Tests cover duplicate keys, concurrency and amount mismatch.
+> The root cause is a missing idempotency key, so retries insert new rows. I'd add the key with a unique index on `(tenant_id, idempotency_key)`; the pre-check only saves a write, and on a duplicate-key conflict I re-read in a new transaction. The same key with a different amount returns 409, and tests cover duplicates, concurrency and amount mismatch.
 
 ## 2.7  R2  交易 API：均值 + 分页（Transaction API: average + pagination）
 
@@ -1172,9 +1186,9 @@ public Payment charge(String orderId, String idempotencyKey,
 
 > “This transactions endpoint returns the whole table, and the average looks wrong. Fix the average and add pagination.”
 >
-> **→** 均值分母改成该客户的交易数、空客户返回 0、`HALF_UP` 保留 2 位；列表加 `page/size` 上限、过滤和稳定排序。
+> **→** 先按客户查（`customerId` 必须进查询，否则分子分母都是全表）、空客户返回 0、`HALF_UP` 保留 2 位；列表加 `page/size` 上限、null 安全过滤和稳定排序。
 >
-> **EN｜** Fix the denominator to the customer's transaction count, return zero when they have none, and round `HALF_UP` to two decimals; then add bounded pagination with filters and a stable sort.
+> **EN｜** Make `customerId` part of the query so both the sum and the count are the customer's, return zero when they have none, and round `HALF_UP` to two decimals; then add bounded pagination, null-safe filters and a stable sort.
 
 **现有代码（节选）**
 
@@ -1197,7 +1211,7 @@ public BigDecimal averagePerCustomer(String customerId) {
 
 **问题**
 
-- 平均值的分母用了“全部交易数”，不是“该客户的交易数”。
+- `customerId` 根本没进查询：分子和分母都是全表，分母还不是该客户的交易数。
 - 客户没有交易时 `all.size()==0`，直接除会异常。
 - 列表没有分页/过滤，数据量大时内存和响应都不可控。
 - `BigDecimal.divide` 不指定精度，除不尽会抛 `ArithmeticException`。
@@ -1213,36 +1227,30 @@ public Page<Transaction> list(
         @RequestParam(required = false) Status status,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size) {
-    size = Math.min(Math.max(size, 1), 100);   // 上限保护
+    size = Math.min(Math.max(size, 1), 100);      // 上限保护
     Pageable pageable = PageRequest.of(page, size,
             Sort.by("createdAt").descending().and(Sort.by("id")));
-    return repo.findByCustomerIdAndStatus(customerId, status, pageable);
-}
 
-public BigDecimal averagePerCustomer(String customerId) {
-    List<Transaction> list = repo.findByCustomerId(customerId);
-    if (list.isEmpty()) return BigDecimal.ZERO;
-    BigDecimal sum = list.stream()
-        .map(Transaction::getAmount)
-        .reduce(BigDecimal.ZERO, BigDecimal::add);
-    return sum.divide(BigDecimal.valueOf(list.size()), 2,
-                      RoundingMode.HALF_UP);
+    Specification<Transaction> spec = (root, query, cb) -> cb.and(
+        customerId == null ? cb.conjunction() : cb.equal(root.get("customerId"), customerId),
+        status == null ? cb.conjunction() : cb.equal(root.get("status"), status));
+    return repo.findAll(spec, pageable);          // 不拼 = null
 }
 ```
 
 **补测试**
 
 - A 有 3 笔 10/20/15：均值 15.00；B 有 1 笔 5：均值 5.00。
-- 空客户：返回 0，不抛异常；除不尽：按 HALF\_UP 保留 2 位。
+- 空客户：返回 0，不抛异常；除不尽：按 HALF_UP 保留 2 位。
 - 分页边界：page=0/size=1、size=1000 被 clamp 到 100、最后一页。
 - 过滤：status + customerId 组合；稳定排序按 `createdAt,id`。
 - null 过滤条件要用 Specification/动态查询，避免生成 `= null`。
 
 > **答案（中文 / English）**
 >
-> 平均值的分母用了全部交易数，不是该客户的交易数；列表也没有分页。先按客户查交易、空客户返回 0、用 HALF\_UP 保留 2 位；再加 page/size 上限、status/customer 过滤和稳定排序。
+> 根因是 `customerId` 没有进查询——分子和分母都是全表，分母还不是该客户的；列表也没有分页。先按客户查、空客户返回 0、`HALF_UP` 保留 2 位；再加 page/size 上限、null 安全过滤（Specification，避免 `= null`）和稳定排序。
 >
-> The average uses the global transaction count instead of the customer's count, and the list has no pagination. I'd query by customer, return zero for empty, round HALF\_UP to two decimals, then add bounded pagination with filters and a stable sort.
+> The root cause is that `customerId` never reaches the query: both the sum and the count are global, and the denominator isn't the customer's count; the list also has no pagination. I'd query by customer, return zero for empty, round HALF_UP to two decimals, then add bounded pagination, null-safe filters and a stable sort.
 
 ## 2.8  R3  N+1 查询 / 缺索引（N+1 query / missing index）
 
@@ -1276,7 +1284,6 @@ public List<PolicyView> getPolicies(String tenantId) {
 - 1 次查保单 + N 次查客户：典型 N+1。
 - `tenant_id` 没有索引，或索引顺序不对。
 - 客户被删/为空时 `orElseThrow` 会让整页失败。
-- 没有分页，一次加载整个租户。
 
 **最小修改**
 
@@ -1305,13 +1312,13 @@ public List<PolicyView> getPolicies(String tenantId) {
 - 用 Hibernate Statistics 断言：查询次数从 1+N 降到 2。
 - 复合索引：`(tenant_id, created_at)`；用 EXPLAIN 确认走索引。
 - 客户不存在：返回 UNKNOWN，不抛异常。
-- 空租户/分页场景：不全表加载。
+- 空租户：返回空列表，不全表加载。
 
 > **答案（中文 / English）**
 >
 > 根因是循环里逐条查客户，形成 1+N。修法是批量 `findAllById`，并用 `(tenant_id, created_at)` 复合索引；测试断言查询次数从 1+N 降到 2。
 >
-> The loop queries the customer for each policy, causing 1+N. I'd batch-load customers with findAllById and add a composite index on tenant\_id and created\_at. A test asserts the query count drops from 1+N to 2.
+> The loop queries the customer for each policy, causing 1+N. I'd batch-load customers with findAllById and add a composite index on tenant_id and created_at. A test asserts the query count drops from 1+N to 2.
 
 ## 2.9  R4  刷卡跨午夜 / 时间窗口（Badge swipes across midnight）
 
@@ -1380,10 +1387,10 @@ for (int i = 0; i + 2 < ext.size(); i++) {
 
 **补测试**
 
-- 普通三连：1315/1330/1355 -\> 命中。
-- 跨午夜：1430/10/20 -\> \[10,20,1430\]。
-- 同一时刻三次：100/100/100 -\> 命中，跨度 0。
-- 恰好 60：0/30/60 -\> 命中；0/30/61 -\> 不命中。
+- 普通三连：1315/1330/1355 -> 命中。
+- 跨午夜：1430/10/20 -> [10,20,1430]。
+- 同一时刻三次：100/100/100 -> 命中，跨度 0。
+- 恰好 60：0/30/60 -> 命中；0/30/61 -> 不命中。
 - 只有 2 条/空输入：不命中，不抛异常。
 
 > **答案（中文 / English）**
@@ -1471,7 +1478,7 @@ public boolean addRecord(String empId, String dir) {
 
 **可能怎么问（English）**
 
-> “We deleted a city but autocomplete still returns it. Why — and how would you fix the invalidation?”
+> “We added a city but autocomplete doesn't return it. Why — and how would you fix the invalidation?”
 >
 > **→** 写路径没失效缓存、也没有 TTL；改成写后失效（或按前缀失效）+ 有界缓存 + TTL，返回不可变列表。
 >
@@ -1580,7 +1587,10 @@ public Quote fetchQuote(String id) {
 
 ```java
 // Spring Retry + Resilience4j 示意
-@Retryable(maxAttempts = 3,
+@Retryable(
+    retryFor = {TimeoutException.class, TransientException.class},
+    noRetryFor = {BusinessException.class},
+    maxAttempts = 3,
     backoff = @Backoff(delay = 200, multiplier = 2, random = true))
 @CircuitBreaker(name = "pricing", fallbackMethod = "fallback")
 public Quote fetchQuote(String id) {
@@ -1591,6 +1601,8 @@ public Quote fallback(String id, Exception e) {
     return Quote.unavailable(id);   // 降级：返回可解释状态
 }
 ```
+
+> **注**：两个注解的切面顺序决定语义——重试在外、熔断在内，才符合文中“重试收敛到一层”；具体 order 需按 Spring Retry / Resilience4j 版本实测确认，`noRetryFor` 要排除业务异常。
 
 **补测试**
 
@@ -1662,17 +1674,17 @@ public List<Policy> list(String tenantId) {
 - 删除后列表不返回；按 id 查仍可看到 deletedAt（管理员）。
 - 审计表有 actor/action/target/时间。
 - 恢复（restore）后重新出现在列表。
-- 报表/统计排除 deleted\_at 非空；迁移旧数据默认 NULL。
+- 报表/统计排除 deleted_at 非空；迁移旧数据默认 NULL。
 
 > **答案（中文 / English）**
 >
 > 根因是物理删除，审计无法保留。修法是改为软删除（`deleted_at`/`deleted_by`），同事务写审计，所有查询过滤已删除，并为历史数据做迁移；测试覆盖删除、审计、恢复和报表口径。
 >
-> The root cause is hard deletion, so audit cannot be preserved. I'd switch to soft delete with deleted\_at/deleted\_by, write an audit record in the same transaction, filter every query, and migrate existing rows. Tests cover delete, audit, restore and reporting.
+> The root cause is hard deletion, so audit cannot be preserved. I'd switch to soft delete with deleted_at/deleted_by, write an audit record in the same transaction, filter every query, and migrate existing rows. Tests cover delete, audit, restore and reporting.
 
 ## 2.14  代码质量与边界清单
 
-*表 2-3  Real-World Coding 边界清单*
+*清单 2-3  Real-World Coding 边界清单*
 
 - **输入**：null、空、超长、非法枚举、负数、超大数
 - **业务**：重复提交、状态非法流转、权限/租户隔离、金额精度
@@ -1706,7 +1718,7 @@ public List<Policy> list(String tenantId) {
 
 ## 3.2  A 类 9 题速查
 
-*表 3-1  A 类速查*
+*清单 3-1  A 类速查*
 
 - **A1 概念** — 一句话结论：O(n²) 小 n 可接受；in-place ≠ O(1)，递归栈要算 · 复杂度 / 代价：平均 O(1)、最坏 O(n)
 - **A2 优先队列** — 一句话结论：朴素改优先级 O(n)；indexed heap 用 map 存下标到 O(log n) · 复杂度 / 代价：O(n) 额外 map
@@ -1720,7 +1732,7 @@ public List<Policy> list(String tenantId) {
 
 ## 3.3  B 类 6 组速查
 
-*表 3-2  B 类速查*
+*清单 3-2  B 类速查*
 
 - **B1 城市补全**
   - 结构：排序 + lowerBound；动态 Trie
@@ -1749,7 +1761,7 @@ public List<Policy> list(String tenantId) {
 
 ## 3.4  C 类 4 组速查
 
-*表 3-3  C 类速查*
+*清单 3-3  C 类速查*
 
 - **C1 交易均值**
   - 考点：聚合 / 精度
@@ -1766,7 +1778,7 @@ public List<Policy> list(String tenantId) {
 
 ## 3.5  复杂度速查
 
-*表 3-4  复杂度速查*
+*清单 3-4  复杂度速查*
 
 - **数组：访问 / 查找 / 插删**
   - 平均：O(1) / O(n) / O(n)
@@ -1799,7 +1811,7 @@ public List<Policy> list(String tenantId) {
 
 ## 3.6  从算法题到真实代码
 
-*表 3-5  算法结构在业务里的对应*
+*清单 3-5  算法结构在业务里的对应*
 
 - **A8 LRU**：缓存淘汰、Caffeine/Guava、Redis maxmemory-policy
 - **A2 优先队列**：任务调度、延迟队列、超时重试
@@ -1813,7 +1825,7 @@ public List<Policy> list(String tenantId) {
 
 被追问时，用一句英文收尾即可；不需要把中文答案逐字翻译。
 
-*表 3-6  A/B/C 英文一句话*
+*清单 3-6  A/B/C 英文一句话*
 
 - **A1**：Big-O compares growth; O(n²) is acceptable for small n, and in-place does not always mean O(1) because of the recursion stack.
 - **A2**：Naive heap update is O(n); an indexed heap with an id-to-index map makes it O(log n).
@@ -1895,7 +1907,7 @@ int lowerBound(String key) {
 
 ### 4.1.1  60 秒结构
 
-*表 4-1  自我介绍 60 秒结构*
+*清单 4-1  自我介绍 60 秒结构*
 
 - **0–10s**
   - 要讲什么：身份 + 年限 + 领域
@@ -1980,7 +1992,7 @@ int lowerBound(String key) {
 
 ## 4.2  20 + 30 分钟怎么分配
 
-*表 4-2  整场时间分配*
+*清单 4-2  整场时间分配*
 
 - **开场 / 自我介绍**
   - 时长：2–4 min
@@ -1999,9 +2011,11 @@ int lowerBound(String key) {
 - Coding 先跑测试，再改代码；每 2–3 分钟同步一次思路。
 - 最后一定留 1 分钟说“我还会加什么测试/监控”。
 
+> 注：2–4 + 20 + 30 + 3–5 = 55–59 分钟；Karat 常见是 60 分钟场次。若邀约写明 50 分钟，开场与反问会压进 20/30 两段里，按 recruiter 说明为准。
+
 ## 4.3  英文模板：设计、调试、加功能
 
-*表 4-3  英文口述模板*
+*清单 4-3  英文口述模板*
 
 - **设计开场**：“Before I design, let me confirm the scale, read/write ratio, consistency and latency budget.”
 - **设计结构**：“The API would be …, backed by …; I'd cache … and use … for async work.”
@@ -2017,7 +2031,7 @@ int lowerBound(String key) {
 
 ## 4.4  考前清单
 
-*表 4-4  考前清单*
+*清单 4-4  考前清单*
 
 - **考前 7 天**
   - 任务：S1–S8 + R1–R4 各过一遍
