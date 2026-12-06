@@ -2531,6 +2531,16 @@ int lowerBound(String key) {
 
 > “Situation: …, Task: …, Action: …, Result: …” — 30 秒讲完，留一个数字给面试官追问；被追问时再展开细节，不要一次讲完。
 
+**English 30 秒版（先一句 S/T/A/R，再展开细节）**
+
+- **Conflict** — "S: a query redesign split the DBA and the backend team. T: cut P99 in two weeks. A: I compared traces, proposed a covering index plus an application-level fallback, and reviewed the plan with the DBA. R: P99 went from 1.2s to 180ms with under 5% write amplification."
+- **Deadline** — "S: a regulator required soft delete plus audit in three weeks. T: ship without stopping the business. A: I cut scope to soft delete and the minimal audit fields, used expand-contract with a one-week dual write. R: shipped on time, zero data loss, reporting followed in the next iteration."
+- **Incident** — "S: a retry storm created duplicate charges. T: stop the bleeding and find the cause. A: I reconciled duplicates by request id, traced the missing idempotency key, added the unique index and a 409, and wrote the concurrency test. R: the same incident has not recurred."
+- **Cross-team** — "S: payments needed an API change; risk depended on the old fields. T: migrate without breaking them. A: I dual-wrote new fields, gave risk a four-week window, versioned by header, and tracked per-version traffic. R: zero-downtime cutover."
+- **Trade-off** — "S: local cache or Redis. T: low latency and multi-instance consistency. A: I compared consistency, cost and failure domain, and chose a local cache with a short TTL plus invalidation broadcast, Redis as fallback. R: P99 down 40%, inconsistency window under one second."
+
+**追问预案**：`What would you do differently?` / `What was your specific contribution?` / `How did you measure it?`——每题留一个数字（1.2s→180ms、4 周窗口），细节等追问再展开。
+
 ## 4.6  补测试练习（Regression test）
 
 Karat 的评分包含“补测试”，而 `problems/` 里每个项目已经带 JUnit：练习时不要只修到绿，要**再加一条回归测试**。固定流程：
@@ -2542,6 +2552,25 @@ Karat 的评分包含“补测试”，而 `problems/` 里每个项目已经带 
 
 例子：R1 补“8 线程同 key 只留一条”；R9 补“自环返回 false”；R6 补“两个不同前缀互不干扰”。这三条都能让“只修表面”的实现重新变红。
 
+**好测试 vs 坏测试**
+
+```java
+// 坏：只是重复原用例，把修法删掉也能过
+@Test void retryWorks() {
+    service.charge("t1", "ord-1", "key-1", new BigDecimal("10.00"));
+    service.charge("t1", "ord-1", "key-1", new BigDecimal("10.00"));
+    assertThat(repo.count()).isEqualTo(1);
+}
+
+// 好：覆盖并发边界，修法被移除就会红
+@Test void eightConcurrentRetriesKeepOneRow() {
+    // 8 threads, same key, CountDownLatch
+    assertThat(repo.count()).isEqualTo(1);
+}
+```
+
+**检查清单**：名字说行为；一个测试一个断言主题；构造最小数据；断言具体值/条数；**换回旧实现必须变红**。
+
 ## 4.7  出声演练（Think aloud，录音）
 
 沟通是贯穿全程的计分项。每周至少一次：开录音，全程英文，按下面脚本各讲 2 分钟。
@@ -2552,6 +2581,15 @@ Karat 的评分包含“补测试”，而 `problems/` 里每个项目已经带 
 - **收尾**：“Trade-off is A vs B; I picked A because …; the risk is …; I’d verify with ….”
 
 录音回听只查三件事：有没有卡顿超过 5 秒、有没有说“I don’t know”后停住、有没有给出取舍和验证方式。
+
+**30 分钟录音演练**
+
+- 0–5 min：出声读代码——“I start from the failing test, find the entry point, trace the data flow, and note the suspicious branch.”
+- 5–20 min：边改边说——每 2–3 分钟一句“I am doing X because Y; if it fails I will check Z.”
+- 20–25 min：补回归测试，说明“this test would fail on the old implementation because …”。
+- 25–30 min：讲 diff 和取舍——“the trade-off is A vs B; I picked A; the risk is …; I would verify with ….”
+
+**自评（5 项）**：卡顿 >5 秒？说过 “I don’t know” 就停？没说取舍？没给验证方式？测试没覆盖旧实现？——占两项以上，重录。
 
 ---
 
