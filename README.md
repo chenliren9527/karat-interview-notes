@@ -209,9 +209,9 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “Let's say we're building a payments API for external partners, and they retry when a call times out. How would you design the endpoint so a retry doesn't charge the customer twice?”
 >
-> **→** 让客户端带 `Idempotency-Key`，服务端落库并在 `(tenant_id, idempotency_key)` 上建唯一索引；重试命中已有记录就返回同一 `paymentId`，插入撞唯一键就回查返回。
+> **→** 对外设计 `POST /payments`（客户端在 header 带 `Idempotency-Key`）和 `GET /payments/{id}`；服务端把 key 与支付一起落库，并在 `(tenant_id, idempotency_key)` 上建唯一索引。重试命中已有记录返回同一个 `paymentId`，插入撞唯一键就回查返回。
 >
-> **EN｜** Require an `Idempotency-Key` from the client, persist it, and put a unique index on `(tenant_id, idempotency_key)`. On a retry, return the existing payment when the key is found; if the insert hits the unique key, re-read that row and return it.
+> **EN｜** Expose `POST /payments` with an `Idempotency-Key` header from the client, plus `GET /payments/{id}`. Persist the key with the payment and put a unique index on `(tenant_id, idempotency_key)`: a retry that finds the record returns the same `paymentId`, and an insert that hits the unique key re-reads that row and returns it.
 >
 > “How do you implement idempotency keys — where do they live, what do you return on a duplicate, and how long do you keep them?”
 >
@@ -807,9 +807,9 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “We expect a hundred million daily users next year. Walk me through your capacity estimate.”
 >
-> **→** `QPS = DAU × 人均请求 / 86400 × 峰值系数`：1e8 × 20 / 86400 ≈ 23k 平均，峰值 3–5 倍 → 70k–115k；读写分开、按接口估。
+> **→** `QPS = DAU × 人均请求 / 86400 × 峰值系数`：1e8 × 20 / 86400 ≈ 23k 平均，峰值 3–5 倍 → 70k–115k；存储按单条大小 × 日增 × 保留天数 × 副本估，读写分开、按接口估。
 >
-> **EN｜** QPS is DAU times requests per user over 86400, times a peak factor. 100M DAU at 20 requests gives about 23k average; a peak factor of 3–5 makes it 70–115k. Split reads and writes and estimate per endpoint.
+> **EN｜** QPS is DAU times requests per user over 86400, times a peak factor: 100M users at 20 requests is about 23k average, and a 3–5x peak makes it 70–115k. Storage is row size times daily volume times retention times replicas; split reads and writes and estimate per endpoint.
 >
 > “How would that number change your design?”
 >
