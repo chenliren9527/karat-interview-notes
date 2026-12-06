@@ -28,3 +28,5 @@ src/main/java/com/example/swipes/
 ├── Swipe.java
 └── SwipeAnalyzer.java
 ```
+
+Background and a longer walkthrough: [main notes](../../README.md) §2.9.

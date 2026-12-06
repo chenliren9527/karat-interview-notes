@@ -41,3 +41,5 @@ src/main/java/com/example/policies/
 ├── repo/{CustomerRepository,PolicyRepository}.java
 └── service/{PolicyService,PolicyView}.java
 ```
+
+Background and a longer walkthrough: [main notes](../../README.md) §2.8.

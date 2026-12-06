@@ -68,3 +68,5 @@ src/test/java/com/example/payments/
 ## Known issues
 
 - Partner retries are not deduplicated yet; duplicate charges have been reported (PAY-142).
+
+Background and a longer walkthrough: [main notes](../../README.md) §2.6.

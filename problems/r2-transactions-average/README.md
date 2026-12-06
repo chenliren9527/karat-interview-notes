@@ -42,3 +42,5 @@ src/main/java/com/example/transactions/
 ├── repo/TransactionRepository.java
 └── service/TransactionService.java
 ```
+
+Background and a longer walkthrough: [main notes](../../README.md) §2.7.

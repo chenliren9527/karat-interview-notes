@@ -23,3 +23,5 @@ autocomplete.search("Ber");   // ["Berlin"]
 src/main/java/com/example/cities/
 └── CityAutocomplete.java
 ```
+
+Background and a longer walkthrough: [main notes](../../README.md) §2.11.

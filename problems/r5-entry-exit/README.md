@@ -25,3 +25,5 @@ tracker.exit("e1");
 src/main/java/com/example/access/
 └── EntryExitTracker.java
 ```
+
+Background and a longer walkthrough: [main notes](../../README.md) §2.10.

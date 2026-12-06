@@ -26,3 +26,5 @@ src/main/java/com/example/pricing/
 ├── TransientException.java
 └── QuoteService.java
 ```
+
+Background and a longer walkthrough: [main notes](../../README.md) §2.12.

@@ -39,3 +39,5 @@ src/main/java/com/example/policyadmin/
 ├── repo/{PolicyRepository,AuditEntryRepository}.java
 └── service/PolicyAdminService.java
 ```
+
+Background and a longer walkthrough: [main notes](../../README.md) §2.13.
