@@ -218,6 +218,18 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 > **→** 键存 DB（幂等表或业务表，跟支付一起提交）；同键同参返回首次结果，同键不同参返回 409；保留 24 小时或按业务窗口，过期清理。
 >
 > **EN｜** Store them in the database next to the payment, or in a dedicated table. Same key with the same payload returns the original result; same key with a different payload returns 409. Keep them for the business window — typically 24 hours — then expire them.
+>
+> “Partners need to page through their payments. How would you design the list endpoint — and why not just use offset?”
+>
+> **→** 用 cursor/keyset：返回 `nextCursor`，查询 `where (created_at, id) < (:createdAt, :id)` 直接走 `(created_at, id)` 复合索引；默认 limit、硬上限 100。offset 深页要先扫掉前 N 行，并发写入还会漏页/重页，只适合小数据或后台导出。
+>
+> **EN｜** Use cursor pagination: return a `nextCursor` and query `where (created_at, id) < (:createdAt, :id)`, which the `(created_at, id)` index serves directly, with a default limit and a hard cap. Offset gets slower as pages go deep and skips or repeats rows under concurrent writes — fine for small data or exports, not for a partner-facing list.
+>
+> “We add fields every month and partners integrate once. How do you ship changes without breaking them?”
+>
+> **→** 只做增量：加字段、加可选参数、加端点，不改旧语义；破坏性变更开 `/v2` 或按 header 版本，新旧并行、按调用量下线；数据库侧用 expand-contract，新增列双写后再切读。
+>
+> **EN｜** Additive changes only — new fields, optional parameters, new endpoints — keeping old semantics intact. Breaking changes go to `/v2` or a header version, run side by side, and are retired by traffic; on the database side use expand-contract, dual-write the new column before switching reads.
 
 **3 分钟答法（中文）**
 
@@ -624,6 +636,12 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 > **→** 每个查询强制带归属条件 `where id = ? and tenant_id = ?`，在 DAO 层统一加；权限在服务端判定，越权测试覆盖跨租户 token。
 >
 > **EN｜** Every query carries ownership — `where id = :id and tenant_id = :tenantId` — enforced in the DAO layer, not the UI. Authorization runs on the server, and cross-tenant tokens are part of the test suite.
+>
+> “PII is in these records, and auditors ask who changed what. How do you protect the data and keep a trail?”
+>
+> **→** 传输 TLS；PII 字段在应用层加密（KMS 管密钥、AES-GCM），日志与响应默认脱敏；审计表记录 actor、动作、前后值、traceId，只追加不可改，查询走独立权限。
+>
+> **EN｜** TLS in transit; encrypt PII fields at the application layer with keys in KMS and AES-GCM, and mask them in logs and responses by default. An append-only audit table records actor, action, before/after values and traceId, readable only through a separate permission.
 
 **3 分钟答法（中文）**
 
@@ -798,6 +816,12 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 > **→** 决定要不要分片、几层缓存、写入是否异步/批量、以及存储选型；QPS 远低于单机就先保持简单。
 >
 > **EN｜** It decides whether you shard, how many cache tiers, whether writes must be async or batched, and the datastore. If the number is far below one node's capacity, stay simple.
+>
+> “The request fans out to five services. How do you set a latency budget?”
+>
+> **→** 先定端到端 SLO（如 P99 800ms），按跳分配预算（网关 20、每个服务 50、DB 50），每层超时小于上游剩余预算；用 trace 看哪一跳超支，再砍调用、加缓存或并行化。
+>
+> **EN｜** Start from an end-to-end SLO — say P99 800 ms — then allocate a budget per hop: gateway 20, each service 50, database 50. Set each timeout below the caller's remaining budget, and use traces to see which hop overspends; then cut calls, add caching, or parallelize.
 
 **3 分钟答法（中文）**
 
