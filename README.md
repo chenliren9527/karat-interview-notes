@@ -1,0 +1,2129 @@
+# HSBC Backend · Karat 面试题库（重构版）
+
+> **BACKEND INTERVIEW · 2026**
+>
+> 20 min System Design Breadth + 30 min Real-World Coding
+>
+> 不再刷偏门算法，练“读现有代码、修 bug、加功能、讲清取舍”。
+
+- **适用场景**：HSBC Backend Karat 评估
+- **题库构成**：S 类 System Design 12 题 · R 类 Real-World Coding 8 例 · 基础速查
+- **参考语言**：Java（主力）· 少量 Python 对照
+- **版本 / 日期**：v3.0 · 2026 年 12 月
+
+> 题目与面经来自个人备考笔记及原始截图，版权归原出题方所有。本资料仅供个人学习与面试准备，不代表官方题库或评分标准。
+
+---
+
+# 使用说明
+
+这次调整的原因很直接：按 Backend 评估说明，**60% 是 Real-World Backend Coding，40% 是 System Design Breadth**；原来的文档大部分是算法题，重心偏了。v3.0 把“考试模拟”放到主线，算法题降为“手感与追问弹药”。
+
+## 两版怎么选
+
+- **重构版**
+  - 内容：S1–S12 全量 + R1–R8 全量 + 基础速查 + 自我介绍 + 附录截图
+  - 适合：还有 1–2 周，想系统准备
+- **冲刺版**
+  - 内容：S1–S8 核心 + R1–R4 核心 + 一页速查 + 自我介绍
+  - 适合：3–5 天内面试，先保高频
+
+两版共用同一套答题框架和代码案例，冲刺版只是删减，不改变口径。你手里这份是：**重构版**。
+
+## 新版结构
+
+- **第 0 章**
+  - 内容：20/30、40/60、评分维度、备考计划
+  - 解决什么：先知道考什么
+- **第 1 章 S 类**
+  - 内容：System Design Breadth：12 个主题 + 4 套 5 分钟模拟 + 端到端场景
+  - 解决什么：40% 的广度题，3–4 分钟一题
+- **第 2 章 R 类**
+  - 内容：Real-World Coding：5 步流程 + 8 个 bug/feature 案例
+  - 解决什么：60% 的读码、调试、加功能
+- **第 3 章**
+  - 内容：A/B/C 算法题速查 + 复杂度表
+  - 解决什么：保温，不再占主线
+- **第 4 章**
+  - 内容：自我介绍、20+30 时间、英文模板、checklist
+  - 解决什么：开场与收尾
+- **附录**
+  - 内容：原始题目截图（仅重构版）
+  - 解决什么：核对原始措辞
+
+## 怎么用
+
+- **先看第 0 章**：确认 20/30 与 40/60 的权重，再决定 S 类是“广度快答”还是“单场景深挖”。
+- **S 类不要背长答案**：每题只记 5 个关键词 + 一个 tradeoff，能撑 3–4 分钟即可。
+- **R 类要动手**：先遮住“最小修改”，自己读代码、写测试，再对照 diff；只看不写等于没练。
+- **算法题只做保温**：每天 20 分钟，保持手感；不要再刷 hard DP。
+
+> **关于答案的边界**
+>
+> 题目与评估形式来自个人笔记、原始截图与公开面经；具体流程以你收到的邀约和 recruiter 说明为准。
+>
+> Java 代码为 Spring Boot 风格节选，用于展示思路，不是完整可运行工程；当前环境没有 JRE，未编译。
+>
+> Python 代码（如有）已实际运行验证；没有下载或安装任何新软件。
+
+---
+
+# 第 0 章  先看考试形式
+
+这张评估说明里，真正决定备考方向的只有三行：20 分钟 System Design、30 分钟 Real-World Coding、40/60 的权重。先把它拆开，再决定每天练什么。
+
+## 0.1  20 + 30 的结构
+
+*表 0-1  Backend 评估结构*
+
+- **System Design – Breadth**
+  - 时长：20 min
+  - 权重：40%
+  - 考什么：多个孤立主题的广度：API、DB、缓存、队列、限流、安全、可观测性……
+  - 你的动作：3–4 分钟一题：澄清 → 结构 → 瓶颈 → tradeoff
+- **Real-World Backend Coding**
+  - 时长：30 min
+  - 权重：60%
+  - 考什么：在现有代码库上 debug + 加功能 + 补测试
+  - 你的动作：读码 → 复现 → 最小修改 → 回归
+
+- **没有独立的 LeetCode 算法轮**（按这张说明）；但真实代码里会用到 HashMap、滑窗、堆、二分、BFS 等。
+- System Design 是 **breadth**，不是 45 分钟完整架构；每题说清 3–4 分钟就够。
+- Real-World Coding 的重点不是“写出最优解”，而是**在别人的代码上安全地改**。
+- 语言不限；你选 Java 就一路 Java，不要中途换语言。
+
+## 0.2  评分维度与时间分配
+
+*表 0-2  评分维度与动作*
+
+- **问题理解**
+  - 面试官在看什么：有没有澄清输入输出、规模、边界
+  - 你怎么拿分：开口先复述 + 问 1–2 个关键问题
+- **结构与取舍**
+  - 面试官在看什么：有没有 API/数据模型/瓶颈/tradeoff
+  - 你怎么拿分：每题固定四段式
+- **代码能力**
+  - 面试官在看什么：能不能读陌生代码、最小修改、补测试
+  - 你怎么拿分：先跑测试，再改；改完加回归
+- **沟通**
+  - 面试官在看什么：有没有边做边说、卡住时求助
+  - 你怎么拿分：每 2–3 分钟同步一次思路
+- **工程判断**
+  - 面试官在看什么：边界、权限、幂等、监控、迁移
+  - 你怎么拿分：主动提 1–2 个工程细节
+
+> **30 分钟 Real-World Coding 的时间分配**
+>
+> 3–5 min：读 README/入口/测试，跑一遍测试。
+>
+> 5 min：复现 bug 或确认 feature 的验收标准。
+>
+> 10–15 min：最小修改/加功能。
+>
+> 5 min：补测试 + 回归。
+>
+> 2–3 min：口述改动、边界、tradeoff。
+
+## 0.3  备考计划
+
+*表 0-3  按剩余时间选择路线*
+
+- **14 天**
+  - 路线：完整版
+  - 每天做什么：S1–S12 每天 2 题 + R1–R8 每天 1 例 + 30 分钟算法保温
+- **7 天**
+  - 路线：重构版压缩
+  - 每天做什么：S1–S8 每天 2 题 + R1–R4 每天 1 例 + 2 次模拟
+- **3 天**
+  - 路线：冲刺版
+  - 每天做什么：S1–S8 速记 + R1–R4 手写 + 自我介绍 + 1 次模拟
+
+## 0.4  题库索引
+
+S = System Design，R = Real-World Coding；A/B/C 是原有算法题，已降为第 3 章速查。
+
+*表 0-4  v3.0 题库索引*
+
+- **S1** — 题目：API design & idempotency · 类型：设计 · 核心考点：REST、分页、幂等键、错误模型 · 小节：1.2
+- **S2** — 题目：DB schema & index · 类型：设计 · 核心考点：复合索引、N+1、EXPLAIN · 小节：1.3
+- **S3** — 题目：Caching · 类型：设计 · 核心考点：cache-aside、失效、穿透/雪崩 · 小节：1.4
+- **S4** — 题目：Async & messaging · 类型：设计 · 核心考点：至少一次、顺序、DLQ、积压 · 小节：1.5
+- **S5** — 题目：Transactions & consistency · 类型：设计 · 核心考点：outbox、saga、对账 · 小节：1.6
+- **S6** — 题目：Scaling & sharding · 类型：设计 · 核心考点：分片键、读副本、热点 · 小节：1.7
+- **S7** — 题目：Rate limiting · 类型：设计 · 核心考点：令牌桶、分布式限流、429 · 小节：1.8
+- **S8** — 题目：Auth & security · 类型：设计 · 核心考点：JWT/session、RBAC、PII · 小节：1.9
+- **S9** — 题目：Observability · 类型：设计 · 核心考点：日志/指标/trace、SLO · 小节：1.10
+- **S10** — 题目：Resilience · 类型：设计 · 核心考点：timeout、retry、熔断、降级 · 小节：1.11
+- **S11** — 题目：Capacity estimation · 类型：设计 · 核心考点：QPS、存储、延迟预算 · 小节：1.12
+- **S12** — 题目：Deployment & migration · 类型：设计 · 核心考点：蓝绿/金丝雀、expand-contract · 小节：1.13
+- **S13** — 题目：保单场景（端到端） · 类型：设计 · 核心考点：端到端深挖 · 小节：1.15
+- **R1** — 题目：重复扣款 / 幂等 · 类型：编码 · 核心考点：唯一键、重试、并发 · 小节：2.6
+- **R2** — 题目：交易 API：均值 + 分页 · 类型：编码 · 核心考点：聚合、分页、边界 · 小节：2.7
+- **R3** — 题目：N+1 / 索引 · 类型：编码 · 核心考点：批量查询、EXPLAIN · 小节：2.8
+- **R4** — 题目：刷卡跨午夜 · 类型：编码 · 核心考点：时间窗口、时区、取模 · 小节：2.9
+- **R5** — 题目：进出记录器并发 · 类型：编码 · 核心考点：check-then-act、原子性 · 小节：2.10
+- **R6** — 题目：城市补全缓存失效 · 类型：编码 · 核心考点：TTL、主动失效、击穿 · 小节：2.11
+- **R7** — 题目：下游重试 / 熔断 · 类型：编码 · 核心考点：backoff、jitter、幂等 · 小节：2.12
+- **R8** — 题目：审计日志 / 软删除 · 类型：编码 · 核心考点：兼容、迁移、查询过滤 · 小节：2.13
+
+---
+
+# 第 1 章  S 类 · System Design Breadth（20 min / 40%）
+
+System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个 3–4 分钟。不要把它答成 45 分钟完整架构；每题讲清“澄清 → 结构 → 瓶颈 → tradeoff”即可。
+
+## 1.1  3 分钟答题框架
+
+*表 1-1  System Design 3 分钟结构*
+
+- **0–20s**
+  - 段落：Clarify
+  - 你要说什么：规模、读写比、一致性、延迟、谁在用
+- **20–80s**
+  - 段落：API / data
+  - 你要说什么：2–3 个端点、表/索引、关键字段
+- **80–140s**
+  - 段落：Architecture
+  - 你要说什么：服务、DB、缓存、队列、外部依赖
+- **140–170s**
+  - 段落：Deep dive
+  - 你要说什么：一个瓶颈/失败点，讲取舍
+- **170–180s**
+  - 段落：Close
+  - 你要说什么：我会先验证什么、下一步是什么
+
+- **先问再做**：规模、读写比、一致性、延迟预算；不要一上来画架构图。
+- **breadth 题只深挖一个点**：例如缓存一致性、幂等、分片键，不要每个都铺开。
+- **每题留一句 tradeoff**：多用了什么、换来了什么、最坏情况是什么。
+- **不会的题**：先给一个能工作的简单方案，再补“如果要扩展，我会……”。
+
+> **英文开场模板**
+>
+> “Before I design, let me confirm the scale, read/write ratio, consistency requirement and latency budget. Then I'll sketch the API and data model, the main components, and one deep dive on the biggest bottleneck.”
+
+## 1.2  S1  API design & idempotency（API 设计与幂等）
+
+设计一组可被重试、可分页、可演进的 API。
+
+**可能怎么问（English）**
+
+> “Let's say we're building a payments API for external partners, and they retry when a call times out. How would you design the endpoint so a retry doesn't charge the customer twice?”
+>
+> “How do you implement idempotency keys — where do they live, what do you return on a duplicate, and how long do you keep them?”
+
+**3 分钟答法（中文）**
+
+1. 澄清调用方、读写比例、幂等要求、分页方式、版本策略。
+2. 资源建模：`POST /payments`、`GET /payments/{id}`、`GET /payments?cursor=&limit=&status=`。
+3. 幂等：`Idempotency-Key` + 唯一索引；相同 key 返回同一结果，冲突用 409。
+4. 分页：默认 limit、上限、cursor（keyset）优于 offset，返回 nextCursor。
+5. 错误模型：`{code,message,traceId}`；限流返回 429 + Retry-After。
+
+**关键点**
+
+- 状态码要有语义，不要把业务错误都塞进 200。
+- 幂等键必须落库，不能只放内存；要覆盖“处理中”的并发重试。
+- 分页必须稳定排序（如 `created_at, id`），否则会漏/重。
+- 版本兼容：新增字段不破坏旧客户端；破坏性变更开 v2。
+- 鉴权、限流、日志尽量在网关/过滤器统一做。
+
+**常见追问（附参考答法）**
+
+- **重试时如何保证不重复扣款？**
+
+> **→** `Idempotency-Key` 落库 + 唯一索引 `(tenant_id, idempotency_key)`：先查，已成功就返回同一个 `paymentId`；没查到就插 PENDING 再扣款；插入撞唯一键说明是并发重试，回查已有记录返回。关键是唯一索引兜底，而不是“先查后插”；代价是多一次回查和一张带 TTL 的幂等表。
+>
+> **EN｜** Store the client's `Idempotency-Key` and put a unique index on `(tenant_id, idempotency_key)`. If the record already succeeded, return the same `paymentId`; otherwise insert a PENDING row and charge; if the insert hits the unique key, another retry won the race — read that row and return it. The unique index, not a read-then-write check, is the real guard; the cost is one extra lookup plus a TTL table of idempotency records.
+
+- **offset 分页为什么慢？keyset 怎么实现？**
+
+> **→** `offset 100000` 要先扫描并丢弃前 10 万行，越翻越慢，并发写入还会漏页/重页。keyset 改成 `where (created_at, id) < (:createdAt, :id) order by created_at desc, id desc limit :n`，靠 `(created_at, id)` 复合索引直接定位起点。代价是不能跳到第 N 页，只能上一页/下一页。
+>
+> **EN｜** `OFFSET 100000` makes the database scan and throw away a hundred thousand rows, and concurrent inserts cause skipped or duplicated pages. Keyset pagination filters `where (created_at, id) < (:createdAt, :id)` with `order by created_at desc, id desc limit :n`, so the `(created_at, id)` index seeks straight to the start. The trade-off is that you cannot jump to page N — only next and previous.
+
+- **如何升级 API 而不破坏老客户端？**
+
+> **→** 只做增量：新增字段、可选参数、新端点，不改变旧语义；破坏性变更开 `/v2` 或按 header 版本并存，统计旧版本调用量再下线。数据库配合 expand-contract：先加列双写、再读新列、最后删旧列，任意时刻可回滚。
+>
+> **EN｜** Additive changes only: new fields, optional parameters, new endpoints, with existing semantics unchanged. For breaking changes expose `/v2` or a header-based version next to the old one, watch per-version traffic, then retire it. On the data side use expand-contract: add the column, dual-write, read the new column, then drop the old one, so a rollback is always possible.
+
+> **English answer（可直接背）**
+>
+> I'd start by clarifying the consumers, read/write ratio, idempotency and pagination needs. Then I'd model the resource with clear endpoints, add an Idempotency-Key backed by a unique constraint, use cursor pagination with a stable sort, and return a consistent error envelope with traceId. The main tradeoffs are offset versus cursor pagination, and extra storage for idempotency records.
+
+## 1.3  S2  DB schema & index（数据库表与索引）
+
+给定查询，设计表、索引，并解释为什么快。
+
+**可能怎么问（English）**
+
+> “Here's the query: the latest 20 ACTIVE policies for one tenant. Design the table and the index, and explain why the index makes it fast.”
+>
+> “This query is fine in staging and slow in production. Look at the plan — what would you change?”
+
+**3 分钟答法（中文）**
+
+1. 澄清读写比例、数据量、查询模式、一致性要求。
+2. 表：主键、业务唯一键、状态、时间、金额（最小单位）、审计字段。
+3. 索引：等值列在前、范围列在后、排序列最后；复合索引遵守最左前缀。
+4. 用 EXPLAIN 看 type / key / rows / Extra；避免 N+1 和函数导致索引失效。
+5. 迁移：大表加索引要 online；改字段用 expand-contract。
+
+**关键点**
+
+- 索引不是越多越好：写放大、存储、优化器可能选错。
+- 低基数列（如 status）单独索引通常没用，适合放进复合索引。
+- 覆盖索引减少回表；区分度高的列更适合前导。
+- 深 offset 分页慢，用 keyset（`where (created_at,id) < (?,?)`）。
+- 金额用 decimal 或整数分，不用 float。
+
+**常见追问（附参考答法）**
+
+- **为什么复合索引顺序是这样？**
+
+> **→** 遵循“等值列 → 范围列 → 排序列”：`(tenant_id, status, created_at)` 前两列等值先缩小范围，再按 `created_at` 有序取前 20 行，不用额外排序。范围列放前面，后面的列就无法再用于定位；顺序由查询形态决定，不满足最左前缀的查询用不上它。
+>
+> **EN｜** Equality columns first, then the range, then the sort column: with `(tenant_id, status, created_at)` the two equality columns narrow the set, and `created_at` returns the first 20 rows already ordered, with no extra sort. Put the range column earlier and the following columns can no longer be used for seeking. The order follows the query shape; a query that does not hit the leftmost prefix cannot use the index.
+
+- **哪些情况会让索引失效？**
+
+> **→** 列上套函数或运算（`date(created_at)`）、隐式类型转换（字符串传数字）、`like '%x'` 前导通配、`or` 混用不同列、不满足最左前缀，以及区分度太低导致优化器直接全表扫。修法是把条件改写成可索引的范围（`created_at >= ? and created_at < ?`）或加生成列索引，而不是靠 `force index`。
+>
+> **EN｜** Wrapping the column in a function (`date(created_at)`), an implicit type conversion such as passing a string for a numeric column, a leading wildcard `like '%x'`, `or` across different columns, a query that is not a leftmost prefix, or selectivity so low that the optimizer prefers a full scan. The fix is to rewrite the predicate as an indexable range (`created_at >= ? and created_at < ?`) or add a generated-column index — not to force the index.
+
+- **千万级表怎么加索引/改字段？**
+
+> **→** 加二级索引用 online DDL（MySQL 8 `ALGORITHM=INPLACE, LOCK=NONE`，Oracle `ONLINE`），低峰执行、限速并盯主从延迟。改字段走 expand-contract：加新列 → 双写 → 按主键区间分批回填 → 切读 → 删旧列；直接 `alter` 重写表和锁表风险太大。
+>
+> **EN｜** For a secondary index, use online DDL — `ALGORITHM=INPLACE, LOCK=NONE` on MySQL 8, `ONLINE` on Oracle — run it at low traffic, throttle it and watch replication lag. For a column change, use expand-contract: add the new column, dual-write, backfill in primary-key batches, switch reads, then drop the old column. A plain `alter` rewrites and locks the table.
+
+> **English answer（可直接背）**
+>
+> I'd start from the query pattern, design the table with a business unique key and audit fields, then add a composite index with equality columns first, range next and sort last. I'd verify it with EXPLAIN, avoid N+1, and add the index online. The tradeoff is write amplification and storage versus read latency.
+
+## 1.4  S3  Caching（缓存）
+
+用缓存降低读延迟，同时讲清一致性与失效。
+
+**可能怎么问（English）**
+
+> “Product configuration is read a hundred times more than it's written. How would you add a cache, and how do you keep it from serving stale data?”
+>
+> “A hot key expires and a thousand requests hit the database at once. What do you do?”
+
+**3 分钟答法（中文）**
+
+1. 澄清读写比例、可接受陈旧时间、热点、缓存容量。
+2. 模式：cache-aside（读穿透、写删缓存）或 write-through。
+3. 失效：TTL + 主动删除；先更新 DB 再删缓存；必要时延迟双删/CDC。
+4. 异常：穿透（空值缓存/布隆）、击穿（singleflight/互斥）、雪崩（TTL jitter）。
+5. 指标：命中率、回源 QPS、延迟、脏读。
+
+**关键点**
+
+- 缓存不是数据库，必须能降级回源。
+- 热 key 用本地缓存/分片；大 key 要拆分。
+- 删缓存失败要有重试/消息补偿。
+- 强一致场景不要用 cache-aside。
+- TTL 要加随机抖动，避免同一时刻集体过期。
+
+**常见追问（附参考答法）**
+
+- **先删缓存还是先更新 DB？**
+
+> **→** 先更新 DB，再删缓存。若先删缓存，删完到事务提交之间有人回源，会把旧值写回并一直脏到 TTL。即便如此仍有“删缓存前读到旧值并回填”的窗口，可用延迟双删或订阅 binlog 删缓存兜底；代价是多一次删除和短暂不一致。
+>
+> **EN｜** Update the database first, then delete the cache. If you delete first, a reader between the delete and the commit can repopulate the cache with the old value, and it stays stale until the TTL expires. Even then a window remains, so add a delayed double-delete or a binlog-driven delete; the cost is one extra delete and a short period of inconsistency.
+
+- **缓存击穿、穿透、雪崩分别怎么处理？**
+
+> **→** 穿透是查不存在的 key：空值缓存 + 布隆过滤器 + 参数校验。击穿是热点 key 过期瞬间回源：`singleflight`/互斥重建、逻辑过期 + 异步刷新。雪崩是大量 key 同时过期或缓存整体不可用：TTL 加随机抖动、本地缓存兜底、限流熔断后降级直读 DB。
+>
+> **EN｜** Penetration means lookups for keys that do not exist: cache the null result, add a Bloom filter, validate parameters. Stampede is a hot key expiring: use singleflight or a mutex to rebuild it, or logical expiry with an async refresh. Avalanche is many keys expiring together or the cache going down: jitter the TTLs, keep a local cache as fallback, and degrade to the database behind a circuit breaker.
+
+- **如何保证缓存与 DB 最终一致？**
+
+> **→** 不追求强一致：写路径“更新 DB → 删缓存”，删除失败进消息重试；再用 CDC 订阅 binlog 异步删一遍兜底；读回源时带版本号，旧版本不回填。关键读（余额、保单状态）绕过缓存直读主库，其余接受秒级陈旧，并监控命中率与回源 QPS。
+>
+> **EN｜** I would not promise strong consistency: the write path is update-then-delete, a failed delete goes to a retry queue, and CDC on the binlog does a second delete as a safety net; values carry a version so a stale read cannot overwrite a newer one. Balance and policy-status reads bypass the cache, everything else tolerates sub-second staleness, and I would watch hit rate and origin QPS.
+
+> **English answer（可直接背）**
+>
+> I'd clarify read/write ratio and acceptable staleness, then use cache-aside with a TTL and delete on write. I'd protect against penetration with null caching, stampede with singleflight, and avalanche with TTL jitter. The tradeoff is consistency and memory versus latency; for strong consistency I would not cache.
+
+## 1.5  S4  Async & messaging（异步与消息队列）
+
+用消息队列解耦、削峰，并处理重复、顺序和积压。
+
+**可能怎么问（English）**
+
+> “We're moving policy issuance to an asynchronous flow with a queue. How do you handle duplicate messages, ordering and a backlog?”
+>
+> “How do you keep the database and the queue consistent if the publish fails?”
+
+**3 分钟答法（中文）**
+
+1. 澄清业务事件、吞吐、延迟、顺序、可丢失性。
+2. 选型：队列（点对点）vs pub/sub；用 partition key 保证局部顺序。
+3. 投递：至少一次 + 消费端幂等（业务唯一键/去重表）。
+4. 失败：有限重试 + DLQ + 告警；监控积压与消费速率。
+5. 一致性：outbox（本地事务 + 发消息）或 CDC。
+
+**关键点**
+
+- 不要假设 exactly-once；按 at-least-once 设计。
+- 顺序只在同一 partition 内保证。
+- 消费必须幂等，重试必须有上限。
+- DLQ 要有人处理，不能只存着。
+- 消息体要版本化，兼容旧消费者。
+
+**常见追问（附参考答法）**
+
+- **如何避免重复消费？**
+
+> **→** 按 at-least-once 设计：消费端用 `event_id` 或业务唯一键建去重表/唯一索引，与业务写入放在同一本地事务；或用状态机条件更新（`update ... where status = 'PENDING'`）保证只推进一次。Redis `setnx` 只能当快速挡板，进程重启就失效，不能替代持久化去重。
+>
+> **EN｜** Design for at-least-once: the consumer keeps a dedup table or unique index keyed by `event_id` or the business key, written in the same local transaction as the business change; or it uses a state machine with a conditional update (`update ... where status = 'PENDING'`) so it only advances once. A Redis `setnx` is only a fast first line — it is lost on restart and cannot replace durable deduplication.
+
+- **消息积压怎么办？**
+
+> **→** 先分生产突增还是消费变慢：看消费速率、P99、分区数。能并行就扩消费者和分区（并行度上限是分区数），批量拉取、把慢逻辑（外部调用、大事务）挪走；毒消息转 DLQ，别堵队头。扩容后确认下游 DB/依赖没被打爆，并补积压告警阈值。
+>
+> **EN｜** First separate a producer burst from slow consumption: look at consume rate, P99 and partition count. If it can go parallel, add consumers and partitions — parallelism is capped by partitions — batch the fetch, and move slow work such as external calls and big transactions off the consume path; park poison messages in a DLQ so they do not block the head of the queue. Then confirm the database and downstream are not saturated, and add a backlog alert.
+
+- **如何保证 DB 与消息一致？**
+
+> **→** 本地事务 + outbox：业务表和 outbox 记录在同一事务提交，relay 扫表或 CDC 发消息，消费端幂等；绝不“先写库再发消息”。反向（消费后写库）靠去重表 + 事务；再加 T+1 对账比对发送表与业务表，兜住漏发和重发。
+>
+> **EN｜** A local transaction plus an outbox: the business row and the outbox row commit together, a relay or CDC publishes from the outbox, and consumers are idempotent — never write the database and then publish. The other direction, a consumer writing the database, uses deduplication plus a transaction; a T+1 reconciliation between outbox and business tables catches missed and duplicated publishes.
+
+> **English answer（可直接背）**
+>
+> I'd clarify the event flow, throughput and ordering needs, then choose queue versus pub/sub and partition by key. I'd assume at-least-once, make consumers idempotent with a dedup table, add bounded retries and a DLQ, and use an outbox for DB-message consistency. The tradeoff is complexity and eventual consistency.
+
+## 1.6  S5  Transactions & consistency（事务与一致性）
+
+跨服务/跨存储时，如何保证最终一致。
+
+**可能怎么问（English）**
+
+> “Application and policy live in two services. How do you guarantee they end up consistent, and what happens when a step fails?”
+>
+> “Why wouldn't you just wrap both in a distributed transaction?”
+
+**3 分钟答法（中文）**
+
+1. 澄清一致性要求、事务边界、失败补偿、对账方式。
+2. 单库：ACID + 合适隔离级别；避免长事务。
+3. 跨服务：outbox + 事件；saga（编排/协同）+ 补偿。
+4. 幂等：业务唯一键、状态机、去重表。
+5. 对账：T+1 对账、差异修复、告警。
+
+**关键点**
+
+- 优先本地事务；不要为了“微服务”硬拆事务。
+- 补偿操作也要幂等、可重试。
+- 状态机限制非法流转，避免重复处理。
+- 最终一致必须有可观测性和对账。
+- 资金类要保留流水与审计。
+
+**常见追问（附参考答法）**
+
+- **为什么不用 2PC/XA？**
+
+> **→** XA 的提交阶段要求协调者和所有参与者同时可用，一个参与者挂起就长时间持锁阻塞，延迟和运维成本都高。多数业务用“本地事务 + outbox + saga 补偿 + 对账”换可用性。只有资金强一致且无法补偿的环节，才考虑 XA，或干脆把边界收进同一个库。
+>
+> **EN｜** In XA the commit phase needs the coordinator and every participant available at once; one hung participant blocks the rest while it holds locks, and both latency and operational cost are high. Most systems trade that for local transactions plus an outbox, saga compensation and reconciliation. Use XA only for money-critical steps that cannot be compensated, or better, keep them inside one database.
+
+- **saga 补偿失败怎么办？**
+
+> **→** 补偿本身要幂等可重试，但必须有限：超限进人工工单，状态机置 `COMPENSATION_FAILED` 且禁止继续推进；对账任务定时扫中间态差异并告警。设计上尽量把补偿做成可逆冲正（写反向流水）而不是删数据，保留审计轨迹。
+>
+> **EN｜** Compensation must be idempotent and retryable but bounded: after the retry cap, park the case on a manual queue, set the state machine to `COMPENSATION_FAILED` and stop advancing it; a reconciliation job sweeps stuck states and alerts. Design the compensation as a reversible posting — write a reversal entry — rather than a delete, so the audit trail survives.
+
+- **如何做对账与差异修复？**
+
+> **→** 日切后拉上游流水/对账单，按业务号 join 本地流水，把差异分类：我方有他方无、金额不符、状态不符；可幂等重放的差异自动修复，大额或可疑差异转人工。差异率和账龄进看板；前提是每笔操作都有唯一业务号且可重放。
+>
+> **EN｜** After the cut-off, pull the upstream ledger and join it to local transactions by business key, then classify the differences: we have it and they do not, amount mismatch, status mismatch. Idempotent differences are replayed automatically; large or suspicious ones go to a human. Diff rate and age go on a dashboard; the prerequisite is a unique business id on every operation and replayable processing.
+
+> **English answer（可直接背）**
+>
+> I'd keep the transaction local where possible, then use an outbox and saga for cross-service consistency. Every step and compensation must be idempotent, the state machine must reject illegal transitions, and I'd add T+1 reconciliation. The tradeoff is eventual consistency and operational complexity versus strong consistency.
+
+## 1.7  S6  Scaling & sharding（扩容与分片）
+
+数据/流量涨 10 倍时，怎么扩。
+
+**可能怎么问（English）**
+
+> “Traffic grows tenfold. Where's your bottleneck, and what do you scale first?”
+>
+> “If you had to shard this table, what would the shard key be — and how do you do it without downtime?”
+
+**3 分钟答法（中文）**
+
+1. 澄清瓶颈：CPU、IO、连接数、锁、热点。
+2. 无状态服务水平扩容；连接池、超时、背压。
+3. 读多：缓存 + 读副本；写多：分片。
+4. 分片键：高基数、均匀、查询常带；避免热点。
+5. 扩容：一致性哈希/预分片；双写迁移、可回滚。
+
+**关键点**
+
+- 先优化慢查询/索引，再谈分片。
+- 分片键决定跨分片查询和事务成本。
+- 尽量避免跨分片事务与聚合。
+- 热点 key/租户要单独处理。
+- 扩容方案必须可回滚。
+
+**常见追问（附参考答法）**
+
+- **分片键怎么选？**
+
+> **→** 高基数、分布均匀、查询必带、写入不集中。保险场景用 `tenant_id`（或 `tenant_id + policy_id`）能让租户内查询落单分片；用 `status`、`created_at` 会造出热点。代价是跨租户报表要汇总层/异步聚合，且分片键定下后很难改，要预留预分片。
+>
+> **EN｜** High cardinality, even distribution, present in most queries, no write hotspot. For insurance, `tenant_id` — or `tenant_id + policy_id` — keeps a tenant's reads on one shard, while `status` or `created_at` creates hot shards. The cost is that cross-tenant reporting needs an aggregation layer, and the shard key is hard to change later, so pre-shard from day one.
+
+- **跨分片分页/聚合怎么做？**
+
+> **→** 优先让查询带分片键，避免跨片；必须跨片时，每片取 top N 再归并（只取需要的那一页），深分页用 cursor + 全局排序键。聚合别实时 fan-out 到所有分片：走汇总表、数仓或 ES 异步预计算，极端情况用独立查询服务。
+>
+> **EN｜** Prefer queries that carry the shard key so you do not fan out. If you must, take the top N from each shard and merge, returning only the requested page, and use a cursor plus a global sort key for deep paging. Never aggregate by fanning out on every request: precompute into a summary table, a warehouse or Elasticsearch, and for extreme cases put a dedicated query service in front.
+
+- **扩容时如何不停机？**
+
+> **→** 预分片（逻辑分片数远大于节点数）+ 一致性哈希，扩容只搬部分数据；或双写 + 全量回填 + 增量追平 + 校验（行数、checksum）后灰度切读，保留回滚开关。全程盯延迟、错误率和复制延迟，按比例放量而不是一次切完。
+>
+> **EN｜** Pre-shard — far more logical shards than nodes — and use consistent hashing so expansion moves only part of the data; or dual-write, backfill, catch up on the delta, verify row counts and checksums, then shift reads gradually with a rollback switch. Watch latency, error rate and replication lag throughout, and ramp traffic by percentage instead of cutting over at once.
+
+> **English answer（可直接背）**
+>
+> I'd find the bottleneck first, then scale stateless services horizontally, add read replicas and cache for read-heavy paths, and shard by a high-cardinality key that matches the query pattern. I'd plan resharding and rollback. The tradeoff is cross-shard queries and transactions versus scale.
+
+## 1.8  S7  Rate limiting（限流）
+
+保护系统，限制每用户/租户/接口的请求速率。
+
+**可能怎么问（English）**
+
+> “Partners are hammering the API. How would you rate-limit them per tenant, and what do you return when they're over the limit?”
+>
+> “How do you enforce that limit atomically across ten instances?”
+
+**3 分钟答法（中文）**
+
+1. 澄清维度（IP/user/tenant/API）、阈值、突发、是否分布式。
+2. 算法：令牌桶（允许突发）、滑动窗口（精确）、漏桶（平滑）。
+3. 分布式：Redis + Lua 原子；本地 + 集中两级。
+4. 返回 429 + Retry-After；区分限流与熔断。
+5. 监控：拒绝率、热点租户、误伤。
+
+**关键点**
+
+- 限流要分层：网关 + 服务 + 依赖。
+- 阈值要可配置、可动态调整。
+- 分布式计数必须原子。
+- 不要误伤健康流量；区分租户配额。
+- 限流不等于计费配额。
+
+**常见追问（附参考答法）**
+
+- **令牌桶和滑动窗口区别？**
+
+> **→** 令牌桶按固定速率放令牌、桶容量决定允许的突发，实现简单；滑动窗口按真实时间片计数，边界更精确但有状态、存储更重。固定窗口在临界点会放过 2 倍流量。网关限流常用令牌桶/漏桶，计费配额用滑动窗口更准。
+>
+> **EN｜** A token bucket refills at a fixed rate and the bucket size sets the burst you allow — simple to implement. A sliding window counts over real time and is more accurate at the boundary, but it is stateful and heavier to store, and a fixed window can let through twice the limit around a boundary. Gateways usually run token or leaky buckets; billing quotas want a sliding window.
+
+- **分布式限流如何原子？**
+
+> **→** 把“取计数 → 判断 → 写回”放进一个 Redis Lua 脚本原子执行，避免 `get`/`set` 竞态；滑动窗口用 `ZSET` 或分片计数，令牌桶存 tokens 和上次刷新时间。Redis 是新增单点，所以本地再放一层兜底限流，Redis 故障时降级而不是全放行。
+>
+> **EN｜** Put read-counter, decide and write-back into one Redis Lua script so it runs atomically with no get/set race; keep the sliding window in a `ZSET` or in sharded counters, and the token bucket as tokens plus a last-refill timestamp. Redis then becomes a new single point, so keep a local limiter as a fallback that degrades gracefully instead of letting everything through.
+
+- **被限流后客户端应该怎么做？**
+
+> **→** 读 429 和 `Retry-After`，按指示指数退避 + jitter 打散重试，不要原速立刻重试。请求要有幂等键，重试才安全；区分可重试（429/5xx/超时）与不可重试（4xx 业务错误）。客户端侧排队削峰，并监控 429 比例防止重试风暴。
+>
+> **EN｜** Honour the 429 and `Retry-After`, back off exponentially with jitter instead of retrying at the same rate. The request needs an idempotency key for retries to be safe, and the client should separate retryable errors (429/5xx/timeout) from non-retryable ones (4xx business errors). Queue and smooth on the client side, and alert on the 429 ratio so retries do not turn into a storm.
+
+> **English answer（可直接背）**
+>
+> I'd clarify the dimension and burst tolerance, then use a token bucket for burst tolerance, implemented atomically in Redis with Lua, with local plus centralized limits. I'd return 429 with Retry-After and monitor reject rate per tenant. The tradeoff is accuracy and latency versus protection.
+
+## 1.9  S8  Auth & security（认证与安全）
+
+认证、授权、数据保护和审计。
+
+**可能怎么问（English）**
+
+> “How would you authenticate and authorize partners calling this API, and how do you revoke access quickly?”
+>
+> “A partner changes the policy id in the URL and sees another tenant's data. How do you prevent that?”
+
+**3 分钟答法（中文）**
+
+1. 澄清用户/服务/租户、会话、权限模型、合规要求。
+2. 认证：session vs JWT；OAuth2/OIDC；token 过期/刷新/撤销。
+3. 授权：RBAC/ABAC；资源级权限；最小权限。
+4. 数据：TLS、PII 加密/脱敏、审计日志、密钥管理。
+5. 防护：输入校验、限流、CSRF/XSS、越权测试。
+
+**关键点**
+
+- 认证不等于授权。
+- JWT 无状态但撤销难；短 TTL + refresh + 黑名单。
+- 租户隔离要在查询层强制，不能只靠前端。
+- 日志不要打印 PII/token。
+- 审计日志要不可篡改、可检索。
+
+**常见追问（附参考答法）**
+
+- **JWT 如何撤销？**
+
+> **→** 短 TTL（5–15 min）+ refresh token；撤销时把 `jti` 写入 Redis 黑名单（TTL 到 token 过期），或在用户维度维护 `token_version`，改密/登出时 +1，校验时比对。黑名单是有状态的，但只存短窗口；安全要求高就用不透明 token + 服务端 session。
+>
+> **EN｜** Short TTLs of 5–15 minutes plus a refresh token. To revoke, put the `jti` on a Redis denylist with a TTL equal to the token's remaining life, or keep a per-user `token_version` and bump it on password change or logout, checking it on every request. A denylist is stateful, but only for a short window; if that is too much, use opaque tokens with server-side sessions.
+
+- **如何防止越权？**
+
+> **→** 每个查询强制带归属条件：`where id = :id and tenant_id = :tenantId`，在 DAO/Repository 层统一加，不能只靠前端隐藏或网关判断。角色/属性权限在服务端判定，敏感操作二次校验；测试用不同租户、不同角色的 token 跑越权用例，ID 用不可枚举的 UUID。
+>
+> **EN｜** Every query carries ownership explicitly — `where id = :id and tenant_id = :tenantId` — enforced in the DAO or repository layer, not by hiding buttons in the UI or trusting the gateway. Role and attribute checks run on the server, with a second check for sensitive operations; test with tokens from other tenants and roles, and use non-enumerable UUIDs for ids.
+
+- **敏感数据如何加密/脱敏？**
+
+> **→** 传输用 TLS；存储对 PII 做应用层字段加密（KMS 管密钥、AES-GCM，密文带版本号便于轮换），或列级 TDE。日志与响应默认脱敏（`138****0000`、卡号后四位），只对必要角色展示明文；密钥轮换、访问审计，PII 不进日志和测试数据。
+>
+> **EN｜** TLS in transit; for PII at rest, application-level field encryption with keys in KMS and AES-GCM, storing a key version for rotation, or column-level TDE. Logs and responses are masked by default (`138****0000`, last four digits of a card), and plaintext is shown only to roles that need it. Rotate keys, audit access, and keep PII out of logs and test data.
+
+> **English answer（可直接背）**
+>
+> I'd separate authentication from authorization, use short-lived tokens with refresh and revocation, enforce resource-level RBAC and tenant isolation, encrypt PII, and keep tokens out of logs. I'd add audit logs and least privilege. The tradeoff is security versus user friction and complexity.
+
+## 1.10  S9  Observability（可观测性）
+
+出问题时，怎么快速知道哪里坏了。
+
+**可能怎么问（English）**
+
+> “A customer says a page takes five seconds. How would you find where the time goes?”
+>
+> “Your team gets two hundred alerts a day and ignores them. How would you make alerting useful again?”
+
+**3 分钟答法（中文）**
+
+1. 澄清 SLO、关键路径、告警对象。
+2. 日志：结构化、traceId、级别、脱敏。
+3. 指标：RED（rate/errors/duration）或 USE；业务指标。
+4. Trace：跨服务传播、采样、慢调用。
+5. 告警：症状告警、runbook、dashboard。
+
+**关键点**
+
+- 先定 SLO，再定告警。
+- 日志、指标、trace 要能关联。
+- 告警必须可执行，避免噪声。
+- 业务指标比 CPU 更接近用户。
+- 采样率可调，避免 tracing 拖垮系统。
+
+**常见追问（附参考答法）**
+
+- **如何定位一个慢请求？**
+
+> **→** 先看 trace：用 traceId 把网关 → 服务 → DB/缓存 的每一跳串起来，找耗时占比最大的 span；再看 RED 指标，判断是个例还是一批；最后用慢查询日志、GC 日志、线程 dump 佐证。没有 trace 时，用带时间戳的日志二分。
+>
+> **EN｜** Start from the trace: follow the traceId across gateway, service, DB and cache, and find the span that owns most of the latency. Then check RED metrics to tell a single slow request from a pattern, and corroborate with slow-query logs, GC logs or a thread dump. Without tracing, bisect using timestamped logs.
+
+- **告警太多怎么办？**
+
+> **→** 只对用户可感知的症状告警（错误率、P99、可用性），阈值从 SLO 的错误预算推出来；原因指标进看板，不下发告警；同一根因做聚合和抑制，分级（P1 电话、P2 工单）；定期退役从不触发的规则。标准：每条告警都能对应一个动作。
+>
+> **EN｜** Alert only on user-visible symptoms — error rate, P99, availability — with thresholds derived from the SLO's error budget; keep cause metrics on dashboards. Group and suppress by root cause, tier the alerts (P1 pages, P2 tickets), and retire rules that never fire. Every alert should map to an action.
+
+- **如何做全链路 trace？**
+
+> **→** 入口生成 traceId，通过 HTTP header 与 MQ 属性逐跳透传；每跳创建 span（父 span、耗时、标签）；异步和线程池要手动传上下文（MDC）；采样用头部采样 + 尾部采样保留慢请求和失败请求；traceId 打进日志，日志与 trace 互跳。
+>
+> **EN｜** Create a traceId at the edge and propagate it through HTTP headers and message attributes; each hop emits a span with parent id, timing and tags. Pass context manually across thread pools and async boundaries, sample with head plus tail sampling to keep slow and failed requests, and put the traceId in every log line so logs and traces link both ways.
+
+> **English answer（可直接背）**
+>
+> I'd start from SLOs, then use structured logs with traceId, RED metrics, and distributed tracing. I'd alert on symptoms with a runbook and tie business metrics to user impact. The tradeoff is observability cost and sampling versus visibility.
+
+## 1.11  S10  Resilience（容错）
+
+下游变慢/失败时，系统怎么不雪崩。
+
+**可能怎么问（English）**
+
+> “One dependency starts timing out and suddenly our whole service is down. How do you keep the blast radius small?”
+>
+> “When would you shed load instead of retrying?”
+
+**3 分钟答法（中文）**
+
+1. 澄清依赖、SLA、失败影响、降级策略。
+2. 超时：每层设置，且短于上游超时。
+3. 重试：仅幂等调用，指数退避 + jitter，有上限。
+4. 熔断：失败率/慢调用阈值；半开探测。
+5. 隔离/降级：线程池/信号量、舱壁、兜底响应。
+
+**关键点**
+
+- 重试会放大流量，必须配合熔断/限流。
+- 超时要小于上游超时，避免级联阻塞。
+- 幂等是重试的前提。
+- 降级方案要业务确认。
+- 混沌演练验证。
+
+**常见追问（附参考答法）**
+
+- **如何避免重试风暴？**
+
+> **→** 重试要有上限、指数退避 + jitter，只重试幂等且可重试的错误（超时/5xx/429），4xx 不重试；重试收敛到一层，别客户端和网关都重试做乘法；下游熔断时快速失败；用 retry budget 把总重试量和整体成功率挂钩。
+>
+> **EN｜** Bound retries with exponential backoff and jitter, retry only idempotent and retryable failures (timeouts, 5xx, 429) and never 4xx, and collapse retries to one layer — client and gateway both retrying multiplies load. Fail fast when the dependency's circuit is open, and cap total retries with a retry budget tied to the success rate.
+
+- **熔断和限流区别？**
+
+> **→** 限流在入口按速率挡，保护自己不过载，返回 429；熔断在出口按失败率挡，下游异常时快速失败，避免线程/连接被拖死，返回降级值。一个防过载、一个隔离故障，通常配合使用，熔断期间用本地限流兜底。
+>
+> **EN｜** Rate limiting protects the ingress by capping the request rate and returning 429; a circuit breaker protects the egress by failing fast when a dependency's error rate crosses a threshold, so threads and connections are not consumed. One prevents overload, the other isolates failure; they are usually combined.
+
+- **降级方案怎么选？**
+
+> **→** 按业务可接受度排序：返回缓存/默认值 → 只读降级（关写/关非核心）→ 异步排队稍后处理 → 静态兜底页。选择看用户可见影响、一致性要求和能否补偿；用 feature flag 预演，并明确恢复条件（自动探测还是人工）。
+>
+> **EN｜** Rank degradations by business impact: cached or default values, then read-only mode, then queue-and-process-later, then a static fallback page. Choose based on user-visible impact, consistency needs and whether the action is compensable; rehearse behind a feature flag and define the recovery condition.
+
+> **English answer（可直接背）**
+>
+> I'd set timeouts below upstream, retry only idempotent calls with exponential backoff and jitter, add circuit breakers, bulkheads and graceful degradation. I'd test with failure injection. The tradeoff is resilience versus latency and complexity.
+
+## 1.12  S11  Capacity estimation（容量估算）
+
+面试里快速估算 QPS、存储、带宽。
+
+**可能怎么问（English）**
+
+> “We expect a hundred million daily users next year. Walk me through your capacity estimate.”
+>
+> “How would that number change your design?”
+
+**3 分钟答法（中文）**
+
+1. 澄清 DAU、峰值系数、读写比、单条大小、保留时间。
+2. QPS = DAU × 人均请求 / 86400 × 峰值系数。
+3. 存储 = 日增 × 保留天数 × 副本数（含索引）。
+4. 带宽 = QPS × 平均响应大小。
+5. 留 2–3 倍余量，并说出瓶颈在哪。
+
+**关键点**
+
+- 用数量级，不追求精确。
+- 峰值系数常用 2–5。
+- 读写比决定缓存/读副本。
+- 副本和索引会放大存储。
+- 估算结果要能推出“是否需要分片”。
+
+**常见追问（附参考答法）**
+
+- **1 亿 DAU 的 QPS 怎么估？**
+
+> **→** QPS = DAU × 人均请求 / 86400 × 峰值系数。1e8 × 20 / 86400 ≈ 23k 平均；峰值系数 3–5 → 70k–115k。读写分开估、按接口估，别用平均值掩盖热点；给区间 + 明确假设。
+>
+> **EN｜** QPS is DAU times requests per user over 86400, scaled by a peak factor. For 100M DAU and 20 requests each, that is about 23k average; a peak factor of 3–5 gives 70–115k. Split reads and writes, estimate per endpoint, state assumptions and give a range.
+
+- **存储怎么估？**
+
+> **→** 单条大小 × 日增量 × 保留天数 × 副本数 × 膨胀系数（1.3–2）。日增量由写 QPS × 86400 估；热数据保留 90 天、冷数据归档；别忘 binlog、备份、索引。
+>
+> **EN｜** Row size times daily volume times retention, then replicas and an overhead factor around 1.3–2. Daily volume comes from write QPS × 86400; keep 90 days hot and archive the rest, and include binlogs, backups and indexes.
+
+- **估算结果如何影响架构？**
+
+> **→** 估算决定是否分片、缓存层级、写入要不要异步/批量、以及存储选型。QPS 远低于单机能力就保持简单；只有某个维度（连接数、写 QPS、存储、带宽）接近上限才拆，并针对第一个瓶颈设计。
+>
+> **EN｜** The estimate decides whether to shard, how many cache tiers, whether writes must be async or batched, and the datastore choice. Stay simple while QPS is far below a single node's capacity; shard only when a specific dimension is about to hit its ceiling, and design for that first bottleneck.
+
+> **English answer（可直接背）**
+>
+> I'd estimate QPS from DAU and peak factor, storage from daily growth times retention times replicas, and bandwidth from QPS times response size, then leave 2–3x headroom. The estimate tells me whether I need cache, replicas or sharding.
+
+## 1.13  S12  Deployment & migration（发布与迁移）
+
+新版本怎么安全上线，表结构怎么改。
+
+**可能怎么问（English）**
+
+> “How would you add a column to a fifty-million-row table without downtime?”
+>
+> “How do you ship a risky change and roll it back?”
+
+**3 分钟答法（中文）**
+
+1. 澄清停机窗口、回滚要求、兼容性。
+2. 发布：蓝绿/金丝雀；feature flag；小流量。
+3. DB 迁移：expand（加新列/双写）→ migrate → contract（删旧）。
+4. 回滚：向前兼容；保留旧字段/开关。
+5. 验证：指标、日志、对账、灰度。
+
+**关键点**
+
+- 不要一步删旧列/改类型。
+- 双写要处理一致性和失败。
+- 回滚方案要先想好。
+- Feature flag 要能快速关闭。
+- 迁移脚本要可重入。
+
+**常见追问（附参考答法）**
+
+- **千万级表怎么加字段/改类型？**
+
+> **→** 加列用 instant add（MySQL 8 `ALGORITHM=INSTANT`）或 online DDL，低峰执行并盯主从延迟；改类型走 expand-contract：加新列 → 双写 → 按主键区间分批回填 → 切读 → 删旧列。避免直接 `alter` 重写表。
+>
+> **EN｜** Add columns with instant add (`ALGORITHM=INSTANT`) or online DDL, at low traffic and with replication lag under watch; change types with expand-contract — new column, dual-write, key-range backfill, switch reads, drop the old one. Never let a plain alter rewrite the table.
+
+- **蓝绿和金丝雀区别？**
+
+> **→** 蓝绿是两套完整环境切流量，回滚快、成本翻倍，共享 DB 是难点；金丝雀是按 1%→5%→50% 逐步放量，观察真实指标，成本低但要求版本共存、流量可染色。两者都要求 schema/配置对两个版本兼容。
+>
+> **EN｜** Blue-green switches between two complete environments — instant rollback but double the cost, and the shared database is the hard part. Canary ramps 1%, 5%, 50% to watch real error rates and latency; cheaper, but versions must coexist and traffic must be routable. Both need schema and config compatible with both versions.
+
+- **数据迁移如何回滚？**
+
+> **→** 迁移前双写并保留旧路径；回填期做影子读比对；切流用开关而不是改代码；回滚触发条件（错误率、差异率）提前写死；回滚 = 切回旧读写 + 新数据双向对齐，资金类用 T+1 对账兜底。
+>
+> **EN｜** Dual-write and keep the old path before migrating; shadow-read and compare during backfill; flip traffic with a flag, not a code change; define rollback triggers (error rate, diff rate) up front. Rolling back means switching reads and writes back with the new data kept aligned, and for money flows a T+1 reconciliation as the backstop.
+
+> **English answer（可直接背）**
+>
+> I'd use expand-contract for schema changes, canary or blue-green for deployment, feature flags for fast rollback, and verify with metrics and reconciliation. I'd keep backward compatibility and a rollback plan. The tradeoff is speed versus safety.
+
+## 1.14  四套 5 分钟模拟
+
+每套 4 题、每题 5 分钟，练“快速覆盖 + 一个 tradeoff”。可以让朋友随机抽题，也可以自己录音。
+
+*表 1-2  四套 breadth 模拟*
+
+- **A**
+  - 题目：限流、分页、缓存失效、幂等
+  - 练什么：API + 缓存 + 防护
+- **B**
+  - 题目：SQL vs NoSQL、索引设计、异步队列、认证
+  - 练什么：存储 + 消息 + 安全
+- **C**
+  - 题目：可观测性、重试/熔断、分片、容量估算
+  - 练什么：稳定性 + 规模
+- **D**
+  - 题目：发布迁移、事务一致性、安全、API 版本
+  - 练什么：上线 + 一致性
+
+- 每题先说 1 句结论，再展开 3 点；不要超过 5 分钟。
+- **录音回听**：有没有“嗯、然后”、有没有跑题、有没有 tradeoff。
+- 把不会的点记回对应 S 小节，第二天只补那一个点。
+
+## 1.15  端到端单场景：保单报价 / 投保服务
+
+单场景深挖会用一个业务场景连续追问。下面这个场景贴你简历里的保单平台，适合 20 分钟白板练习。
+
+**需求**
+
+- 保险产品报价、投保申请、核保、出单；多渠道（Web/API/代理）。
+- 读多写少：产品配置读多，申请/保单写少但要求强一致、可审计。
+- 合规：PII、权限、审计日志、保单状态不可非法流转。
+
+**API**
+
+**核心端点（节选）**
+
+```text
+POST /quotes                 -> {quoteId, premium, expiresAt}
+POST /applications           -> {applicationId, status}
+GET  /applications/{id}      -> {status, quoteId, updatedAt}
+POST /applications/{id}/submit
+GET  /policies/{id}
+```
+
+**数据模型**
+
+- `product`（产品配置）、`quote`（报价，含 expiresAt）、`application`（申请，状态机）、`policy`（保单）。
+- 金额用整数分；状态用枚举；所有表带 `tenant_id`、`created_at`、`updated_at`、`version`。
+- `outbox` 表用于 application → policy 的事件；`audit_log` 记录状态变更。
+
+**架构**
+
+- API Gateway → Quote Service / Application Service / Policy Service。
+- PostgreSQL/Oracle 存交易数据；Redis 缓存产品配置；MQ 做核保/出单异步；对象存储放材料。
+- Outbox + 消费者保证 application 与 policy 最终一致；T+1 对账。
+
+**20 分钟深挖顺序**
+
+1. 3 min：澄清规模、渠道、一致性、监管要求。
+2. 5 min：API + 数据模型 + 状态机。
+3. 5 min：架构图与关键组件。
+4. 5 min：挑一个深挖（幂等、状态机、核保超时、分片）。
+5. 2 min：tradeoff + 监控/对账。
+
+**最容易被追问的 6 个点**
+
+- **重复提交**：报价/投保都要 idempotency key；申请状态机拒绝重复 submit。
+- **报价过期**：`expiresAt` 校验；过期重新报价；价格快照。
+- **核保超时**：异步 + 状态 `UNDERWRITING`；超时补偿/人工介入。
+- **保单号生成**：号段/雪花；唯一约束；不可回退。
+- **状态机**：DRAFT → SUBMITTED → UNDERWRITING → APPROVED/REJECTED → ISSUED；非法流转返回 409。
+- **审计**：谁、何时、从什么状态到什么状态；不可篡改。
+
+> **English summary（可直接背）**
+>
+> “The core is a policy quote and application service built around a state machine: quote → application → underwriting → policy. I'd use idempotency keys for quote and submit, an outbox for application-to-policy consistency, and T+1 reconciliation for money and policy records. I'd validate it with failure injection and a rollback path.”
+
+**S13 英文追问**
+
+- **Why a state machine?** → It enforces legal transitions, makes retries idempotent, and gives every change an audit record.
+- **How do you handle duplicate submissions?** → Idempotency key on quote/submit plus a unique constraint; return the existing application.
+- **What if underwriting times out?** → Keep `UNDERWRITING`, retry with a cap, move to manual review, and reconcile later.
+
+**取舍与失败处理**
+
+- **一致性 vs 可用性**：申请/保单状态强一致；报价/产品配置可缓存、允许短时间陈旧。
+- **存储边界**：交易数据落 Oracle/PostgreSQL；高频读取/弹性扩展放 DynamoDB；用 outbox 保证事件不丢。
+- **扩展**：按 `tenant_id + policy_id` 分片；读副本承载查询；产品配置本地缓存。
+- **失败**：核保超时、MQ 重复消费、保单号冲突、对账差异——都要有补偿/告警/人工兜底。
+- **监控**：申请状态分布、核保时长、出单成功率、对账差异、P99 延迟。
+
+---
+
+# 第 2 章  R 类 · Real-World Backend Coding（30 min / 60%）
+
+这是整场评估权重最高的部分，也是最容易“会写算法但不会改代码”的人翻车的地方。题目通常是一个小仓库：有现有接口、业务规则、测试；你要读代码、复现问题、做最小修改、补测试。
+
+## 2.1  考什么 / 不考什么
+
+*表 2-1  Real-World Coding 的考察边界*
+
+- **考**：读懂现有代码和数据流；**不考**：从零写一个复杂算法
+- **考**：用测试/日志复现问题；**不考**：背 LeetCode 模板
+- **考**：最小、安全地修改；**不考**：重写整个模块
+- **考**：边界、权限、幂等、并发；**不考**：炫技式设计模式
+- **考**：补测试与回归；**不考**：只改到“这个样例过了”
+- **考**：边做边讲清楚；**不考**：静默写 20 分钟
+
+## 2.2  30 分钟工作流
+
+*表 2-2  30 分钟时间分配*
+
+- **3–5 min**
+  - 动作：读 README、入口、数据模型；跑测试
+  - 产出：知道项目怎么跑、哪个 case 失败
+- **5 min**
+  - 动作：复现 bug / 确认验收标准
+  - 产出：一个 failing test 或明确输入输出
+- **10–15 min**
+  - 动作：最小修改 / 加功能
+  - 产出：一个小 diff，不破坏现有接口
+- **5 min**
+  - 动作：补测试 + 回归
+  - 产出：正常、边界、重复、权限
+- **2–3 min**
+  - 动作：口述改动与 tradeoff
+  - 产出：为什么这么改、风险在哪
+
+> **开场三句话**
+>
+> “Let me first read the entry point and run the tests to see what's failing.”
+>
+> “I'll reproduce it with a small test before changing anything.”
+>
+> “I'll keep the change minimal and add a regression test.”
+
+## 2.3  读陌生代码的 10 个切入点
+
+1. README / 运行命令 / 测试命令：先知道怎么跑。
+2. Controller / Route：请求从哪里进来。
+3. Service：业务规则和事务边界。
+4. Repository / DAO：SQL、索引、N+1。
+5. DTO / Entity：字段、空值、枚举、金额类型。
+6. Config：开关、超时、重试、环境差异。
+7. Tests：已有行为契约，比注释可靠。
+8. Exception handler：错误码和返回结构。
+9. 日志/监控：线上真实路径和失败点。
+10. Git history（如果给）：最近改动往往与 bug 相关。
+
+## 2.4  Debug 五步法
+
+- **复现**：先写一个 failing test，固定输入、期望、实际。
+- **看栈**：从异常最底层往上读；找到自己代码的第一帧。
+- **二分**：用日志/断点缩小范围；确认是数据、逻辑、并发还是环境。
+- **根因**：问“为什么”，直到能解释所有现象；不要只修表象。
+- **回归**：补测试，跑全量；确认没有改变其他行为。
+
+## 2.5  Feature 五步法
+
+- **澄清验收**：输入、输出、错误码、权限、边界。
+- **找扩展点**：在现有接口上加参数/新方法，不重写调用方。
+- **最小实现**：先跑通主路径，再补校验和异常。
+- **测试**：正常、空、重复、越权、并发。
+- **兼容**：老客户端/老数据是否受影响；需要迁移就 expand-contract。
+
+## 2.6  R1  重复扣款 / 幂等（Duplicate charge / idempotency）
+
+支付接口被客户端/网关重试时，同一笔订单生成了两条支付记录。你要先复现，再加幂等，最后补并发测试。
+
+**可能怎么问（English）**
+
+> “Here's a payment service. When clients retry after a timeout we get duplicate charges. Can you reproduce it and fix it?”
+
+**现有代码（节选）**
+
+**R1Before.java**
+
+```java
+@Service
+public class PaymentService {
+    private final PaymentRepository repo;
+
+    public PaymentService(PaymentRepository repo) {
+        this.repo = repo;
+    }
+
+    @Transactional
+    public Payment charge(String orderId, BigDecimal amount) {
+        Payment p = new Payment(orderId, amount, "SUCCESS");
+        repo.save(p);
+        return p;
+    }
+}
+```
+
+**问题**
+
+- 没有幂等键；客户端重试、网关重试、超时重试都会插新记录。
+- 没有唯一约束；并发时两个线程都查不到、都插入。
+- 状态直接写 `SUCCESS`，没有 `PENDING/CONFIRMED` 的中间态。
+
+**最小修改**
+
+**R1After.java**
+
+```java
+@Transactional
+public Payment charge(String orderId, String idempotencyKey,
+                      BigDecimal amount) {
+    // 1) 先查：重试直接返回旧结果
+    return repo.findByIdempotencyKey(idempotencyKey)
+        .orElseGet(() -> {
+            Payment p = new Payment(orderId, idempotencyKey,
+                                    amount, "PENDING");
+            try {
+                return repo.saveAndFlush(p);   // 依赖唯一索引
+            } catch (DataIntegrityViolationException e) {
+                // 2) 并发插入冲突：回查已存在的记录
+                return repo.findByIdempotencyKey(idempotencyKey)
+                           .orElseThrow();
+            }
+        });
+}
+```
+
+**补测试**
+
+- 同一 key 调两次：只有一条记录，返回同一个 paymentId。
+- 不同 key：允许两条；金额不一致时返回 409。
+- 并发 10 个同 key 请求：1 个成功插入，其余返回同一条。
+- 数据库唯一索引：`uk_payment_idem (idempotency_key)`。
+
+> **答案（中文 / English）**
+>
+> 根因是接口没有幂等键，客户端或网关重试会插入新记录。修法是加 `Idempotency-Key` 和唯一索引，先查后插，插入冲突时回查；测试覆盖同 key 重复、并发和金额不一致。
+>
+> The root cause is that the endpoint has no idempotency key, so retries insert new rows. I'd add an idempotency key with a unique constraint, return the existing payment on retry, and handle the concurrent insert conflict by re-reading. Tests cover duplicate keys, concurrency and amount mismatch.
+
+## 2.7  R2  交易 API：均值 + 分页（Transaction API: average + pagination）
+
+交易列表接口一次性返回全表；平均交易额又用错了分母。两个问题在同一条业务链路上，适合练“先修 bug 再加功能”。
+
+**可能怎么问（English）**
+
+> “This transactions endpoint returns the whole table, and the average looks wrong. Fix the average and add pagination.”
+
+**现有代码（节选）**
+
+**R2Before.java**
+
+```java
+@GetMapping("/transactions")
+public List<Transaction> list() {
+    return repo.findAll();                 // 全表返回
+}
+
+public BigDecimal averagePerCustomer(String customerId) {
+    List<Transaction> all = repo.findAll();
+    BigDecimal sum = all.stream()
+        .map(Transaction::getAmount)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+    return sum.divide(BigDecimal.valueOf(all.size())); // 分母错
+}
+```
+
+**问题**
+
+- 平均值的分母用了“全部交易数”，不是“该客户的交易数”。
+- 客户没有交易时 `all.size()==0`，直接除会异常。
+- 列表没有分页/过滤，数据量大时内存和响应都不可控。
+- `BigDecimal.divide` 不指定精度，除不尽会抛 `ArithmeticException`。
+
+**最小修改**
+
+**R2After.java**
+
+```java
+@GetMapping("/transactions")
+public Page<Transaction> list(
+        @RequestParam(required = false) String customerId,
+        @RequestParam(required = false) Status status,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size) {
+    size = Math.min(Math.max(size, 1), 100);   // 上限保护
+    Pageable pageable = PageRequest.of(page, size,
+            Sort.by("createdAt").descending().and(Sort.by("id")));
+    return repo.findByCustomerIdAndStatus(customerId, status, pageable);
+}
+
+public BigDecimal averagePerCustomer(String customerId) {
+    List<Transaction> list = repo.findByCustomerId(customerId);
+    if (list.isEmpty()) return BigDecimal.ZERO;
+    BigDecimal sum = list.stream()
+        .map(Transaction::getAmount)
+        .reduce(BigDecimal.ZERO, BigDecimal::add);
+    return sum.divide(BigDecimal.valueOf(list.size()), 2,
+                      RoundingMode.HALF_UP);
+}
+```
+
+**补测试**
+
+- A 有 3 笔 10/20/15：均值 15.00；B 有 1 笔 5：均值 5.00。
+- 空客户：返回 0，不抛异常；除不尽：按 HALF\_UP 保留 2 位。
+- 分页边界：page=0/size=1、size=1000 被 clamp 到 100、最后一页。
+- 过滤：status + customerId 组合；稳定排序按 `createdAt,id`。
+- null 过滤条件要用 Specification/动态查询，避免生成 `= null`。
+
+> **答案（中文 / English）**
+>
+> 平均值的分母用了全部交易数，不是该客户的交易数；列表也没有分页。先按客户查交易、空客户返回 0、用 HALF\_UP 保留 2 位；再加 page/size 上限、status/customer 过滤和稳定排序。
+>
+> The average uses the global transaction count instead of the customer's count, and the list has no pagination. I'd query by customer, return zero for empty, round HALF\_UP to two decimals, then add bounded pagination with filters and a stable sort.
+
+## 2.8  R3  N+1 查询 / 缺索引（N+1 query / missing index）
+
+保单列表在测试环境很快，生产租户数据一多就超时。你要找出 N+1，并用批量查询和索引修掉。
+
+**可能怎么问（English）**
+
+> “The policy list is fine in staging but times out for our biggest tenant. Find out why and fix it.”
+
+**现有代码（节选）**
+
+**R3Before.java**
+
+```java
+public List<PolicyView> getPolicies(String tenantId) {
+    List<Policy> policies = policyRepo.findByTenantId(tenantId);
+    return policies.stream().map(p -> {
+        Customer c = customerRepo.findById(p.getCustomerId())
+                                 .orElseThrow();
+        return new PolicyView(p.getId(), c.getName(), p.getStatus());
+    }).toList();
+}
+```
+
+**问题**
+
+- 1 次查保单 + N 次查客户：典型 N+1。
+- `tenant_id` 没有索引，或索引顺序不对。
+- 客户被删/为空时 `orElseThrow` 会让整页失败。
+- 没有分页，一次加载整个租户。
+
+**最小修改**
+
+**R3After.java**
+
+```java
+public List<PolicyView> getPolicies(String tenantId) {
+    List<Policy> policies = policyRepo.findByTenantId(tenantId);
+    Set<Long> customerIds = policies.stream()
+        .map(Policy::getCustomerId).collect(Collectors.toSet());
+
+    Map<Long, Customer> customers = customerRepo
+        .findAllById(customerIds).stream()
+        .collect(Collectors.toMap(Customer::getId, c -> c));
+
+    return policies.stream().map(p -> {
+        Customer c = customers.get(p.getCustomerId());
+        String name = (c == null ? "UNKNOWN" : c.getName());
+        return new PolicyView(p.getId(), name, p.getStatus());
+    }).toList();
+}
+```
+
+**补测试**
+
+- 用 Hibernate Statistics 断言：查询次数从 1+N 降到 2。
+- 复合索引：`(tenant_id, created_at)`；用 EXPLAIN 确认走索引。
+- 客户不存在：返回 UNKNOWN，不抛异常。
+- 空租户/分页场景：不全表加载。
+
+> **答案（中文 / English）**
+>
+> 根因是循环里逐条查客户，形成 1+N。修法是批量 `findAllById`，并用 `(tenant_id, created_at)` 复合索引；测试断言查询次数从 1+N 降到 2。
+>
+> The loop queries the customer for each policy, causing 1+N. I'd batch-load customers with findAllById and add a composite index on tenant\_id and created\_at. A test asserts the query count drops from 1+N to 2.
+
+## 2.9  R4  刷卡跨午夜 / 时间窗口（Badge swipes across midnight）
+
+同一员工 60 分钟内刷卡 3 次判为可疑；输入未排序，且允许跨午夜。现有实现只处理了普通三连。
+
+**可能怎么问（English）**
+
+> “Three swipes within 60 minutes means suspicious. The current code misses the ones that cross midnight — can you fix it?”
+
+**现有代码（节选）**
+
+**R4Before.java**
+
+```java
+public Map<String, List<Integer>> findSuspicious(
+        List<Record> records) {
+    Map<String, List<Integer>> byEmp = group(records);
+    Map<String, List<Integer>> result = new HashMap<>();
+    for (var e : byEmp.entrySet()) {
+        List<Integer> t = e.getValue();
+        Collections.sort(t);
+        for (int i = 0; i + 2 < t.size(); i++) {
+            if (t.get(i + 2) - t.get(i) <= 60) {
+                result.put(e.getKey(), t.subList(i, i + 3));
+                break;
+            }
+        }
+    }
+    return result;
+}
+```
+
+**问题**
+
+- 跨午夜（1430, 10, 20）算不出来：排序后 10/20/1430 跨度 1420。
+- 重复时间戳要分别计数；现有逻辑没显式覆盖。
+- 恰好 60 分钟应算（`<=`），边界容易写成 `<`。
+- 输出要求升序，跨午夜取模后要重排。
+
+**最小修改**
+
+**R4After.java**
+
+```java
+List<Integer> t = new ArrayList<>(times);
+Collections.sort(t);
+List<Integer> ext = new ArrayList<>(t);
+for (int x : t) ext.add(x + 1440);      // 把环拉直
+
+for (int i = 0; i + 2 < ext.size(); i++) {
+    if (ext.get(i + 2) - ext.get(i) <= 60) {
+        List<Integer> triplet = new ArrayList<>();
+        for (int k = i; k < i + 3; k++) {
+            triplet.add(ext.get(k) % 1440);
+        }
+        Collections.sort(triplet);
+        result.put(empId, triplet);
+        break;
+    }
+}
+```
+
+**补测试**
+
+- 普通三连：1315/1330/1355 -\> 命中。
+- 跨午夜：1430/10/20 -\> \[10,20,1430\]。
+- 同一时刻三次：100/100/100 -\> 命中，跨度 0。
+- 恰好 60：0/30/60 -\> 命中；0/30/61 -\> 不命中。
+- 只有 2 条/空输入：不命中，不抛异常。
+
+> **答案（中文 / English）**
+>
+> 现有实现只处理普通三连，跨午夜会算成 1420 分钟。修法是把排序后的时间复制一份加 1440，在拉直的数组上跑三窗口，取模后排序输出；测试覆盖跨午夜、重复、恰好 60。
+>
+> The current code only handles ordinary triples; across midnight it computes 1420 minutes. I'd duplicate the sorted times with +1440, run the same three-window on the linearized array, then mod back and sort. Tests cover midnight, duplicates and exactly 60.
+
+## 2.10  R5  进出记录器并发（Entry/exit concurrency）
+
+Entry/Exit Tracker 在并发刷卡时出现重复 IN 被接受、状态被覆盖。现有实现是 check-then-act。
+
+**可能怎么问（English）**
+
+> “Two requests hit the same badge reader at once and we end up with an entry that has no unlock. Where's the race, and how do you fix it?”
+
+**现有代码（节选）**
+
+**R5Before.java**
+
+```java
+private final Map<String, Boolean> states = new HashMap<>();
+
+public boolean addRecord(String empId, String dir) {
+    boolean inside = states.getOrDefault(empId, false);
+    if ("IN".equals(dir)) {
+        if (inside) return false;
+        states.put(empId, true);
+        return true;
+    }
+    if ("OUT".equals(dir)) {
+        if (!inside) return false;
+        states.put(empId, false);
+        return true;
+    }
+    return false;
+}
+```
+
+**问题**
+
+- `if (inside) ... put` 不是原子操作；两个并发 IN 都可能看到 false。
+- `HashMap` 不是线程安全的；并发写可能丢数据/死循环（JDK 8 前）。
+- 同一员工的状态更新没有顺序保证。
+- 只有内存状态，进程重启会丢；审计需要另存日志。
+
+**最小修改**
+
+**R5After.java**
+
+```java
+private final Map<String, Boolean> states = new ConcurrentHashMap<>();
+
+public boolean addRecord(String empId, String dir) {
+    if ("IN".equals(dir)) {
+        return states.putIfAbsent(empId, true) == null; // 原子
+    }
+    if ("OUT".equals(dir)) {
+        return states.remove(empId, true);              // 原子
+    }
+    return false;
+}
+```
+
+**补测试**
+
+- 10 个线程同时 IN：只有 1 个返回 true。
+- 未 IN 就 OUT：返回 false；IN→OUT→IN 正常。
+- 并发 IN/OUT 交替：状态不丢、不出现负数。
+- 重启恢复：需要 DB/审计日志重建（追问）。
+
+> **答案（中文 / English）**
+>
+> 根因是 check-then-act 不是原子操作，HashMap 也不是线程安全。修法是用 ConcurrentHashMap 的 `putIfAbsent`/`remove` 做原子状态转换；持久化场景再加 DB 唯一约束或事件日志。
+>
+> The root cause is a non-atomic check-then-act on a non-thread-safe HashMap. I'd use atomic putIfAbsent and remove on a ConcurrentHashMap, and add a DB unique constraint or event log for durability.
+
+## 2.11  R6  城市补全缓存失效（City autocomplete cache invalidation）
+
+城市自动补全加了本地缓存，但新增城市后搜索结果仍旧；缓存也没有上限和 TTL。
+
+**可能怎么问（English）**
+
+> “We deleted a city but autocomplete still returns it. Why — and how would you fix the invalidation?”
+
+**现有代码（节选）**
+
+**R6Before.java**
+
+```java
+private final Map<String, List<String>> cache = new HashMap<>();
+
+public List<String> search(String prefix) {
+    if (cache.containsKey(prefix)) return cache.get(prefix);
+    List<String> result = db.search(prefix);
+    cache.put(prefix, result);
+    return result;
+}
+
+public void addCity(String city) {
+    db.insert(city);        // 缓存没动
+}
+```
+
+**问题**
+
+- 写路径不失效缓存，新增城市永远搜不到。
+- `HashMap` 无上限、无 TTL，长期运行会 OOM。
+- 并发下多个请求同时回源，缓存击穿。
+- 缓存的是可变 List，调用方修改会污染缓存。
+
+**最小修改**
+
+**R6After.java**
+
+```java
+// Caffeine（或 Spring Cache）示意
+private final Cache<String, List<String>> cache =
+    Caffeine.newBuilder()
+        .maximumSize(10_000)
+        .expireAfterWrite(Duration.ofMinutes(10))
+        .build();
+
+public List<String> search(String prefix) {
+    return List.copyOf(cache.get(prefix, db::search));
+}
+
+public void addCity(String city) {
+    db.insert(city);
+    cache.invalidateAll();   // 或按前缀精确失效
+}
+```
+
+**补测试**
+
+- 新增城市后 `search` 立即返回新城市。
+- TTL 到期后重新回源；命中率下降可观测。
+- 并发 100 次同 prefix：只回源一次（或至少不雪崩）。
+- 调用方修改返回 List 不影响缓存。
+
+> **答案（中文 / English）**
+>
+> 写路径没有失效缓存，缓存也无上限/TTL。修法是用有界缓存 + TTL，写后失效，返回不可变副本，并用 singleflight 防击穿；测试新增城市后能立即搜到。
+>
+> The write path never invalidates the cache, and the cache has no bound or TTL. I'd use a bounded cache with TTL, invalidate on write, return an immutable copy, and add singleflight for hot keys. A test verifies a new city is visible immediately.
+
+## 2.12  R7  下游重试 / 熔断（Downstream retry / circuit breaker）
+
+报价服务依赖下游定价接口，网络抖动时现有代码立即重试 3 次，反而把下游打挂。
+
+**可能怎么问（English）**
+
+> “When the pricing service gets slow, our retries make it worse. How do you bound the retries, and where does the circuit breaker go?”
+
+**现有代码（节选）**
+
+**R7Before.java**
+
+```java
+public Quote fetchQuote(String id) {
+    for (int i = 0; i < 3; i++) {
+        try {
+            return client.get(id);       // 没有超时
+        } catch (Exception e) {
+            // 立即重试，没有 backoff
+        }
+    }
+    throw new RuntimeException("quote failed");
+}
+```
+
+**问题**
+
+- 没有超时；下游 hang 住会拖死线程池。
+- 立即重试放大流量，可能引发重试风暴。
+- 没有幂等保证；写操作重试可能重复。
+- 没有熔断/降级，下游持续故障时仍然打满。
+
+**最小修改**
+
+**R7After.java**
+
+```java
+// Spring Retry + Resilience4j 示意
+@Retryable(maxAttempts = 3,
+    backoff = @Backoff(delay = 200, multiplier = 2, random = true))
+@CircuitBreaker(name = "pricing", fallbackMethod = "fallback")
+public Quote fetchQuote(String id) {
+    return client.get(id, Duration.ofMillis(800)); // 显式超时
+}
+
+public Quote fallback(String id, Exception e) {
+    return Quote.unavailable(id);   // 降级：返回可解释状态
+}
+```
+
+**补测试**
+
+- 下游 1 次超时后恢复：重试成功，总耗时在预算内。
+- 下游持续失败：熔断打开，快速失败，不占线程。
+- 非幂等操作：不自动重试，或先查幂等键。
+- 降级响应：前端能展示“稍后重试”，不白屏。
+
+> **答案（中文 / English）**
+>
+> 根因是没有超时、立即重试且没有熔断。修法是 timeout 小于上游、只对幂等调用做指数退避 + jitter 重试，加熔断和降级；测试覆盖短暂失败恢复和持续失败快速失败。
+>
+> The root cause is no timeout, immediate retries and no circuit breaker. I'd set a timeout below upstream, retry only idempotent calls with exponential backoff and jitter, add a circuit breaker and fallback, and test both transient recovery and sustained failure.
+
+## 2.13  R8  审计日志 / 软删除（Audit log / soft delete）
+
+保单删除是物理删除，审计和监管要求保留记录；同时列表/报表不能把已删除数据算进去。
+
+**可能怎么问（English）**
+
+> “Policy delete is a hard delete, but audit requires us to keep the record, and lists must not count deleted rows. How would you change it?”
+
+**现有代码（节选）**
+
+**R8Before.java**
+
+```java
+@Transactional
+public void deletePolicy(Long id) {
+    policyRepo.deleteById(id);      // 物理删除
+}
+
+public List<Policy> list(String tenantId) {
+    return policyRepo.findByTenantId(tenantId);
+}
+```
+
+**问题**
+
+- 物理删除不可恢复，审计/监管不通过。
+- 外键/历史数据可能断裂；报表口径变化。
+- 没有记录谁、何时、为什么删除。
+- 查询没有过滤 `deleted_at`，软删除后仍会返回。
+
+**最小修改**
+
+**R8After.java**
+
+```java
+@Transactional
+public void deletePolicy(Long id, String actor) {
+    Policy p = policyRepo.findById(id).orElseThrow();
+    p.setDeletedAt(Instant.now());
+    p.setDeletedBy(actor);
+    auditRepo.save(Audit.of(actor, "DELETE_POLICY", id));
+}
+
+public List<Policy> list(String tenantId) {
+    return policyRepo.findByTenantIdAndDeletedAtIsNull(tenantId);
+}
+```
+
+**补测试**
+
+- 删除后列表不返回；按 id 查仍可看到 deletedAt（管理员）。
+- 审计表有 actor/action/target/时间。
+- 恢复（restore）后重新出现在列表。
+- 报表/统计排除 deleted\_at 非空；迁移旧数据默认 NULL。
+
+> **答案（中文 / English）**
+>
+> 根因是物理删除，审计无法保留。修法是改为软删除（`deleted_at`/`deleted_by`），同事务写审计，所有查询过滤已删除，并为历史数据做迁移；测试覆盖删除、审计、恢复和报表口径。
+>
+> The root cause is hard deletion, so audit cannot be preserved. I'd switch to soft delete with deleted\_at/deleted\_by, write an audit record in the same transaction, filter every query, and migrate existing rows. Tests cover delete, audit, restore and reporting.
+
+## 2.14  代码质量与边界清单
+
+*表 2-3  Real-World Coding 边界清单*
+
+- **输入**：null、空、超长、非法枚举、负数、超大数
+- **业务**：重复提交、状态非法流转、权限/租户隔离、金额精度
+- **并发**：check-then-act、重复扣款、乐观锁/唯一约束
+- **数据**：分页边界、N+1、索引、事务边界、软删除过滤
+- **错误**：4xx/5xx 语义、错误码、日志、traceId
+- **兼容**：老客户端、老数据、迁移/回滚、feature flag
+
+## 2.15  一套 30 分钟模拟
+
+用 R1 + R2 组合练：先修重复扣款，再给交易列表加分页/过滤。限时 30 分钟，最后 3 分钟口述。
+
+- 0–5 min：读代码、跑测试，指出哪个 case 失败。
+- 5–12 min：修 R1 的幂等，补并发测试。
+- 12–22 min：给 R2 加分页/过滤，修平均值分母。
+- 22–27 min：补边界测试，跑全量。
+- 27–30 min：口述 diff、tradeoff、如果上线怎么灰度。
+
+---
+
+# 第 3 章  基础题库：算法手感与追问弹药
+
+按 Backend 评估说明，算法不是主线；但这些结构仍会出现在 Real-World Coding 和 System Design 的追问里。本章只做两件事：**保温**和**查漏**，不再逐题展开。
+
+## 3.1  怎么用
+
+- 每天 20–30 分钟，挑 1–2 个结构手写核心操作，保持手感。
+- 重点：HashMap、滑窗、堆、二分、BFS、LRU、排序复杂度。
+- 不要刷 hard DP、复杂图论；性价比低。
+- 被追问时，能说出“为什么用这个结构 + 复杂度 + 边界”即可。
+
+## 3.2  A 类 9 题速查
+
+*表 3-1  A 类速查*
+
+- **A1 概念** — 一句话结论：O(n²) 小 n 可接受；in-place ≠ O(1)，递归栈要算 · 复杂度 / 代价：平均 O(1)、最坏 O(n)
+- **A2 优先队列** — 一句话结论：朴素改优先级 O(n)；indexed heap 用 map 存下标到 O(log n) · 复杂度 / 代价：O(n) 额外 map
+- **A3 重复计数** — 一句话结论：unique 列表 O(n²)；哈希 O(n) · 复杂度 / 代价：O(n) 空间
+- **A4 单链表** — 一句话结论：只有 head 全 O(n)；tail + 双向链表 + 哈希才 O(1) · 复杂度 / 代价：O(n) 索引
+- **A5 子串** — 一句话结论：朴素 O(n·m)；KMP O(n + m) · 复杂度 / 代价：O(m) 前缀表
+- **A6 图** — 一句话结论：邻接表 O(V + E)；矩阵 O(V²) · 复杂度 / 代价：O(V) visited
+- **A7 排序** — 一句话结论：归并/堆 O(n log n)；快排最坏 O(n²) · 复杂度 / 代价：稳定性/空间取舍
+- **A8 LRU** — 一句话结论：list O(n)；HashMap + 双向链表 O(1) · 复杂度 / 代价：O(capacity)
+- **A9 Two Sum** — 一句话结论：暴力 O(n²)；排序+双指针 O(n log n)；哈希 O(n) · 复杂度 / 代价：O(n) 哈希
+
+## 3.3  B 类 6 组速查
+
+*表 3-2  B 类速查*
+
+- **B1 城市补全**
+  - 结构：排序 + lowerBound；动态 Trie
+  - 复杂度：O(log n + k)；O(L + k)
+  - 最容易漏：空格前缀、重复、locale
+- **B2 棋盘**
+  - 结构：枚举 + Set；BFS + visited
+  - 复杂度：O(dieSides)；O(V×dieSides)
+  - 最容易漏：boardSize−1、传送门回跳
+- **B3 网格**
+  - 结构：行列扫描；BFS 按层
+  - 复杂度：O(mn)
+  - 最容易漏：空网格、角落是 '+'
+- **B4 刷卡**
+  - 结构：分组 + 排序 + 三窗口；跨午夜 +1440
+  - 复杂度：O(R log R)
+  - 最容易漏：重复、恰好 60、取模排序
+- **B5 进出**
+  - 结构：HashMap 状态机
+  - 复杂度：add O(1)；query O(M)
+  - 最容易漏：连续 IN/OUT、并发
+- **B6 宝藏**
+  - 结构：反向图 BFS；visited 判环
+  - 复杂度：O(V + E)
+  - 最容易漏：死路不是环、环内有宝藏
+
+## 3.4  C 类 4 组速查
+
+*表 3-3  C 类速查*
+
+- **C1 交易均值**
+  - 考点：聚合 / 精度
+  - 一句话：分母用该客户笔数；按分累加；空客户判空
+- **C2 嵌套列表**
+  - 考点：递归 / 迭代器
+  - 一句话：递归展开；迭代器用显式栈，摊还 O(1)
+- **C3 单词前缀**
+  - 考点：Trie / 二分
+  - 一句话：节点存 count；排序 + 二分 O(log N + k)
+- **C4 士兵反转**
+  - 考点：区间 / 离线
+  - 一句话：小数组直接反转；大 N 单点倒推或区间结构
+
+## 3.5  复杂度速查
+
+*表 3-4  复杂度速查*
+
+- **数组：访问 / 查找 / 插删**
+  - 平均：O(1) / O(n) / O(n)
+  - 最坏：同左
+  - 备注：缓存友好
+- **HashMap：get/put**
+  - 平均：O(1)
+  - 最坏：O(n)
+  - 备注：冲突严重时退化
+- **平衡 BST**
+  - 平均：O(log n)
+  - 最坏：O(log n)
+  - 备注：有序遍历 O(n)
+- **堆：peek / push / pop**
+  - 平均：O(1) / O(log n) / O(log n)
+  - 最坏：同左
+  - 备注：build O(n)
+- **Trie：插入 / 前缀查询**
+  - 平均：O(L) / O(L + k)
+  - 最坏：O(L)
+  - 备注：内存换速度
+- **归并 / 快排 / 堆排**
+  - 平均：O(n log n)
+  - 最坏：快排 O(n²)
+  - 备注：稳定性/空间不同
+- **图 BFS/DFS（邻接表）**
+  - 平均：O(V + E)
+  - 最坏：O(V + E)
+  - 备注：矩阵 O(V²)
+
+## 3.6  从算法题到真实代码
+
+*表 3-5  算法结构在业务里的对应*
+
+- **A8 LRU**：缓存淘汰、Caffeine/Guava、Redis maxmemory-policy
+- **A2 优先队列**：任务调度、延迟队列、超时重试
+- **B1 城市补全**：搜索建议、前缀缓存、Trie + 失效
+- **B4 刷卡**：风控规则、时间窗口聚合、跨时区/午夜
+- **B5 进出**：状态机、并发 check-then-act、幂等
+- **C1 交易均值**：报表聚合、精度、空值、重复数据
+- **A6 图**：依赖关系、工作流、环检测、拓扑排序
+
+## 3.7  English one-liners（A/B/C）
+
+被追问时，用一句英文收尾即可；不需要把中文答案逐字翻译。
+
+*表 3-6  A/B/C 英文一句话*
+
+- **A1**：Big-O compares growth; O(n²) is acceptable for small n, and in-place does not always mean O(1) because of the recursion stack.
+- **A2**：Naive heap update is O(n); an indexed heap with an id-to-index map makes it O(log n).
+- **A3**：Linear scan of the unique list is O(n²); a hash map gives O(n) average.
+- **A4**：With only a head pointer all operations are O(n); tail plus a doubly linked list and a hash map make them O(1).
+- **A5**：Naive substring search is O(n·m); KMP is O(n+m).
+- **A6**：Adjacency-list BFS/DFS is O(V+E); an adjacency matrix is O(V²).
+- **A7**：Merge and heap sort are O(n log n); quicksort averages O(n log n) with O(n²) worst case.
+- **A8**：A list-based LRU is O(n); a hash map plus a doubly linked list gives O(1).
+- **A9**：Brute force is O(n²); sort plus two pointers is O(n log n); a hash map is O(n).
+- **B1**：Sort plus lowerBound gives O(log n + k); a trie gives O(L + k) for dynamic data.
+- **B2**：Enumerate one roll with a set; use BFS with visited for any number of rolls.
+- **B3**：Scan rows and columns in O(mn); BFS by layers finds the nearest corner.
+- **B4**：Group, sort, and check every three consecutive timestamps; for midnight, duplicate the list with +1440.
+- **B5**：Keep a hash map state machine; use atomic putIfAbsent/remove or a DB constraint for concurrency.
+- **B6**：Build a reverse graph and BFS from treasure rooms; detect cycles with visited.
+- **C1**：Group by customer; divide by the customer's count; handle empty input and rounding.
+- **C2**：Flatten recursively; implement the iterator with an explicit stack.
+- **C3**：Store counts at trie nodes, or sort plus binary search for prefix counts.
+- **C4**：Simulate small arrays; for huge N, map a single position backwards or use an interval structure.
+
+## 3.8  三道保温题（只写核心）
+
+**LRU：HashMap + 双向链表**
+
+**LRU 核心（伪代码）**
+
+```text
+get(key):
+  node = map.get(key)
+  if node == null: return -1
+  moveToHead(node); return node.value
+
+put(key, value):
+  if map has key: update + moveToHead
+  else: addToHead; map.put
+        if size > capacity: removeTail; map.remove(tail.key)
+```
+
+**Indexed Heap：map 存下标**
+
+**Indexed heap 核心（伪代码）**
+
+```text
+update(id, p):
+  i = index.get(id)
+  old = heap[i].priority
+  heap[i].priority = p
+  if p < old: siftUp(i) else siftDown(i)
+// 每次 swap 同步 index
+```
+
+**lowerBound：前缀查询的起点**
+
+**lowerBound（Java 节选）**
+
+```text
+int lowerBound(String key) {
+    int lo = 0, hi = list.size();
+    while (lo < hi) {
+        int mid = (lo + hi) >>> 1;
+        if (list.get(mid).lowerName.compareTo(key) < 0)
+            lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+```
+
+---
+
+# 第 4 章  面试实战
+
+这一章只保留最能提分的内容：自我介绍、20+30 时间分配、英文模板和考前清单。
+
+## 4.1  自我介绍：60 秒讲清三件事
+
+自我介绍不是复述简历，而是给面试官一个“继续追问的钩子”。60 秒只讲三件事：**你是谁、你做成过什么、你为什么适合这个岗位**。模板按你的简历写成（Java 后端、10 年、银行保险、保单平台、单体迁移），岗位名替换即可；公司名不必在开场报。
+
+### 4.1.1  60 秒结构
+
+*表 4-1  自我介绍 60 秒结构*
+
+- **0–10s**
+  - 要讲什么：身份 + 年限 + 领域
+  - 你的素材：Java backend，10 年，银行 / 保险
+- **10–30s**
+  - 要讲什么：最近项目 + 职责
+  - 你的素材：大型保险公司保单平台（报价 / 投保 / 核保 / 出单）：Spring Boot 服务 + JSON-Schema 组件，靠配置上线
+- **30–45s**
+  - 要讲什么：一个体现深度的转型
+  - 你的素材：Java Web + Oracle 单体 → Spring Boot + DynamoDB；数据迁移 + 混合存储
+- **45–55s**
+  - 要讲什么：优势 + 工程习惯
+  - 你的素材：API 契约、幂等、状态机、对账；线上排障（日志 / dump）
+- **55–65s**
+  - 要讲什么：动机 + 钩子
+  - 你的素材：senior 后端、端到端负责；结尾 hook：policy platform / migration
+
+**英文 60 秒（可直接背）**
+
+> **60-second version（约 130 词 / 60–70 秒）**
+>
+> “Hi, I'm Zehui Chen, a Java backend engineer with about ten years in banking and insurance. For the last few years I've been on a policy platform for a large insurer — quote, application, underwriting, issuance. I build the Spring Boot services behind it and design the JSON-Schema components that let us onboard products by configuration instead of code. Before that I was part of a monolith-to-cloud migration: Java Web and Oracle to Spring Boot and DynamoDB, with data migration and a hybrid store. What I like most is API contracts, idempotency and state machines, and reconciliation when things break — I'm usually the one reading the logs. I'm looking for a senior backend role owning a service end to end, and I'm happy to go deeper into the platform or the migration.”
+
+### 4.1.2  30 秒 / 15 秒版
+
+> **30-second version（约 75 词）**
+>
+> “Hi, I'm Zehui Chen, a Java backend engineer with ten years in banking and insurance. On a policy platform for a large insurer I build Spring Boot services and the JSON-Schema components that let us onboard products by configuration; earlier I helped migrate a Java Web and Oracle monolith to Spring Boot and DynamoDB. I'm strong in API design, idempotency and production troubleshooting, and I'm looking for a senior backend role with end-to-end ownership.”
+
+> **15-second elevator version（约 35 词）**
+>
+> “Java backend engineer, ten years in banking and insurance. I build Spring Boot services for an insurance policy platform, and I've been through a monolith-to-cloud migration. I'm looking for a senior role with end-to-end ownership.”
+
+**中文 60 秒**
+
+> **中文版（约 180 字）**
+>
+> “面试官您好，我是陈泽辉，Java 后端，十年，主要做银行和保险。这几年在一个大型保险公司的保单平台上，覆盖报价、投保、核保、出单；我负责背后的 Spring Boot 服务，也设计基于 JSON Schema 的表单和规则组件，让新产品靠配置上线而不是改代码。再之前参与核心系统上云迁移：Java Web + Oracle 迁到 Spring Boot + DynamoDB，涉及数据迁移和混合存储。我最感兴趣的是 API 契约、幂等和状态机，以及出问题时怎么对账——线上排查通常是我看日志。我想找一个能端到端负责服务的 senior 后端岗位，保单平台和迁移这块可以展开聊。”
+
+### 4.1.3  素材库：从简历里挑什么
+
+- **身份**：10 年 Java 后端，银行 / 保险；Spring Boot、Spring Cloud、MyBatis、Oracle、DynamoDB、Redis、RabbitMQ。
+- **低代码平台**：JSON-Schema 驱动的表单 / 规则 / 申请旅程；三维配置模型（产品线 × 渠道 × 区域）；多条产品线复用。
+- **核心迁移**：Java Web + Oracle 单体 → Spring Boot + AWS DynamoDB；Oracle 存储过程重构为应用层 Java；事务关键路径 DynamoDB、财务合规数据 Oracle 的混合架构。
+- **工程习惯**：单测 / 集成测试；RBAC、敏感数据、银行审计合规；日志 / 线程 dump / DynamoDB 访问模式排障；AI 编码 guardrails。
+- **协作**：API 契约、数据模型、前后端/测试/业务联调；设计文档、runbook。
+
+> **一句话定位（开场第一句）**
+>
+> “Java backend engineer with ten years in banking and insurance; I build Spring Boot microservices and have taken a core system from monolith to cloud.”
+
+### 4.1.4  自我介绍后的高频追问
+
+- **Walk me through your most recent project.** → 2 分钟 STAR：S 保单平台/多产品线；T 可配置组件/迁移；A JSON Schema + Spring Boot + API 契约 + 测试；R 缩短上线时间/稳定发布。讲“我做了什么”。
+- **Why are you looking for a new role?** → 三个正向理由：银行核心系统端到端负责、深入云原生/数据迁移、更长期平台；不要抱怨现公司。
+- **Why HSBC / why this role?** → 银行保险背景 + 合规 + 迁移/低代码 + 英语沟通；想在更大规模平台复用。
+- **Biggest technical challenge?** → 迁移中的数据一致性与混合存储：拆分、对账、灰度/回滚、测试；最后给结果。
+- **How do you use AI coding assistants?** → 测试生成、重构、日志分析；不外发敏感数据；逐行 review；单测/集成测试兜底。
+- **Strengths and weaknesses?** → 优势选“迁移、排障、测试”；弱项选真实但可控的（如“容易过度文档化”），说明改进方法。
+
+### 4.1.5  表达细节与自检
+
+- 控制在 **60–90 秒**，不超过 2 分钟；面试官说“briefly”时直接用 30 秒版。
+- 先给一句话定位，再展开一个项目；不要从大学或第一份工作讲起。
+- 只放 1–2 个数字/结果；技术栈不要报菜名。
+- **结尾留钩子**：“Happy to go deeper into the policy platform or the migration.”
+- **开场别放的两样**：AI 编码（留给追问）、现雇主/外包公司名（问再答，不要自我标签化）。
+- **录音回听**；把 DynamoDB、JSON Schema、idempotency 读顺，语速慢半拍。
+- 中文面试同理：不要背简历，讲“我做成了什么、为什么适合”。
+
+> **30 秒自检清单**
+>
+> 有没有一句话说清“我是谁”？
+>
+> 有没有一个具体项目 + 一个结果？
+>
+> 有没有连接到这家公司 / 这个岗位？
+>
+> 有没有超过 90 秒？
+>
+> 有没有把“我们团队”说成“我”？（诚实区分 I built / I contributed / I was part of）
+
+## 4.2  20 + 30 分钟怎么分配
+
+*表 4-2  整场时间分配*
+
+- **开场 / 自我介绍**
+  - 时长：2–4 min
+  - 你要做的事：60 秒定位；把话题引向最近项目
+- **System Design**
+  - 时长：20 min
+  - 你要做的事：4–5 个 breadth 题；每题 3–4 分钟，留一个 tradeoff
+- **Real-World Coding**
+  - 时长：30 min
+  - 你要做的事：读码 3–5 min；复现 5 min；改 10–15 min；测试 5 min；口述 3 min
+- **反问**
+  - 时长：3–5 min
+  - 你要做的事：团队当前最重要的后端问题；岗位前 6 个月成功标准
+
+- System Design 不要恋战：一个点讲深，其他点一句带过。
+- Coding 先跑测试，再改代码；每 2–3 分钟同步一次思路。
+- 最后一定留 1 分钟说“我还会加什么测试/监控”。
+
+## 4.3  英文模板：设计、调试、加功能
+
+*表 4-3  英文口述模板*
+
+- **设计开场**：“Before I design, let me confirm the scale, read/write ratio, consistency and latency budget.”
+- **设计结构**：“The API would be …, backed by …; I'd cache … and use … for async work.”
+- **设计取舍**：“The tradeoff is …; the worst case is …, and I'd mitigate it with ….”
+- **调试开场**：“Let me run the tests first and reproduce it with a small case.”
+- **调试定位**：“The root cause is …; I'll make the minimal change and add a regression test.”
+- **加功能**：“I'll extend the existing endpoint instead of changing its contract, then add validation and tests.”
+- **收尾**：“The main risk is …; I'd verify it with … and roll it out behind a flag.”
+- “Let me think out loud.”
+- “I'll keep the change minimal to avoid breaking existing callers.”
+- “I'd add a test for the empty case, the duplicate case and the concurrent case.”
+- “That's a good point — I'd handle it with a unique constraint / idempotency key.”
+
+## 4.4  考前清单
+
+*表 4-4  考前清单*
+
+- **考前 7 天**
+  - 任务：S1–S8 + R1–R4 各过一遍
+  - 完成标准：每题能 3 分钟说清；每个案例能写出最小 diff
+- **考前 3 天**
+  - 任务：S9–S12 + R5–R8 速记；1 次 30 分钟模拟
+  - 完成标准：模拟中不静默、主动测试、能答追问
+- **考前一天**
+  - 任务：自我介绍录音；看边界清单；确认设备/网络
+  - 完成标准：60 秒内讲完；网络/摄像头正常
+- **当天**
+  - 任务：只看自我介绍、英文短句、易错点
+  - 完成标准：不学新知识，保持状态
+
+> **面试当天的三件事**
+>
+> 开口先说思路，再写代码；写完主动测试。
+>
+> 遇到不会的，先给一个能工作的简单方案，再补扩展。
+>
+> 每个回答留一句 tradeoff；每个案例留一句“我会加什么测试/监控”。
+
+---
+
+# 附录 A  原始题目截图存档
+
+以下截图按原稿阅读顺序归档，正文已逐段转写，截图仅用于核对原始措辞与版式。纯标题类截图（如“A-Q2”“B-Q1”小标题）与正文标题重复，已省略；其余全部保留。
+
+图号与本版题号的对应关系写在各图说明里；如果正文与截图有冲突，以**正文的题目原文与代码**为准。
+
+![图 A-01  A1 基础概念六问](images/figure-01.png)
+
+*图 A-01  A1 基础概念六问*
+
+![图 A-02  B1 Part 1 原题](images/figure-02.png)
+
+*图 A-02  B1 Part 1 原题*
+
+![图 A-03  B1 Part 2 原题](images/figure-03.png)
+
+*图 A-03  B1 Part 2 原题*
+
+![图 A-04  B1 Part 2 加分回答](images/figure-04.png)
+
+*图 A-04  B1 Part 2 加分回答*
+
+![图 A-05  B1 Part 2 核心缺陷](images/figure-05.png)
+
+*图 A-05  B1 Part 2 核心缺陷*
+
+![图 A-06  B1 Part 2 总结与正确方案](images/figure-06.png)
+
+*图 A-06  B1 Part 2 总结与正确方案*
+
+![图 A-07  A2 三步复杂度答案](images/figure-07.png)
+
+*图 A-07  A2 三步复杂度答案*
+
+![图 A-08  A2 追问与 indexed heap](images/figure-08.png)
+
+*图 A-08  A2 追问与 indexed heap*
+
+![图 A-09  A2 优化后的复杂度](images/figure-09.png)
+
+*图 A-09  A2 优化后的复杂度*
+
+![图 A-10  A2 缺陷与优化口述](images/figure-10.png)
+
+*图 A-10  A2 缺陷与优化口述*
+
+![图 A-11  A3 原题](images/figure-11.png)
+
+*图 A-11  A3 原题*
+
+![图 A-12  A3 答案与优化](images/figure-12.png)
+
+*图 A-12  A3 答案与优化*
+
+![图 A-13  A4 原题](images/figure-13.png)
+
+*图 A-13  A4 原题*
+
+![图 A-14  A4 复杂度与优化](images/figure-14.png)
+
+*图 A-14  A4 复杂度与优化*
+
+![图 A-15  A5 原题与答案](images/figure-15.png)
+
+*图 A-15  A5 原题与答案*
+
+![图 A-16  A6 原题与答案](images/figure-16.png)
+
+*图 A-16  A6 原题与答案*
+
+![图 A-17  A7 排序复杂度](images/figure-17.png)
+
+*图 A-17  A7 排序复杂度*
+
+![图 A-18  A8 原题与答案](images/figure-18.png)
+
+*图 A-18  A8 原题与答案*
+
+![图 A-19  A8 英文口述](images/figure-19.png)
+
+*图 A-19  A8 英文口述*
+
+![图 A-20  A9 Two Sum](images/figure-20.png)
+
+*图 A-20  A9 Two Sum*
+
+![图 A-21  统一答题套路](images/figure-21.png)
+
+*图 A-21  统一答题套路*
+
+![图 A-22  高频英文短句](images/figure-22.png)
+
+*图 A-22  高频英文短句*
+
+![图 A-23  B2 题组说明](images/figure-23.png)
+
+*图 A-23  B2 题组说明*
+
+![图 A-24  B2-Q1 中文题意](images/figure-24.png)
+
+*图 A-24  B2-Q1 中文题意*
+
+![图 A-25  B2-Q2 题意 + B3 标题](images/figure-25.png)
+
+*图 A-25  B2-Q2 题意 + B3 标题*
+
+![图 A-26  B3-Q1 题意 + B3-Q2 标题](images/figure-26.png)
+
+*图 A-26  B3-Q1 题意 + B3-Q2 标题*
+
+![图 A-27  B3-Q2 题意与考点总结](images/figure-27.png)
+
+*图 A-27  B3-Q2 题意与考点总结*
+
+![图 A-28  B2/B3 追问](images/figure-28.png)
+
+*图 A-28  B2/B3 追问*
+
+![图 A-29  B2/B3 代码说明](images/figure-29.png)
+
+*图 A-29  B2/B3 代码说明*
+
+![图 A-30  B2/B3 口述要点](images/figure-30.png)
+
+*图 A-30  B2/B3 口述要点*
+
+![图 A-31  LRU 题组（与 A8 同源）](images/figure-31.png)
+
+*图 A-31  LRU 题组（与 A8 同源）*
+
+![图 A-32  LRU Q2](images/figure-32.png)
+
+*图 A-32  LRU Q2*
+
+![图 A-33  B6 Q1 题组说明](images/figure-33.png)
+
+*图 A-33  B6 Q1 题组说明*
+
+![图 A-34  B6 Q2](images/figure-34.png)
+
+*图 A-34  B6 Q2*
+
+![图 A-35  C1 Q1 原题](images/figure-35.png)
+
+*图 A-35  C1 Q1 原题*
+
+![图 A-36  C1 Q2 原题](images/figure-36.png)
+
+*图 A-36  C1 Q2 原题*
+
+![图 A-37  C2 Q1 原题](images/figure-37.png)
+
+*图 A-37  C2 Q1 原题*
+
+![图 A-38  C2 Q2 原题](images/figure-38.png)
+
+*图 A-38  C2 Q2 原题*
+
+![图 A-39  C3 Q1 原题](images/figure-39.png)
+
+*图 A-39  C3 Q1 原题*
+
+![图 A-40  C3 Q2 原题](images/figure-40.png)
+
+*图 A-40  C3 Q2 原题*
+
+![图 A-41  C4 原题](images/figure-41.png)
+
+*图 A-41  C4 原题*
+
+![图 A-42  独立复杂度小题 + 出题套路](images/figure-42.png)
+
+*图 A-42  独立复杂度小题 + 出题套路*
+
+![图 A-43  B4 题面](images/figure-43.png)
+
+*图 A-43  B4 题面*
+
+![图 A-44  B4 示例输入](images/figure-44.png)
+
+*图 A-44  B4 示例输入*
+
+![图 A-45  B4 Part 2 示例](images/figure-45.png)
+
+*图 A-45  B4 Part 2 示例*
+
+![图 A-46  B4 约束与思路](images/figure-46.png)
+
+*图 A-46  B4 约束与思路*
+
+![图 A-47  B4 Part 2 思路](images/figure-47.png)
+
+*图 A-47  B4 Part 2 思路*
+
+![图 A-48  B4 追问](images/figure-48.png)
+
+*图 A-48  B4 追问*
+
+![图 A-49  B5 Q1](images/figure-49.png)
+
+*图 A-49  B5 Q1*
+
+![图 A-50  B5 Q1 答案](images/figure-50.png)
+
+*图 A-50  B5 Q1 答案*
+
+![图 A-51  B5 Q2](images/figure-51.png)
+
+*图 A-51  B5 Q2*
+
+![图 A-52  B5 边界](images/figure-52.png)
+
+*图 A-52  B5 边界*
+
+![图 A-53  B5 追问](images/figure-53.png)
+
+*图 A-53  B5 追问*
+
+![图 A-54  B5 变体](images/figure-54.png)
+
+*图 A-54  B5 变体*
+
+![图 A-55  B6 题组与 Q1](images/figure-55.png)
+
+*图 A-55  B6 题组与 Q1*
+
+![图 A-56  B6 Q1 题意](images/figure-56.png)
+
+*图 A-56  B6 Q1 题意*
+
+![图 A-57  B6 Q2](images/figure-57.png)
+
+*图 A-57  B6 Q2*
+
+![图 A-58  B6 追问与复杂度](images/figure-58.png)
+
+*图 A-58  B6 追问与复杂度*
