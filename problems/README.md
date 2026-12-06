@@ -28,3 +28,8 @@ Run one with `mvn test` inside its folder.
 The walkthroughs in the repository root now match the code in these projects: the
 "before" snippets are the files you start with, and the "after" snippets are the
 changes the tests expect. If a note and a project ever disagree, the project wins.
+
+## 中文说明
+
+每个目录是一道独立的练习题：先 `mvn test` 看红的那条测试，再读代码定位、修改、跑绿。
+题目背景与更长的解析见仓库根目录的笔记（对应的 §2.x 小节）；两者冲突时以目录里的代码和测试为准。

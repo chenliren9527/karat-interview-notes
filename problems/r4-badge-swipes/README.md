@@ -30,3 +30,9 @@ src/main/java/com/example/swipes/
 ```
 
 Background and a longer walkthrough: [main notes](../../README.md) §2.9.
+
+## 中文说明
+
+**题意**：识别 60 分钟内三次刷卡的员工，窗口可能跨午夜。
+
+**要求**：返回最早命中的三次分钟数，升序；恰好 60 分钟算命中，61 分钟不算。

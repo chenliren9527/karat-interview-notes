@@ -28,3 +28,9 @@ src/main/java/com/example/pricing/
 ```
 
 Background and a longer walkthrough: [main notes](../../README.md) §2.12.
+
+## 中文说明
+
+**题意**：报价服务对下游失败做重试。
+
+**要求**：只重试瞬态失败（超时/网络）；业务错误（如 400）不重试，直接抛。

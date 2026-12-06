@@ -70,3 +70,9 @@ src/test/java/com/example/payments/
 - Partner retries are not deduplicated yet; duplicate charges have been reported (PAY-142).
 
 Background and a longer walkthrough: [main notes](../../README.md) §2.6.
+
+## 中文说明
+
+**题意**：支付接口在客户端/网关重试时不能重复扣款。
+
+**要求**：同一 `(tenant_id, Idempotency-Key)` 只产生一条支付记录；同 key 不同金额返回 409；并发重试也只留一条。

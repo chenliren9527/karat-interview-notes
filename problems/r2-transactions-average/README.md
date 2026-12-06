@@ -44,3 +44,9 @@ src/main/java/com/example/transactions/
 ```
 
 Background and a longer walkthrough: [main notes](../../README.md) §2.7.
+
+## 中文说明
+
+**题意**：交易列表的平均交易额按客户计算。
+
+**要求**：均值只统计该客户的交易；客户没有交易时返回 0；除不尽按 2 位小数四舍五入。

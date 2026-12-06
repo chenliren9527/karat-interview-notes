@@ -22,3 +22,9 @@ boolean ok = new CoursePlanner().canFinish(4, new int[][]{{1, 0}, {2, 0}, {3, 1}
 ```
 src/main/java/com/example/courses/CoursePlanner.java
 ```
+
+## 中文说明
+
+**题意**：判断课程先修计划能否完成。
+
+**要求**：先修关系构成有向图；有环则返回 `false`，无环返回 `true`。

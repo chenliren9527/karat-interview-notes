@@ -24,3 +24,9 @@ src/main/java/com/example/occupancy/
 ├── BadgeEvent.java
 └── OccupancyAnalyzer.java
 ```
+
+## 中文说明
+
+**题意**：从门禁事件计算最大同时在场人数。
+
+**要求**：事件可能乱序；同一分钟按“先 IN 后 OUT”处理；空列表返回 0。

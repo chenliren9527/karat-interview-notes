@@ -27,3 +27,9 @@ src/main/java/com/example/access/
 ```
 
 Background and a longer walkthrough: [main notes](../../README.md) §2.10.
+
+## 中文说明
+
+**题意**：同一员工的并发进入只能成功一次。
+
+**要求**：`enter` 只有在“不在里面”时成功；`exit` 只有在“在里面”时成功，并发下也不能重复。

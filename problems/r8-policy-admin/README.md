@@ -41,3 +41,9 @@ src/main/java/com/example/policyadmin/
 ```
 
 Background and a longer walkthrough: [main notes](../../README.md) §2.13.
+
+## 中文说明
+
+**题意**：保单删除要可审计。
+
+**要求**：删除是软删除并写一条审计；列表不返回已删除记录；重复删除应幂等。

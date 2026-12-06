@@ -27,3 +27,9 @@ src/main/java/com/example/files/
 ├── Deduper.java
 └── FileInfo.java
 ```
+
+## 中文说明
+
+**题意**：找出内容重复的文件，用于建软链接。
+
+**要求**：只有内容完全相同才算重复；同大小不同内容不能判重。
