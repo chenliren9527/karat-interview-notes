@@ -166,9 +166,9 @@ S = System Design，R = Real-World Coding；A/B/C 是原有算法题，已降为
 - **R6** — 题目：城市补全缓存失效 · 类型：编码 · 核心考点：TTL、主动失效、击穿 · 小节：2.11
 - **R7** — 题目：下游重试 / 熔断 · 类型：编码 · 核心考点：backoff、jitter、幂等 · 小节：2.12
 - **R8** — 题目：审计日志 / 软删除 · 类型：编码 · 核心考点：兼容、迁移、查询过滤 · 小节：2.13
-- **R9** — 题目：课程先修 / 拓扑排序（Course prerequisites） · 类型：编码 · 核心考点：拓扑排序、环检测、边界 · 小节：2.16
-- **R10** — 题目：门禁峰值 / 最大同时在场（Peak occupancy） · 类型：编码 · 核心考点：排序、同分钟顺序、边界 · 小节：2.17
-- **R11** — 题目：文件去重 / 软链接（File dedup / symlink） · 类型：编码 · 核心考点：内容哈希、误判、TOCTOU · 小节：2.18
+- **R9** — 题目：课程先修 / 拓扑排序（Course prerequisites） · 类型：编码 · 核心考点：拓扑排序、环检测、边界 · 小节：2.14
+- **R10** — 题目：门禁峰值 / 最大同时在场（Peak occupancy） · 类型：编码 · 核心考点：排序、同分钟顺序、边界 · 小节：2.15
+- **R11** — 题目：文件去重 / 软链接（File dedup / symlink） · 类型：编码 · 核心考点：内容哈希、误判、TOCTOU · 小节：2.16
 
 ---
 
@@ -1878,28 +1878,7 @@ public List<Policy> list(String tenantId) {
 >
 > **EN｜** The delete is physical and leaves no trail. I switch to a soft delete (`deletedAt`) and write an `AuditEntry(policyId, action, actor)` in the same transaction; list queries filter `deletedAt is null`, and a repeat delete checks the row first.
 
-## 2.14  代码质量与边界清单
-
-*清单 2-3  Real-World Coding 边界清单*
-
-- **输入**：null、空、超长、非法枚举、负数、超大数
-- **业务**：重复提交、状态非法流转、权限/租户隔离、金额精度
-- **并发**：check-then-act、重复扣款、乐观锁/唯一约束
-- **数据**：分页边界、N+1、索引、事务边界、软删除过滤
-- **错误**：4xx/5xx 语义、错误码、日志、traceId
-- **兼容**：老客户端、老数据、迁移/回滚、feature flag
-
-## 2.15  一套 30 分钟模拟
-
-用 R1 + R2 组合练：先修重复扣款，再给交易列表加分页/过滤。限时 30 分钟，最后 3 分钟口述。
-
-- 0–5 min：读代码、跑测试，指出哪个 case 失败。
-- 5–12 min：修 R1 的幂等，补并发测试。
-- 12–22 min：修 R2 平均值分母；有余力再聊分页思路。
-- 22–27 min：补边界测试，跑全量。
-- 27–30 min：口述 diff、tradeoff、如果上线怎么灰度。
-
-## 2.16  R9  课程先修 / 拓扑排序（Course prerequisites / topological sort）
+## 2.14  R9  课程先修 / 拓扑排序（Course prerequisites / topological sort）
 
 课程先修关系是一张有向图；“能不能修完”等价于“图里有没有环”。
 
@@ -2005,7 +1984,7 @@ public boolean canFinish(int courses, int[][] prerequisites) {
 根因是只做遍历、没有区分“在栈上”和“已完成”，环被当成正常路径。修法用 Kahn 算法：统计入度，入度为 0 的课入队，每弹出一个把后继入度减 1，最后看完成数是否等于总数。  
 The traversal does not distinguish a node on the current stack from a finished one, so a cycle looks like a normal path. I switch to Kahn's algorithm: indegrees, a queue of zero-indegree courses, decrement successors as they are consumed, and check that every course was completed.
 
-## 2.17  R10  门禁峰值 / 最大同时在场（Peak occupancy）
+## 2.15  R10  门禁峰值 / 最大同时在场（Peak occupancy）
 
 门禁事件到达顺序不保证，要求算出同一时刻最多有多少人在楼里。
 
@@ -2084,7 +2063,7 @@ public int maxConcurrent(List<BadgeEvent> events) {
 根因是直接按输入顺序扫描，既没排序也没处理同分钟的先后。修法是按分钟稳定排序、同一分钟 IN 在前，扫描时对 OUT 做下界保护。  
 It scans input order directly, with no sort and no rule for equal minutes. I sort by minute with IN before OUT, and clamp the running count at zero.
 
-## 2.18  R11  文件去重 / 软链接（File dedup / symlink）
+## 2.16  R11  文件去重 / 软链接（File dedup / symlink）
 
 存储层想按文件大小分组，把“同样的文件”替换成指向一份内容的软链接。
 
@@ -2163,6 +2142,27 @@ private String sha256(String content) {
 **答案（中文 / English）**  
 根因是用 size 当唯一性判断，size 只是内容的必要条件。修法按 `(size, 内容哈希)` 分组，必要时逐字节确认；建链前校验源文件以缩小 TOCTOU 窗口。  
 It treats size as identity, but size is only necessary, not sufficient. I group by `(size, content hash)`, optionally confirm byte-for-byte, and re-check the source before linking to narrow the TOCTOU window.
+
+## 2.17  代码质量与边界清单
+
+*清单 2-3  Real-World Coding 边界清单*
+
+- **输入**：null、空、超长、非法枚举、负数、超大数
+- **业务**：重复提交、状态非法流转、权限/租户隔离、金额精度
+- **并发**：check-then-act、重复扣款、乐观锁/唯一约束
+- **数据**：分页边界、N+1、索引、事务边界、软删除过滤
+- **错误**：4xx/5xx 语义、错误码、日志、traceId
+- **兼容**：老客户端、老数据、迁移/回滚、feature flag
+
+## 2.18  一套 30 分钟模拟
+
+用 R1 + R2 组合练：先修重复扣款，再给交易列表加分页/过滤。限时 30 分钟，最后 3 分钟口述。
+
+- 0–5 min：读代码、跑测试，指出哪个 case 失败。
+- 5–12 min：修 R1 的幂等，补并发测试。
+- 12–22 min：修 R2 平均值分母；有余力再聊分页思路。
+- 22–27 min：补边界测试，跑全量。
+- 27–30 min：口述 diff、tradeoff、如果上线怎么灰度。
 
 ---
 
