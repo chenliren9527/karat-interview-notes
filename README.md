@@ -7,7 +7,7 @@
 > 不再刷偏门算法，练“读现有代码、修 bug、加功能、讲清取舍”。
 
 - **适用场景**：HSBC Backend Karat 评估
-- **题库构成**：S 类 System Design 12 题 · R 类 Real-World Coding 11 例 · 基础速查
+- **题库构成**：S 类 System Design 12 题 · R 类 Real-World Coding 8 例 · 基础速查
 - **参考语言**：Java（主力）· 少量 Python 对照
 - **版本 / 日期**：v3.0 · 2026 年 12 月
 
@@ -2514,6 +2514,44 @@ int lowerBound(String key) {
 > 遇到不会的，先给一个能工作的简单方案，再补扩展。
 >
 > 每个回答留一句 tradeoff；每个案例留一句“我会加什么测试/监控”。
+
+## 4.5  行为面 STAR 故事库（Behavioral）
+
+开场 10 分钟不只自我介绍：面试官会按 rubric 追问冲突、deadline、线上事故、跨团队推动。每题准备一个 30 秒 STAR，故事从 HSBC 保单项目里挖，数字要具体。
+
+**五类高频问题 + 30 秒答法（中文）**
+
+- **“讲一次你和同事有分歧的经历。”** 情境：保单查询改造，DBA 要加索引、后端想先在应用层过滤。任务：两周内降低 P99。行动：拿 trace 数据对比两种方案的 P99 和写入放大，提出“先加覆盖索引、应用层只做兜底”的折中，拉 DBA 一起 review 执行计划。结果：P99 从 1.2s 降到 180ms，写入放大 <5%。
+- **“讲一次 deadline 很紧的项目。”** 情境：监管要求 3 周内上线软删除 + 审计。任务：不能停业务。行动：砍范围——先做软删除和最小审计字段，报表过滤放第二迭代；用 expand-contract 迁移，双写一周。结果：按时上线，零数据丢失，第二迭代补齐报表。
+- **“讲一次线上事故。”** 情境：重试导致重复扣款。任务：止血并定位。行动：先按 request id 找出重复记录、手动冲正；查日志发现缺幂等键；加唯一索引 + 409，补并发测试。结果：同类事故归零，复盘文档进团队 wiki。
+- **“讲一次跨团队推动。”** 情境：支付团队要改接口，风控团队依赖旧字段。任务：不破坏对方。行动：先加新字段双写、给风控留 4 周迁移窗口、按 header 版本灰度；每周同步调用量。结果：零故障切换，旧版本按计划下线。
+- **“讲一次技术取舍。”** 情境：缓存用本地 HashMap 还是 Redis。任务：低延迟 + 多实例一致。行动：列出一致性、成本、故障域三项，选本地缓存 + 短 TTL + 失效广播，Redis 只做兜底。结果：P99 降 40%，缓存不一致窗口 <1s。
+
+**English one-liners**
+
+> “Situation: …, Task: …, Action: …, Result: …” — 30 秒讲完，留一个数字给面试官追问；被追问时再展开细节，不要一次讲完。
+
+## 4.6  补测试练习（Regression test）
+
+Karat 的评分包含“补测试”，而 `problems/` 里每个项目已经带 JUnit：练习时不要只修到绿，要**再加一条回归测试**。固定流程：
+
+- 先跑 `mvn test`，确认红的是哪条、断言什么；
+- 修到绿后，为这个修复补一条新测试（不改原测试）：覆盖边界或并发，而不是重复原用例；
+- 测试名写清行为（如 `concurrentRetriesCreateOnePayment`），断言具体值和条数；
+- 再跑一遍全绿，最后 `git diff` 自查：只改必要文件。
+
+例子：R1 补“8 线程同 key 只留一条”；R9 补“自环返回 false”；R6 补“两个不同前缀互不干扰”。这三条都能让“只修表面”的实现重新变红。
+
+## 4.7  出声演练（Think aloud，录音）
+
+沟通是贯穿全程的计分项。每周至少一次：开录音，全程英文，按下面脚本各讲 2 分钟。
+
+- **读陌生代码**：“I start from the failing test → find the entry point → trace the data flow → note the suspicious branch.”
+- **Debug 叙述**：“The test expects X but gets Y; the gap is Z; I’ll verify by adding a log/assert before changing anything.”
+- **加功能叙述**：“I’ll reuse the existing service, add the query filter, keep the API shape, and add a regression test for the new behavior.”
+- **收尾**：“Trade-off is A vs B; I picked A because …; the risk is …; I’d verify with ….”
+
+录音回听只查三件事：有没有卡顿超过 5 秒、有没有说“I don’t know”后停住、有没有给出取舍和验证方式。
 
 ---
 
