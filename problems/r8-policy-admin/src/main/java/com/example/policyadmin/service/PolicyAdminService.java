@@ -1,7 +1,6 @@
 package com.example.policyadmin.service;
 
 import com.example.policyadmin.domain.Policy;
-import com.example.policyadmin.repo.AuditEntryRepository;
 import com.example.policyadmin.repo.PolicyRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,11 +11,9 @@ import java.util.List;
 public class PolicyAdminService {
 
     private final PolicyRepository policyRepo;
-    private final AuditEntryRepository auditRepo;
 
-    public PolicyAdminService(PolicyRepository policyRepo, AuditEntryRepository auditRepo) {
+    public PolicyAdminService(PolicyRepository policyRepo) {
         this.policyRepo = policyRepo;
-        this.auditRepo = auditRepo;
     }
 
     @Transactional

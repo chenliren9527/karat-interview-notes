@@ -17,8 +17,9 @@ mvn test
 Map<String, List<Integer>> suspicious = new SwipeAnalyzer().findSuspicious(swipes);
 ```
 
-The value is the first matching window, as minutes of day, sorted ascending.
-Input order is not guaranteed; a window may cross midnight.
+The value is the three matching swipe minutes, sorted ascending (a window may cross
+midnight). If several windows match, report the earliest one on the clock face.
+Input order is not guaranteed.
 
 ## Layout
 

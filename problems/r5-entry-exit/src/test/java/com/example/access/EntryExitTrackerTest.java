@@ -2,7 +2,9 @@ package com.example.access;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,30 +21,34 @@ class EntryExitTrackerTest {
 
     @Test
     void onlyOneConcurrentEntryIsAccepted() throws Exception {
-        for (int round = 0; round < 300; round++) {
-            EntryExitTracker tracker = new EntryExitTracker();
-            ExecutorService pool = Executors.newFixedThreadPool(8);
-            CyclicBarrier barrier = new CyclicBarrier(8);
-            java.util.concurrent.atomic.AtomicInteger accepted = new java.util.concurrent.atomic.AtomicInteger();
-
-            Callable<Void> task = () -> {
-                barrier.await();
-                if (tracker.enter("e1")) {
-                    accepted.incrementAndGet();
+        CyclicBarrier bothHaveRead = new CyclicBarrier(2);
+        EntryExitTracker tracker = new EntryExitTracker(new HashMap<String, Boolean>() {
+            @Override
+            public Boolean get(Object key) {
+                Boolean value = super.get(key);
+                try {
+                    bothHaveRead.await(5, TimeUnit.SECONDS);
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
                 }
-                return null;
-            };
-
-            java.util.List<Future<?>> futures = new java.util.ArrayList<>();
-            for (int i = 0; i < 8; i++) {
-                futures.add(pool.submit(task));
+                return value;
             }
-            for (Future<?> future : futures) {
-                future.get(5, TimeUnit.SECONDS);
-            }
-            pool.shutdown();
+        });
 
-            assertThat(accepted.get()).as("round " + round).isEqualTo(1);
-        }
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        AtomicInteger accepted = new AtomicInteger();
+        Runnable task = () -> {
+            if (tracker.enter("e1")) {
+                accepted.incrementAndGet();
+            }
+        };
+
+        Future<?> first = pool.submit(task);
+        Future<?> second = pool.submit(task);
+        first.get(5, TimeUnit.SECONDS);
+        second.get(5, TimeUnit.SECONDS);
+        pool.shutdown();
+
+        assertThat(accepted.get()).isEqualTo(1);
     }
 }

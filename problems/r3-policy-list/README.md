@@ -30,7 +30,7 @@ mvn test
 ## Configuration
 
 H2 in-memory; schema in `schema.sql` (`ddl-auto: none`). Hibernate statistics are
-enabled in `application.yml`, so tests can assert on the number of JDBC statements.
+enabled in `application.yml` for diagnostics.
 
 ## Layout
 

@@ -9,13 +9,20 @@ import java.util.Map;
  */
 public class EntryExitTracker {
 
-    private final Map<String, Boolean> inside = new HashMap<>();
+    private final Map<String, Boolean> inside;
+
+    public EntryExitTracker() {
+        this(new HashMap<>());
+    }
+
+    EntryExitTracker(Map<String, Boolean> inside) {
+        this.inside = inside;
+    }
 
     public boolean enter(String employeeId) {
         if (Boolean.TRUE.equals(inside.get(employeeId))) {
             return false;
         }
-        Thread.yield();
         inside.put(employeeId, true);
         return true;
     }
@@ -24,7 +31,6 @@ public class EntryExitTracker {
         if (!Boolean.TRUE.equals(inside.get(employeeId))) {
             return false;
         }
-        Thread.yield();
         inside.put(employeeId, false);
         return true;
     }
