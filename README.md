@@ -209,7 +209,15 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “Let's say we're building a payments API for external partners, and they retry when a call times out. How would you design the endpoint so a retry doesn't charge the customer twice?”
 >
+> **→** 让客户端带 `Idempotency-Key`，服务端落库并在 `(tenant_id, idempotency_key)` 上建唯一索引；重试命中已有记录就返回同一 `paymentId`，插入撞唯一键就回查返回。
+>
+> **EN｜** Require an `Idempotency-Key` from the client, persist it, and put a unique index on `(tenant_id, idempotency_key)`. On a retry, return the existing payment when the key is found; if the insert hits the unique key, re-read that row and return it.
+>
 > “How do you implement idempotency keys — where do they live, what do you return on a duplicate, and how long do you keep them?”
+>
+> **→** 键存 DB（幂等表或业务表，跟支付一起提交）；同键同参返回首次结果，同键不同参返回 409；保留 24 小时或按业务窗口，过期清理。
+>
+> **EN｜** Store them in the database next to the payment, or in a dedicated table. Same key with the same payload returns the original result; same key with a different payload returns 409. Keep them for the business window — typically 24 hours — then expire them.
 
 **3 分钟答法（中文）**
 
@@ -259,7 +267,15 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “Here's the query: the latest 20 ACTIVE policies for one tenant. Design the table and the index, and explain why the index makes it fast.”
 >
+> **→** 表带 `tenant_id`、`status`、`created_at`；建 `(tenant_id, status, created_at)` 复合索引：两个等值列先缩小范围，`created_at` 直接有序取 20 行，不排序、可覆盖。
+>
+> **EN｜** Put `tenant_id`, `status` and `created_at` on the table and index `(tenant_id, status, created_at)`. The equality columns narrow the set and `created_at` returns the first 20 rows already ordered — no sort, and a covering index avoids the table lookup.
+>
 > “This query is fine in staging and slow in production. Look at the plan — what would you change?”
+>
+> **→** 先看 `type`/`key`/`rows`/`Extra`：全表扫或索引失效（函数、隐式转换、最左前缀）就改写条件；`rows` 很大就调整复合索引；`Using filesort`/`temporary` 就补排序列。
+>
+> **EN｜** Read `type`, `key`, `rows` and `Extra`. A full scan usually means a function on the column, an implicit cast or a broken leftmost prefix; large `rows` means the index is wrong; `Using filesort` or `Using temporary` means the sort or grouping needs an index.
 
 **3 分钟答法（中文）**
 
@@ -309,7 +325,15 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “Product configuration is read a hundred times more than it's written. How would you add a cache, and how do you keep it from serving stale data?”
 >
+> **→** cache-aside：读先查缓存，miss 回源回填；写先更新 DB 再删缓存，删除失败进重试；TTL 兜底，关键配置用版本号或 binlog 删除。
+>
+> **EN｜** Cache-aside: read through the cache, on a miss load from the database and populate it; on writes update the database first, then delete the cache, retrying a failed delete. Keep a TTL as the backstop, and use versioning or binlog-driven deletes for configuration that must not go stale.
+>
 > “A hot key expires and a thousand requests hit the database at once. What do you do?”
+>
+> **→** 用 `singleflight`/互斥锁只放一个请求回源，其余等结果；热点 key 用逻辑过期 + 异步刷新，或本地缓存兜底。
+>
+> **EN｜** Collapse the misses with singleflight or a mutex so one request rebuilds and the rest wait. For truly hot keys use logical expiry with async refresh, or serve them from a local cache.
 
 **3 分钟答法（中文）**
 
@@ -359,7 +383,15 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “We're moving policy issuance to an asynchronous flow with a queue. How do you handle duplicate messages, ordering and a backlog?”
 >
+> **→** 至少一次投递 + 消费端幂等（`event_id` 去重表或状态机条件更新）；顺序靠同一 partition key（如 `policyId`）；积压先扩消费者和分区，毒消息进 DLQ。
+>
+> **EN｜** Design for at-least-once with idempotent consumers — a dedup table on `event_id` or a state-machine conditional update. Ordering comes from a single partition key such as `policyId`; for a backlog add consumers and partitions, batch the fetch, and park poison messages in a DLQ.
+>
 > “How do you keep the database and the queue consistent if the publish fails?”
+>
+> **→** 本地事务 + outbox：业务写和 outbox 记录同事务提交，再由 relay/CDC 发消息；消费端幂等，T+1 对账兜底。
+>
+> **EN｜** Write the business row and an outbox row in the same local transaction, then publish from the outbox through a relay or CDC. Consumers are idempotent, and a T+1 reconciliation catches what was missed.
 
 **3 分钟答法（中文）**
 
@@ -409,7 +441,15 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “Application and policy live in two services. How do you guarantee they end up consistent, and what happens when a step fails?”
 >
+> **→** 用 saga + 补偿，每步都有反向操作；失败有限重试后转人工；状态机记录进度，T+1 对账发现差异。
+>
+> **EN｜** Coordinate with a saga where every step has a compensating action; retry a bounded number of times, then park the case for manual handling. Track progress in a state machine and reconcile T+1 to catch drift.
+>
 > “Why wouldn't you just wrap both in a distributed transaction?”
+>
+> **→** XA/2PC 的提交阶段要求所有参与者同时可用，一个挂起就阻塞持锁，延迟和运维成本都高；跨服务强一致很少值得。
+>
+> **EN｜** In XA the commit phase needs every participant available at once — one hung participant blocks the rest while holding locks. Latency and operational cost are high, and cross-service strong consistency is rarely worth it.
 
 **3 分钟答法（中文）**
 
@@ -459,7 +499,15 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “Traffic grows tenfold. Where's your bottleneck, and what do you scale first?”
 >
+> **→** 先看 CPU、IO、连接数、锁、热点哪先撞墙；无状态服务水平扩，读多加缓存和读副本，写多才分片。
+>
+> **EN｜** Find which dimension hits the wall first — CPU, IO, connections, locks or a hot key. Scale stateless services horizontally, add caching and read replicas for read-heavy paths, and shard only when writes are the bottleneck.
+>
 > “If you had to shard this table, what would the shard key be — and how do you do it without downtime?”
+>
+> **→** 选高基数、均匀、查询必带的键（`tenant_id`，或 `tenant_id + policy_id`）；预分片/一致性哈希，双写回填校验后灰度切流，保留回滚。
+>
+> **EN｜** Use a high-cardinality, evenly distributed key that queries carry — `tenant_id`, or `tenant_id + policy_id`. Pre-shard with consistent hashing, dual-write and backfill, verify, then shift reads gradually with a rollback switch.
 
 **3 分钟答法（中文）**
 
@@ -509,7 +557,15 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “Partners are hammering the API. How would you rate-limit them per tenant, and what do you return when they're over the limit?”
 >
+> **→** 按租户用令牌桶（允许突发），Redis + Lua 原子计数；超限返回 429 + `Retry-After`，并区分限流与计费配额。
+>
+> **EN｜** Rate-limit per tenant with a token bucket that tolerates bursts, enforced atomically in Redis with a Lua script. Over the limit return 429 with `Retry-After`, and keep throttling separate from billing quota.
+>
 > “How do you enforce that limit atomically across ten instances?”
+>
+> **→** 计数放 Redis，用 Lua 把读-判断-写回做成一次原子执行；本地再加一层兜底，Redis 故障时降级而不是全放行。
+>
+> **EN｜** Keep the counter in Redis and do read, compare and write in one Lua script so it is atomic. Put a local limiter in front as a fallback, and degrade rather than allow everything if Redis fails.
 
 **3 分钟答法（中文）**
 
@@ -559,7 +615,15 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “How would you authenticate and authorize partners calling this API, and how do you revoke access quickly?”
 >
+> **→** 认证用 OAuth2 client credentials 或 mTLS，短 TTL token + refresh；授权按 scope/RBAC 在服务端判定；撤销靠短 TTL、`jti` 黑名单或 `token_version`。
+>
+> **EN｜** Authenticate with OAuth2 client credentials or mTLS, using short-lived tokens plus refresh. Authorize with scopes or RBAC on the server, and revoke via short TTLs plus a `jti` denylist or a per-client token version.
+>
 > “A partner changes the policy id in the URL and sees another tenant's data. How do you prevent that?”
+>
+> **→** 每个查询强制带归属条件 `where id = ? and tenant_id = ?`，在 DAO 层统一加；权限在服务端判定，越权测试覆盖跨租户 token。
+>
+> **EN｜** Every query carries ownership — `where id = :id and tenant_id = :tenantId` — enforced in the DAO layer, not the UI. Authorization runs on the server, and cross-tenant tokens are part of the test suite.
 
 **3 分钟答法（中文）**
 
@@ -609,7 +673,15 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “A customer says a page takes five seconds. How would you find where the time goes?”
 >
+> **→** 用 traceId 串起网关 → 服务 → DB/缓存，找耗时占比最大的 span；再看 RED 指标判断个例还是一批，用慢查询、GC、dump 佐证。
+>
+> **EN｜** Follow the traceId from gateway to service to database and cache, and find the span that owns most of the latency. Check RED metrics to tell one request from a pattern, then confirm with slow-query logs, GC logs or a thread dump.
+>
 > “Your team gets two hundred alerts a day and ignores them. How would you make alerting useful again?”
+>
+> **→** 只对症状告警（错误率、P99、可用性），阈值从 SLO 错误预算来；原因指标上看板不上告警台；聚合、抑制、分级，退役从不触发的规则。
+>
+> **EN｜** Alert only on symptoms — error rate, P99, availability — with thresholds from the SLO error budget, and keep cause metrics on dashboards. Group and suppress by root cause, tier by severity, and retire rules that never fire.
 
 **3 分钟答法（中文）**
 
@@ -659,7 +731,15 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “One dependency starts timing out and suddenly our whole service is down. How do you keep the blast radius small?”
 >
+> **→** 每层超时短于上游、有限重试 + 退避、熔断快速失败；线程池/信号量隔离（舱壁），并准备降级兜底值。
+>
+> **EN｜** Timeouts shorter than the caller's, bounded retries with backoff, and a circuit breaker that fails fast. Isolate with bulkheads — separate thread pools or semaphores — and degrade to a fallback value.
+>
 > “When would you shed load instead of retrying?”
+>
+> **→** 下游已过载或熔断打开时，重试只会放大故障；此时只放关键流量、其余快速失败或排队，先保住恢复能力。
+>
+> **EN｜** Shed load when the dependency is already saturated or its circuit is open — retrying only amplifies the failure. Admit critical traffic, fail the rest fast or queue it, and protect the recovery.
 
 **3 分钟答法（中文）**
 
@@ -709,7 +789,15 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “We expect a hundred million daily users next year. Walk me through your capacity estimate.”
 >
+> **→** `QPS = DAU × 人均请求 / 86400 × 峰值系数`：1e8 × 20 / 86400 ≈ 23k 平均，峰值 3–5 倍 → 70k–115k；读写分开、按接口估。
+>
+> **EN｜** QPS is DAU times requests per user over 86400, times a peak factor. 100M DAU at 20 requests gives about 23k average; a peak factor of 3–5 makes it 70–115k. Split reads and writes and estimate per endpoint.
+>
 > “How would that number change your design?”
+>
+> **→** 决定要不要分片、几层缓存、写入是否异步/批量、以及存储选型；QPS 远低于单机就先保持简单。
+>
+> **EN｜** It decides whether you shard, how many cache tiers, whether writes must be async or batched, and the datastore. If the number is far below one node's capacity, stay simple.
 
 **3 分钟答法（中文）**
 
@@ -759,7 +847,15 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 > “How would you add a column to a fifty-million-row table without downtime?”
 >
+> **→** 可空或带默认值的列用 instant add / online DDL，低峰执行并盯主从延迟；改类型走 expand-contract，分批回填后切读。
+>
+> **EN｜** Add a nullable column, or one with a default, using instant add or online DDL at low traffic while watching replication lag; for a type change use expand-contract — new column, dual-write, backfill in batches, switch reads, drop the old one.
+>
 > “How do you ship a risky change and roll it back?”
+>
+> **→** 蓝绿切流或金丝雀按 1%→5%→50% 放量，用 feature flag 控制开关；回滚触发条件（错误率、差异率）提前定好，旧路径与数据保持对齐。
+>
+> **EN｜** Ship with blue-green or a canary ramp from 1% to 5% to 50%, behind a feature flag. Define rollback triggers up front — error rate, diff rate — and keep the old path and data aligned so switching back is one action.
 
 **3 分钟答法（中文）**
 
@@ -974,6 +1070,10 @@ GET  /policies/{id}
 **可能怎么问（English）**
 
 > “Here's a payment service. When clients retry after a timeout we get duplicate charges. Can you reproduce it and fix it?”
+>
+> **→** 先写一条失败测试：同 key 调两次应只有一条记录；修法是加 `Idempotency-Key` + 唯一索引，先查后插，撞键回查。
+>
+> **EN｜** First write a failing test: the same key twice must produce one record. Then add the idempotency key with a unique index, read-then-insert, and re-read on the duplicate-key error.
 
 **现有代码（节选）**
 
@@ -1047,6 +1147,10 @@ public Payment charge(String orderId, String idempotencyKey,
 **可能怎么问（English）**
 
 > “This transactions endpoint returns the whole table, and the average looks wrong. Fix the average and add pagination.”
+>
+> **→** 均值分母改成该客户的交易数、空客户返回 0、`HALF_UP` 保留 2 位；列表加 `page/size` 上限、过滤和稳定排序。
+>
+> **EN｜** Fix the denominator to the customer's transaction count, return zero when they have none, and round `HALF_UP` to two decimals; then add bounded pagination with filters and a stable sort.
 
 **现有代码（节选）**
 
@@ -1123,6 +1227,10 @@ public BigDecimal averagePerCustomer(String customerId) {
 **可能怎么问（English）**
 
 > “The policy list is fine in staging but times out for our biggest tenant. Find out why and fix it.”
+>
+> **→** 循环里逐条查客户是 1+N；改成 `findAllById` 批量查 + 内存 join，加 `(tenant_id, created_at)` 索引，断言查询次数降到 2。
+>
+> **EN｜** The loop queries the customer for every policy — that is 1+N. Batch-load with `findAllById` and join in memory, add the `(tenant_id, created_at)` index, and assert the query count drops to 2.
 
 **现有代码（节选）**
 
@@ -1188,6 +1296,10 @@ public List<PolicyView> getPolicies(String tenantId) {
 **可能怎么问（English）**
 
 > “Three swipes within 60 minutes means suspicious. The current code misses the ones that cross midnight — can you fix it?”
+>
+> **→** 排序后复制一份 `+1440` 把环拉直，滑三窗口判 `<= 60`，再 `% 1440` 还原钟点并排序输出。
+>
+> **EN｜** Sort, duplicate the array with `+1440` to unroll the day ring, slide a three-element window and check the span is `<= 60`, then map back with `% 1440` and sort.
 
 **现有代码（节选）**
 
@@ -1263,6 +1375,10 @@ Entry/Exit Tracker 在并发刷卡时出现重复 IN 被接受、状态被覆盖
 **可能怎么问（English）**
 
 > “Two requests hit the same badge reader at once and we end up with an entry that has no unlock. Where's the race, and how do you fix it?”
+>
+> **→** `check-then-act` 不是原子操作；用 `ConcurrentHashMap.putIfAbsent/remove` 或 DB 唯一约束，让状态流转一步完成。
+>
+> **EN｜** It is a check-then-act race. Replace it with atomic `putIfAbsent`/`remove` on a concurrent map, or a database unique constraint, so the state transition happens in one step.
 
 **现有代码（节选）**
 
@@ -1332,6 +1448,10 @@ public boolean addRecord(String empId, String dir) {
 **可能怎么问（English）**
 
 > “We deleted a city but autocomplete still returns it. Why — and how would you fix the invalidation?”
+>
+> **→** 写路径没失效缓存、也没有 TTL；改成写后失效（或按前缀失效）+ 有界缓存 + TTL，返回不可变列表。
+>
+> **EN｜** The write path never invalidated the cache and there is no TTL. Invalidate on write — or by prefix — use a bounded cache with a TTL, and return an immutable copy.
 
 **现有代码（节选）**
 
@@ -1401,6 +1521,10 @@ public void addCity(String city) {
 **可能怎么问（English）**
 
 > “When the pricing service gets slow, our retries make it worse. How do you bound the retries, and where does the circuit breaker go?”
+>
+> **→** 超时设短、重试有上限 + 退避 + jitter，只重试可重试错误；熔断放在调用方，半开探测恢复。
+>
+> **EN｜** Set a short timeout, cap retries with backoff and jitter, and retry only retryable failures. Put the circuit breaker on the caller side with a half-open probe to recover.
 
 **现有代码（节选）**
 
@@ -1464,6 +1588,10 @@ public Quote fallback(String id, Exception e) {
 **可能怎么问（English）**
 
 > “Policy delete is a hard delete, but audit requires us to keep the record, and lists must not count deleted rows. How would you change it?”
+>
+> **→** 改成软删除（`deleted_at`）+ 审计表；查询统一过滤 `deleted_at is null`（默认作用域/视图），旧数据迁移为 NULL。
+>
+> **EN｜** Switch to soft delete with a `deleted_at` column plus an audit table; filter `deleted_at is null` in every query, ideally through a default scope or view, and migrate old rows as NULL.
 
 **现有代码（节选）**
 
