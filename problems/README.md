@@ -17,6 +17,9 @@ projects here. Where they differ, the project is the source of truth.
 | 6 | [r6-cities](r6-city-autocomplete/README.md) | 30 min | Java · JUnit | §2.11 |
 | 7 | [r7-pricing](r7-pricing-retries/README.md) | 30 min | Java · JUnit | §2.12 |
 | 8 | [r8-policy-admin](r8-policy-admin/README.md) | 30 min | Spring Boot · JPA · H2 | §2.13 |
+| 9 | [r9-courses](r9-course-prerequisites/README.md) | 30 min | Java · JUnit | §2.16 |
+| 10 | [r10-occupancy](r10-max-occupancy/README.md) | 30 min | Java · JUnit | §2.17 |
+| 11 | [r11-file-dedup](r11-file-dedup/README.md) | 30 min | Java · JUnit | §2.18 |
 
 Run one with `mvn test` inside its folder.
 

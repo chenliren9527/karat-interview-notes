@@ -22,7 +22,7 @@
 ## 两版怎么选
 
 - **重构版**
-  - 内容：S1–S12 全量 + R1–R8 全量 + 基础速查 + 自我介绍 + 附录截图
+  - 内容：S1–S12 全量 + R1–R11 全量 + 基础速查 + 自我介绍 + 附录截图
   - 适合：还有 1–2 周，想系统准备
 - **冲刺版**
   - 内容：S1–S8 核心 + R1–R4 核心 + 一页速查 + 自我介绍
@@ -57,7 +57,7 @@
 - **S 类不要背长答案**：每题只记 5 个关键词 + 一个 tradeoff，能撑 3–4 分钟即可。
 - **R 类要动手**：先遮住“最小修改”，自己读代码、写测试，再对照 diff；只看不写等于没练。
 - **算法题只做保温**：每天 20 分钟，保持手感；不要再刷 hard DP。
-- **动手练**：`problems/` 下有 R1–R8 的可运行项目（各自 `mvn test`，先红后绿），与本章 R 类案例一一对应。
+- **动手练**：`problems/` 下有 R1–R11 的可运行项目（各自 `mvn test`，先红后绿），与本章 R 类案例一一对应。
 
 > **关于答案的边界**
 >
@@ -131,7 +131,7 @@
 
 - **14 天**
   - 路线：完整版
-  - 每天做什么：S1–S12 每天 2 题 + R1–R8 每天 1 例 + 30 分钟算法保温
+  - 每天做什么：S1–S12 每天 2 题 + R1–R11 每天 1 例 + 30 分钟算法保温
 - **7 天**
   - 路线：重构版压缩
   - 每天做什么：S1–S8 每天 2 题 + R1–R4 每天 1 例 + 2 次模拟
@@ -166,6 +166,9 @@ S = System Design，R = Real-World Coding；A/B/C 是原有算法题，已降为
 - **R6** — 题目：城市补全缓存失效 · 类型：编码 · 核心考点：TTL、主动失效、击穿 · 小节：2.11
 - **R7** — 题目：下游重试 / 熔断 · 类型：编码 · 核心考点：backoff、jitter、幂等 · 小节：2.12
 - **R8** — 题目：审计日志 / 软删除 · 类型：编码 · 核心考点：兼容、迁移、查询过滤 · 小节：2.13
+- **R9** — 题目：课程先修 / 拓扑排序（Course prerequisites） · 类型：编码 · 核心考点：拓扑排序、环检测、边界 · 小节：2.16
+- **R10** — 题目：门禁峰值 / 最大同时在场（Peak occupancy） · 类型：编码 · 核心考点：排序、同分钟顺序、边界 · 小节：2.17
+- **R11** — 题目：文件去重 / 软链接（File dedup / symlink） · 类型：编码 · 核心考点：内容哈希、误判、TOCTOU · 小节：2.18
 
 ---
 
@@ -1894,6 +1897,268 @@ public List<Policy> list(String tenantId) {
 - 12–22 min：修 R2 平均值分母；有余力再聊分页思路。
 - 22–27 min：补边界测试，跑全量。
 - 27–30 min：口述 diff、tradeoff、如果上线怎么灰度。
+
+## 2.16  R9  课程先修 / 拓扑排序（Course prerequisites / topological sort）
+
+课程先修关系是一张有向图；“能不能修完”等价于“图里有没有环”。
+
+**可能怎么问（English）**
+
+> “Given n courses and prerequisite pairs, tell me whether the plan is feasible. What is the catch?”
+>
+> **→** 本质是拓扑排序 + 环检测。DFS 用三色标记（未访问/访问中/已完成），遇到“访问中”的节点就是回边，即环；或者用 Kahn 算法，看是否能消掉全部入度。
+>
+> **EN｜** It is topological sort with cycle detection. A three-colour DFS flags a back edge to a node still on the stack; Kahn's algorithm checks that every indegree reaches zero.
+
+**现有代码（节选）**
+
+**R9Before.java**
+
+```java
+package com.example.courses;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Decides whether all courses can be completed without violating prerequisites.
+ * A cycle in the prerequisite graph makes the plan impossible.
+ */
+public class CoursePlanner {
+
+    public boolean canFinish(int courses, int[][] prerequisites) {
+        Map<Integer, List<Integer>> graph = new HashMap<>();
+        for (int i = 0; i < courses; i++) {
+            graph.put(i, new ArrayList<>());
+        }
+        for (int[] pair : prerequisites) {
+            graph.get(pair[1]).add(pair[0]);
+        }
+
+        boolean[] visited = new boolean[courses];
+        for (int course = 0; course < courses; course++) {
+            walk(course, graph, visited);
+        }
+        return true;
+    }
+
+    private void walk(int course, Map<Integer, List<Integer>> graph, boolean[] visited) {
+        if (visited[course]) {
+            return;
+        }
+        visited[course] = true;
+        for (int next : graph.get(course)) {
+            walk(next, graph, visited);
+        }
+    }
+}
+```
+
+**问题**
+
+- 只用一个 `visited` 布尔数组，无法区分“正在访问”和“已经访问完”，遇到环也当成普通路径。
+- `canFinish` 无条件返回 `true`，环永远检测不出来。
+
+**最小修改**
+
+**R9After.java**
+
+```java
+public boolean canFinish(int courses, int[][] prerequisites) {
+    List<List<Integer>> graph = new ArrayList<>();
+    for (int i = 0; i < courses; i++) graph.add(new ArrayList<>());
+    int[] indegree = new int[courses];
+    for (int[] pair : prerequisites) {
+        graph.get(pair[1]).add(pair[0]);
+        indegree[pair[0]]++;
+    }
+
+    Deque<Integer> queue = new ArrayDeque<>();
+    for (int i = 0; i < courses; i++) {
+        if (indegree[i] == 0) queue.add(i);
+    }
+
+    int done = 0;
+    while (!queue.isEmpty()) {
+        int course = queue.poll();
+        done++;
+        for (int next : graph.get(course)) {
+            if (--indegree[next] == 0) queue.add(next);
+        }
+    }
+    return done == courses;
+}
+```
+
+**补测试**
+
+- 无环先修图返回 `true`（如 1←0、2←0、3←1）。
+- 双节点环 0↔1 返回 `false`；自环 0←0 返回 `false`。
+- 空先修、单课程返回 `true`。
+
+**答案（中文 / English）**  
+根因是只做遍历、没有区分“在栈上”和“已完成”，环被当成正常路径。修法用 Kahn 算法：统计入度，入度为 0 的课入队，每弹出一个把后继入度减 1，最后看完成数是否等于总数。  
+The traversal does not distinguish a node on the current stack from a finished one, so a cycle looks like a normal path. I switch to Kahn's algorithm: indegrees, a queue of zero-indegree courses, decrement successors as they are consumed, and check that every course was completed.
+
+## 2.17  R10  门禁峰值 / 最大同时在场（Peak occupancy）
+
+门禁事件到达顺序不保证，要求算出同一时刻最多有多少人在楼里。
+
+**可能怎么问（English）**
+
+> “Badge events arrive out of order. What is the peak occupancy, and what edge cases matter?”
+>
+> **→** 先按分钟排序，同一分钟把 IN 排在 OUT 前；扫描时 IN 加一并更新峰值，OUT 减一但不能低于 0。
+>
+> **EN｜** Sort by minute and process IN before OUT at the same minute; increment on IN and update the peak, decrement on OUT but never below zero.
+
+**现有代码（节选）**
+
+**R10Before.java**
+
+```java
+package com.example.occupancy;
+
+import java.util.List;
+
+public class OccupancyAnalyzer {
+
+    public int maxConcurrent(List<BadgeEvent> events) {
+        int current = 0;
+        int peak = 0;
+        for (BadgeEvent event : events) {
+            if (event.type() == BadgeEvent.Type.IN) {
+                current++;
+                peak = Math.max(peak, current);
+            } else {
+                current--;
+            }
+        }
+        return peak;
+    }
+}
+```
+
+**问题**
+
+- 没有排序，乱序时 OUT 先到会让计数变成负数，峰值失真。
+- 同一分钟的 IN/OUT 顺序未定义，结果依赖输入顺序。
+- 没有把计数钳在 0 以上，脏数据会污染后续峰值。
+
+**最小修改**
+
+**R10After.java**
+
+```java
+public int maxConcurrent(List<BadgeEvent> events) {
+    List<BadgeEvent> sorted = new ArrayList<>(events);
+    sorted.sort(Comparator.comparingInt(BadgeEvent::minute)
+            .thenComparing(e -> e.type() == BadgeEvent.Type.IN ? 0 : 1));
+
+    int current = 0;
+    int peak = 0;
+    for (BadgeEvent event : sorted) {
+        if (event.type() == BadgeEvent.Type.IN) {
+            current++;
+            peak = Math.max(peak, current);
+        } else if (current > 0) {
+            current--;
+        }
+    }
+    return peak;
+}
+```
+
+**补测试**
+
+- 两人同时在楼里 → 峰值 2。
+- 乱序（OUT 在 IN 前）→ 峰值 1，不出现负数。
+- 同一分钟 IN/OUT → 峰值 1；空列表 → 0。
+
+**答案（中文 / English）**  
+根因是直接按输入顺序扫描，既没排序也没处理同分钟的先后。修法是按分钟稳定排序、同一分钟 IN 在前，扫描时对 OUT 做下界保护。  
+It scans input order directly, with no sort and no rule for equal minutes. I sort by minute with IN before OUT, and clamp the running count at zero.
+
+## 2.18  R11  文件去重 / 软链接（File dedup / symlink）
+
+存储层想按文件大小分组，把“同样的文件”替换成指向一份内容的软链接。
+
+**可能怎么问（English）**
+
+> “We only compare file size before creating a symlink. What can go wrong?”
+>
+> **→** 同大小不代表同内容，按 size 分组会把不同文件误判为重复，链错会丢数据；应按内容哈希分组，并且“比较”和“建链”之间存在 TOCTOU，源文件可能被改。
+>
+> **EN｜** Equal size does not mean equal content, so grouping by size merges different files and a wrong link loses data. I group by a content hash, and I note the TOCTOU window between comparing and linking if the file can change.
+
+**现有代码（节选）**
+
+**R11Before.java**
+
+```java
+package com.example.files;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Deduper {
+
+    public Map<Long, List<String>> findDuplicates(List<FileInfo> files) {
+        Map<Long, List<String>> bySize = new HashMap<>();
+        for (FileInfo file : files) {
+            bySize.computeIfAbsent(file.size(), key -> new ArrayList<>()).add(file.path());
+        }
+        bySize.values().removeIf(paths -> paths.size() < 2);
+        return bySize;
+    }
+}
+```
+
+**问题**
+
+- 只按 `size` 分组，同大小不同内容会被当成重复。
+- 比较与建链之间文件可能被修改（TOCTOU）。
+- 哈希碰撞概率低但存在，合规场景要保留回退校验。
+
+**最小修改**
+
+**R11After.java**
+
+```java
+public Map<String, List<String>> findDuplicates(List<FileInfo> files) {
+    Map<String, List<String>> byKey = new HashMap<>();
+    for (FileInfo file : files) {
+        String key = file.size() + ":" + sha256(file.content());
+        byKey.computeIfAbsent(key, k -> new ArrayList<>()).add(file.path());
+    }
+    byKey.values().removeIf(paths -> paths.size() < 2);
+    return byKey;
+}
+
+private String sha256(String content) {
+    try {
+        byte[] digest = MessageDigest.getInstance("SHA-256")
+                .digest(content.getBytes(StandardCharsets.UTF_8));
+        return HexFormat.of().formatHex(digest);
+    } catch (Exception e) {
+        throw new IllegalStateException(e);
+    }
+}
+```
+
+**补测试**
+
+- 同大小同内容 → 一组两条路径。
+- 同大小不同内容 → 空结果（现在红）。
+- 空文件、单文件 → 不产生重复组。
+
+**答案（中文 / English）**  
+根因是用 size 当唯一性判断，size 只是内容的必要条件。修法按 `(size, 内容哈希)` 分组，必要时逐字节确认；建链前校验源文件以缩小 TOCTOU 窗口。  
+It treats size as identity, but size is only necessary, not sufficient. I group by `(size, content hash)`, optionally confirm byte-for-byte, and re-check the source before linking to narrow the TOCTOU window.
 
 ---
 
