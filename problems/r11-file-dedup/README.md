@@ -18,8 +18,8 @@ mvn test
 var duplicates = new Deduper().findDuplicates(files);
 ```
 
-The result groups duplicate paths. The key identifies the group; it currently
-uses the file size and, once content is compared, also includes a content hash.
+The result groups duplicate paths. The key identifies the group by content — a
+content hash, or the content itself, optionally combined with the size.
 
 ## Layout
 
