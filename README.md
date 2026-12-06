@@ -7,7 +7,7 @@
 > 不再刷偏门算法，练“读现有代码、修 bug、加功能、讲清取舍”。
 
 - **适用场景**：HSBC Backend Karat 评估
-- **题库构成**：S 类 System Design 12 题 · R 类 Real-World Coding 8 例 · 基础速查
+- **题库构成**：S 类 System Design 12 题 · R 类 Real-World Coding 11 例 · 基础速查
 - **参考语言**：Java（主力）· 少量 Python 对照
 - **版本 / 日期**：v3.0 · 2026 年 12 月
 
@@ -39,7 +39,7 @@
   - 内容：System Design Breadth：12 个主题 + 4 套 5 分钟模拟 + 端到端场景
   - 解决什么：40% 的广度题，3–4 分钟一题
 - **第 2 章 R 类**
-  - 内容：Real-World Coding：5 步流程 + 8 个 bug/feature 案例
+  - 内容：Real-World Coding：5 步流程 + 11 个 bug/feature 案例
   - 解决什么：60% 的读码、调试、加功能
 - **第 3 章**
   - 内容：A/B/C 算法题速查 + 复杂度表
@@ -823,9 +823,9 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > “The request fans out to five services. How do you set a latency budget?”
 >
-> **→** 先定端到端 SLO（如 P99 800ms）：网关 20 + 5 个服务各 50（并行）+ DB 50 ≈ 320ms，剩余约 480ms 留给重试与抖动；每层超时小于上游剩余预算，用 trace 看哪一跳超支，再砍调用、加缓存或并行化。
+> **→** 先定端到端 SLO（如 P99 800ms）：网关 20 + 并行服务最慢 50 + DB 50 ≈ 120ms，剩余约 680ms 留给重试与抖动；每层超时小于上游剩余预算，用 trace 看哪一跳超支，再砍调用、加缓存或并行化。
 >
-> **EN｜** Start from an end-to-end SLO — say P99 800 ms. Gateway 20 + five services at 50 each in parallel + database 50 is about 320 ms, leaving roughly 480 ms for retries and jitter; each timeout stays below the caller's remaining budget, and traces show which hop overspends.
+> **EN｜** Start from an end-to-end SLO — say P99 800 ms. Gateway 20 + the slowest parallel service at 50 + database 50 is about 120 ms, leaving roughly 680 ms for retries and jitter; each timeout stays below the caller's remaining budget, and traces show which hop overspends.
 
 **3 分钟答法（中文）**
 
@@ -1171,7 +1171,7 @@ public class PaymentService {
 
         try {
             return tx.execute(s -> repo.saveAndFlush(new Payment(
-                    tenantId, orderId, idempotencyKey, amount, PaymentStatus.SUCCESS)));
+                    tenantId, orderId, idempotencyKey, amount, PaymentStatus.PENDING)));
         } catch (DataIntegrityViolationException e) {
             Payment raced = repo.findByTenantIdAndIdempotencyKey(tenantId, idempotencyKey)
                     .orElseThrow(() -> new IllegalStateException("conflict without a row", e));
@@ -1260,7 +1260,7 @@ public class TransactionService {
 - `customerId` 根本没进查询：分子和分母都是全表，分母还不是该客户的交易数。
 - 客户没有交易时 `all.size()==0`，直接除会异常。
 - 列表没有分页/过滤，数据量大时内存和响应都不可控。
-- `BigDecimal.divide` 不指定精度，除不尽会抛 `ArithmeticException`。
+- 均值没有按交易状态过滤（`FAILED` 是否计入未定义）。
 
 **最小修改**
 
@@ -1679,8 +1679,8 @@ public class CityAutocomplete {
 **补测试**
 
 - 新增城市后 `search` 立即返回新城市。
-- TTL 到期后重新回源；命中率下降可观测。
-- 并发 100 次同 prefix：只回源一次（或至少不雪崩）。
+- （下一迭代）TTL 到期后重新回源；命中率下降可观测。
+- （下一迭代）并发 100 次同 prefix：只回源一次（或至少不雪崩）。
 - 调用方修改返回 List 不影响缓存。
 
 > **→** 写路径没有失效缓存，也没有 TTL，新增城市后搜索仍命中旧结果。修法是 `addCity` 时清空缓存（或按前缀失效），搜索走 `computeIfAbsent` 回源；有界缓存与 TTL 是下一步。
@@ -1778,7 +1778,7 @@ public class QuoteService {
 }
 ```
 
-> **注**：两个注解的切面顺序决定语义——重试在外、熔断在内，才符合文中“重试收敛到一层”；具体 order 需按 Spring Retry / Resilience4j 版本实测确认，`noRetryFor` 要排除业务异常。
+注：如果改用 Spring Retry / Resilience4j，两个注解的切面顺序才决定语义——重试在外、熔断在内；当前实现是手写重试循环，没有注解依赖。
 
 **补测试**
 
@@ -1850,6 +1850,7 @@ public class PolicyAdminService {
 **R8After.java**
 
 ```java
+// policyRepo、auditRepo 由构造器注入
 @Transactional
 public void deletePolicy(Long id, String actor) {
     Policy policy = policyRepo.findById(id).orElseThrow();
@@ -1971,6 +1972,8 @@ public boolean canFinish(int courses, int[][] prerequisites) {
     for (int i = 0; i < courses; i++) graph.add(new ArrayList<>());
     int[] indegree = new int[courses];
     for (int[] pair : prerequisites) {
+        if (pair[0] < 0 || pair[0] >= courses || pair[1] < 0 || pair[1] >= courses)
+            throw new IllegalArgumentException("course out of range");
         graph.get(pair[1]).add(pair[0]);
         indegree[pair[0]]++;
     }
@@ -2139,6 +2142,7 @@ public Map<String, List<String>> findDuplicates(List<FileInfo> files) {
     return byKey;
 }
 
+// 演示用 String；真实文件应流式读取字节再哈希
 private String sha256(String content) {
     try {
         byte[] digest = MessageDigest.getInstance("SHA-256")
