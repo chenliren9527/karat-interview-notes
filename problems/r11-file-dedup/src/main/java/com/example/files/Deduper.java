@@ -7,10 +7,10 @@ import java.util.Map;
 
 public class Deduper {
 
-    public Map<Long, List<String>> findDuplicates(List<FileInfo> files) {
-        Map<Long, List<String>> bySize = new HashMap<>();
+    public Map<String, List<String>> findDuplicates(List<FileInfo> files) {
+        Map<String, List<String>> bySize = new HashMap<>();
         for (FileInfo file : files) {
-            bySize.computeIfAbsent(file.size(), key -> new ArrayList<>()).add(file.path());
+            bySize.computeIfAbsent(file.content(), key -> new ArrayList<>()).add(file.path());
         }
         bySize.values().removeIf(paths -> paths.size() < 2);
         return bySize;

@@ -2112,13 +2112,27 @@ public class Deduper {
 
 ```java
 public Map<String, List<String>> findDuplicates(List<FileInfo> files) {
-    Map<String, List<String>> byKey = new HashMap<>();
+    // 1) 按 size 粗筛：size 不同的不可能是重复
+    Map<Long, List<FileInfo>> bySize = new HashMap<>();
     for (FileInfo file : files) {
-        String key = file.size() + ":" + sha256(file.content());
-        byKey.computeIfAbsent(key, k -> new ArrayList<>()).add(file.path());
+        bySize.computeIfAbsent(file.size(), k -> new ArrayList<>()).add(file);
     }
-    byKey.values().removeIf(paths -> paths.size() < 2);
-    return byKey;
+
+    Map<String, List<String>> groups = new LinkedHashMap<>();
+    for (List<FileInfo> sameSize : bySize.values()) {
+        if (sameSize.size() < 2) continue;
+
+        // 2) 只对同 size 的文件算哈希
+        Map<String, List<String>> byHash = new HashMap<>();
+        for (FileInfo file : sameSize) {
+            if (file.size() == 0) continue;   // 3) 空文件跳过：软链接省不了空间
+            String key = file.size() + ":" + sha256(file.content());
+            byHash.computeIfAbsent(key, k -> new ArrayList<>()).add(file.path());
+        }
+        byHash.values().removeIf(paths -> paths.size() < 2);
+        groups.putAll(byHash);
+    }
+    return groups;
 }
 
 // 演示用 String；真实文件应流式读取字节再哈希
@@ -2140,8 +2154,8 @@ private String sha256(String content) {
 - 空文件、单文件 → 不产生重复组。
 
 **答案（中文 / English）**  
-根因是用 size 当唯一性判断，size 只是内容的必要条件。修法按 `(size, 内容哈希)` 分组，必要时逐字节确认；建链前校验源文件以缩小 TOCTOU 窗口。  
-It treats size as identity, but size is only necessary, not sufficient. I group by `(size, content hash)`, optionally confirm byte-for-byte, and re-check the source before linking to narrow the TOCTOU window.
+根因是用 `size` 当唯一性判断，`size` 只是内容的必要条件。修法分两步：先按 `size` 粗筛，只对同 size 的文件算内容哈希，用 `size:hash` 做 key，必要时再逐字节确认；空文件跳过，因为软链接省不了空间。建链前重新校验源文件，缩小 TOCTOU 窗口。  
+The root cause is treating size as identity, but size is only necessary, not sufficient. I filter by size first, hash only the same-size candidates, key the group by `size:hash`, and optionally confirm byte-for-byte. Empty files are skipped because a symlink saves nothing. I re-check the source before linking to narrow the TOCTOU window.
 
 ## 2.17  代码质量与边界清单
 

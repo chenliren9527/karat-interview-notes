@@ -33,10 +33,11 @@ src/main/java/com/example/files/
 
 **题意**：找出内容重复的文件，用于建软链接。
 
-**要求**：只有内容完全相同才算重复；同大小不同内容不能判重。
+**要求**：只有内容完全相同才算重复；同大小不同内容不能判重。实现上建议先按 `size` 粗筛，再对同 size 的文件算内容哈希；空文件跳过，因为软链接省不了空间。
 
 ## Regression test exercise
 
 After the suite is green, add one test that would fail if the fix were removed:
 
 - two files with the same size but different content → no duplicates.
+- two empty files → skipped, not reported as a duplicate group.
