@@ -159,7 +159,7 @@ S = System Design，R = Real-World Coding；A/B/C 是原有算法题，已降为
 - **S12** — 题目：Deployment & migration · 类型：设计 · 核心考点：蓝绿/金丝雀、expand-contract · 小节：1.13
 - **S13** — 题目：保单场景（端到端） · 类型：设计 · 核心考点：端到端深挖 · 小节：1.15
 - **R1** — 题目：重复扣款 / 幂等 · 类型：编码 · 核心考点：唯一键、重试、并发 · 小节：2.6
-- **R2** — 题目：交易 API：均值 + 分页 · 类型：编码 · 核心考点：聚合、分页、边界 · 小节：2.7
+- **R2** — 题目：交易 API：均值 · 类型：编码 · 核心考点：聚合、边界 · 小节：2.7
 - **R3** — 题目：N+1 / 索引 · 类型：编码 · 核心考点：批量查询、EXPLAIN · 小节：2.8
 - **R4** — 题目：刷卡跨午夜 · 类型：编码 · 核心考点：时间窗口、时区、取模 · 小节：2.9
 - **R5** — 题目：进出记录器并发 · 类型：编码 · 核心考点：check-then-act、原子性 · 小节：2.10
@@ -1105,8 +1105,19 @@ GET  /policies/{id}
 **R1Before.java**
 
 ```java
+package com.example.payments.service;
+
+import com.example.payments.domain.Payment;
+import com.example.payments.domain.PaymentStatus;
+import com.example.payments.repo.PaymentRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+
 @Service
 public class PaymentService {
+
     private final PaymentRepository repo;
 
     public PaymentService(PaymentRepository repo) {
@@ -1114,10 +1125,14 @@ public class PaymentService {
     }
 
     @Transactional
-    public Payment charge(String orderId, BigDecimal amount) {
-        Payment p = new Payment(orderId, amount, "SUCCESS");
-        repo.save(p);
-        return p;
+    public Payment charge(String tenantId, String orderId,
+                          String idempotencyKey, BigDecimal amount) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new IllegalArgumentException("Idempotency-Key is required");
+        }
+        Payment payment = new Payment(tenantId, orderId, idempotencyKey,
+                amount, PaymentStatus.SUCCESS);
+        return repo.save(payment);
     }
 }
 ```
@@ -1135,31 +1150,35 @@ public class PaymentService {
 ```java
 @Service
 public class PaymentService {
-    private final PaymentRepository repo;
-    private final TransactionTemplate tx;   // 让插入/回查各自独立事务
 
-    // charge 本身不加 @Transactional：
-    // 唯一键冲突后必须在新事务里回查，否则当前事务已被标记 rollback-only。
-    public Payment charge(Long tenantId, String orderId,
+    private final PaymentRepository repo;
+    private final TransactionTemplate tx;
+
+    public PaymentService(PaymentRepository repo, TransactionTemplate tx) {
+        this.repo = repo;
+        this.tx = tx;
+    }
+
+    // 不在事务里：唯一键冲突后要开新事务回查
+    public Payment charge(String tenantId, String orderId,
                           String idempotencyKey, BigDecimal amount) {
-        Payment existing = repo.findByTenantIdAndIdempotencyKey(
-                tenantId, idempotencyKey).orElse(null);   // 1) 快路径
+        Payment existing = repo.findByTenantIdAndIdempotencyKey(tenantId, idempotencyKey)
+                .orElse(null);
         if (existing != null) return sameOrConflict(existing, amount);
 
         try {
-            return tx.execute(status -> repo.saveAndFlush(
-                    new Payment(tenantId, orderId, idempotencyKey,
-                                amount, "PENDING")));     // 2) 唯一索引兜底
+            return tx.execute(s -> repo.saveAndFlush(new Payment(
+                    tenantId, orderId, idempotencyKey, amount, PaymentStatus.SUCCESS)));
         } catch (DataIntegrityViolationException e) {
-            Payment p = repo.findByTenantIdAndIdempotencyKey(
-                    tenantId, idempotencyKey).orElseThrow();  // 3) 新事务回查
-            return sameOrConflict(p, amount);
+            Payment raced = repo.findByTenantIdAndIdempotencyKey(tenantId, idempotencyKey)
+                    .orElseThrow(() -> new IllegalStateException("conflict without a row", e));
+            return sameOrConflict(raced, amount);
         }
     }
 
     private Payment sameOrConflict(Payment p, BigDecimal amount) {
         if (p.getAmount().compareTo(amount) != 0) {
-            throw new IllegalStateException("409: key reused with different amount");
+            throw new ConflictException("Idempotency-Key reused with a different amount");
         }
         return p;
     }
@@ -1173,38 +1192,63 @@ public class PaymentService {
 - 并发 10 个同 key 请求：1 个成功插入，其余返回同一条。
 - 唯一索引：`uk_payment_idem (tenant_id, idempotency_key)`；并确认冲突回查发生在新事务里（否则 rollback-only）。
 
-> **→** 根因是接口没有幂等键，重试会插新记录。修法是加 `Idempotency-Key` 和 `(tenant_id, idempotency_key)` 唯一索引：先查只是省一次写，并发冲突后在新事务里回查；同 key 不同金额返回 409。测试覆盖重复、并发和金额不一致。
+> **→** 根因是接口没有幂等键，重试会插入新记录；表上也没有唯一约束。修法是加 `Idempotency-Key` 与 `(tenant_id, idempotency_key)` 唯一索引：先查命中就返回原记录，没有就新事务插入；撞唯一键后新事务回查，同 key 不同金额返回 409。
 >
-> **EN｜** The root cause is a missing idempotency key, so retries insert new rows. I'd add the key with a unique index on `(tenant_id, idempotency_key)`; the pre-check only saves a write, and on a duplicate-key conflict I re-read in a new transaction. The same key with a different amount returns 409, and tests cover duplicates, concurrency and amount mismatch.
+> **EN｜** The endpoint has no idempotency handling and the table has no unique constraint, so retries insert new rows. I add the key with a unique index on `(tenant_id, idempotency_key)`: a retry returns the existing row, a new request inserts in its own transaction, and a duplicate-key conflict is re-read in a new transaction. A replayed key with a different amount returns 409.
 
-## 2.7  R2  交易 API：均值 + 分页（Transaction API: average + pagination）
+## 2.7  R2  交易 API：均值（Transaction API: average）
 
-交易列表接口一次性返回全表；平均交易额又用错了分母。两个问题在同一条业务链路上，适合练“先修 bug 再加功能”。
+平均交易额用错了分母：接口把全表交易都算了进去。适合练“先写测试复现、再改查询”。
 
 **可能怎么问（English）**
 
-> “This transactions endpoint returns the whole table, and the average looks wrong. Fix the average and add pagination.”
+> “This transactions endpoint returns the whole table, and the average looks wrong. Fix the average.”
 >
-> **→** 先按客户查（`customerId` 必须进查询，否则分子分母都是全表）、空客户返回 0、`HALF_UP` 保留 2 位；列表加 `page/size` 上限、null 安全过滤和稳定排序。
+> **→** 根因是 `customerId` 没进查询，分子分母都是全表。改成按 `customerId` 查、空列表返回 0、`HALF_UP` 保留 2 位。
 >
-> **EN｜** Make `customerId` part of the query so both the sum and the count are the customer's, return zero when they have none, and round `HALF_UP` to two decimals; then add bounded pagination, null-safe filters and a stable sort.
+> **EN｜** The bug is that `customerId` never reaches the query: both the sum and the count are global. I query by customer, return zero for an empty list, and round `HALF_UP` to two decimals.
 
 **现有代码（节选）**
 
 **R2Before.java**
 
 ```java
-@GetMapping("/transactions")
-public List<Transaction> list() {
-    return repo.findAll();                 // 全表返回
-}
+package com.example.transactions.service;
 
-public BigDecimal averagePerCustomer(String customerId) {
-    List<Transaction> all = repo.findAll();
-    BigDecimal sum = all.stream()
-        .map(Transaction::getAmount)
-        .reduce(BigDecimal.ZERO, BigDecimal::add);
-    return sum.divide(BigDecimal.valueOf(all.size())); // 分母错
+import com.example.transactions.domain.Transaction;
+import com.example.transactions.repo.TransactionRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+
+@Service
+public class TransactionService {
+
+    private final TransactionRepository repo;
+
+    public TransactionService(TransactionRepository repo) {
+        this.repo = repo;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Transaction> list() {
+        return repo.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public BigDecimal averagePerCustomer(String customerId) {
+        List<Transaction> all = repo.findAll();
+        if (all.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal sum = all.stream()
+                .map(Transaction::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return sum.divide(BigDecimal.valueOf(all.size()), 2, RoundingMode.HALF_UP);
+    }
 }
 ```
 
@@ -1220,59 +1264,82 @@ public BigDecimal averagePerCustomer(String customerId) {
 **R2After.java**
 
 ```java
-@GetMapping("/transactions")
-public Page<Transaction> list(
-        @RequestParam(required = false) String customerId,
-        @RequestParam(required = false) Status status,
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "20") int size) {
-    size = Math.min(Math.max(size, 1), 100);      // 上限保护
-    Pageable pageable = PageRequest.of(page, size,
-            Sort.by("createdAt").descending().and(Sort.by("id")));
+// TransactionRepository
+List<Transaction> findByCustomerId(String customerId);
 
-    Specification<Transaction> spec = (root, query, cb) -> cb.and(
-        customerId == null ? cb.conjunction() : cb.equal(root.get("customerId"), customerId),
-        status == null ? cb.conjunction() : cb.equal(root.get("status"), status));
-    return repo.findAll(spec, pageable);          // 不拼 = null
+// TransactionService
+public BigDecimal averagePerCustomer(String customerId) {
+    List<Transaction> list = repo.findByCustomerId(customerId);
+    if (list.isEmpty()) {
+        return BigDecimal.ZERO;
+    }
+    BigDecimal sum = list.stream()
+            .map(Transaction::getAmount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    return sum.divide(BigDecimal.valueOf(list.size()), 2, RoundingMode.HALF_UP);
 }
 ```
 
 **补测试**
 
-- A 有 3 笔 10/20/15：均值 15.00；B 有 1 笔 5：均值 5.00。
+- A 三笔 10/20/15：均值 15.00；B 一笔 5：均值 5.00。
 - 空客户：返回 0，不抛异常；除不尽：按 HALF_UP 保留 2 位。
-- 分页边界：page=0/size=1、size=1000 被 clamp 到 100、最后一页。
-- 过滤：status + customerId 组合；稳定排序按 `createdAt,id`。
-- null 过滤条件要用 Specification/动态查询，避免生成 `= null`。
+- B 有交易时查 A：结果仍只基于 A 的交易，不受 B 影响。
 
-> **→** 根因是 `customerId` 没有进查询——分子和分母都是全表，分母还不是该客户的；列表也没有分页。先按客户查、空客户返回 0、`HALF_UP` 保留 2 位；再加 page/size 上限、null 安全过滤（Specification，避免 `= null`）和稳定排序。
+> **→** 根因是 `customerId` 没有进查询：分子和分母都是全表，分母还不是该客户的交易数。修法是按 `customerId` 查交易，空列表返回 0，`HALF_UP` 保留 2 位；列表接口仍返回全表，分页是下一个迭代。
 >
-> **EN｜** The root cause is that `customerId` never reaches the query: both the sum and the count are global, and the denominator isn't the customer's count; the list also has no pagination. I'd query by customer, return zero for empty, round HALF_UP to two decimals, then add bounded pagination, null-safe filters and a stable sort.
+> **EN｜** The bug is that `customerId` never reaches the query: both the sum and the count are global. I query by customer, return zero for an empty result and round `HALF_UP` to two decimals. The list endpoint still returns everything; pagination is the next change.
 
 ## 2.8  R3  N+1 查询 / 缺索引（N+1 query / missing index）
 
-保单列表在测试环境很快，生产租户数据一多就超时。你要找出 N+1，并用批量查询和索引修掉。
+保单列表在测试环境很快，生产租户数据一多就超时。你要找出 N+1，并用批量查询修掉。
 
 **可能怎么问（English）**
 
 > “The policy list is fine in staging but times out for our biggest tenant. Find out why and fix it.”
 >
-> **→** 循环里逐条查客户是 1+N；改成 `findAllById` 批量查 + 内存 join，加 `(tenant_id, created_at)` 索引，断言查询次数降到 2。
+> **→** 循环里逐条查客户是 1+N。改成先收集 `customerId`，用 `findAllById` 批量查回，`Collectors.toMap` 建索引后在内存组装，查询次数降到 2。
 >
-> **EN｜** The loop queries the customer for every policy — that is 1+N. Batch-load with `findAllById` and join in memory, add the `(tenant_id, created_at)` index, and assert the query count drops to 2.
+> **EN｜** The loop queries the customer per policy — that is 1+N. I collect the customer ids, batch-load them with `findAllById`, index them by id with `Collectors.toMap`, and assemble in memory: two queries instead of 1+N.
 
 **现有代码（节选）**
 
 **R3Before.java**
 
 ```java
-public List<PolicyView> getPolicies(String tenantId) {
-    List<Policy> policies = policyRepo.findByTenantId(tenantId);
-    return policies.stream().map(p -> {
-        Customer c = customerRepo.findById(p.getCustomerId())
-                                 .orElseThrow();
-        return new PolicyView(p.getId(), c.getName(), p.getStatus());
-    }).toList();
+package com.example.policies.service;
+
+import com.example.policies.domain.Customer;
+import com.example.policies.domain.Policy;
+import com.example.policies.repo.CustomerRepository;
+import com.example.policies.repo.PolicyRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class PolicyService {
+
+    private final PolicyRepository policyRepo;
+    private final CustomerRepository customerRepo;
+
+    public PolicyService(PolicyRepository policyRepo, CustomerRepository customerRepo) {
+        this.policyRepo = policyRepo;
+        this.customerRepo = customerRepo;
+    }
+
+    @Transactional(readOnly = true)
+    public List<PolicyView> getPolicies(String tenantId) {
+        List<Policy> policies = policyRepo.findByTenantId(tenantId);
+        return policies.stream()
+                .map(p -> {
+                    Customer customer = customerRepo.findById(p.getCustomerId())
+                            .orElseThrow();
+                    return new PolicyView(p.getId(), customer.getName(), p.getStatus());
+                })
+                .toList();
+    }
 }
 ```
 
@@ -1289,31 +1356,32 @@ public List<PolicyView> getPolicies(String tenantId) {
 ```java
 public List<PolicyView> getPolicies(String tenantId) {
     List<Policy> policies = policyRepo.findByTenantId(tenantId);
+
     Set<Long> customerIds = policies.stream()
-        .map(Policy::getCustomerId).collect(Collectors.toSet());
+            .map(Policy::getCustomerId)
+            .collect(Collectors.toSet());
 
-    Map<Long, Customer> customers = customerRepo
-        .findAllById(customerIds).stream()
-        .collect(Collectors.toMap(Customer::getId, c -> c));
+    Map<Long, Customer> customers = customerRepo.findAllById(customerIds).stream()
+            .collect(Collectors.toMap(Customer::getId, c -> c));
 
-    return policies.stream().map(p -> {
-        Customer c = customers.get(p.getCustomerId());
-        String name = (c == null ? "UNKNOWN" : c.getName());
-        return new PolicyView(p.getId(), name, p.getStatus());
-    }).toList();
+    return policies.stream()
+            .map(p -> {
+                Customer c = customers.get(p.getCustomerId());
+                return new PolicyView(p.getId(), c == null ? "UNKNOWN" : c.getName(), p.getStatus());
+            })
+            .toList();
 }
 ```
 
 **补测试**
 
 - 用 Hibernate Statistics 断言：查询次数从 1+N 降到 2。
-- 复合索引：`(tenant_id, created_at)`；用 EXPLAIN 确认走索引。
-- 客户不存在：返回 UNKNOWN，不抛异常。
-- 空租户：返回空列表，不全表加载。
+- 返回的客户名正确（Alice / Bob / Alice）。
+- 客户被删或缺失：显示 UNKNOWN，不抛异常。
 
-> **→** 根因是循环里逐条查客户，形成 1+N。修法是批量 `findAllById`，并用 `(tenant_id, created_at)` 复合索引；测试断言查询次数从 1+N 降到 2。
+> **→** 根因是循环里逐条查客户，形成 1+N。修法是先收集客户 id，`findAllById` 一次查回，用 `Collectors.toMap` 建 id 到客户的索引，再在内存里组装；查询次数从 1+N 降到 2。
 >
-> **EN｜** The loop queries the customer for each policy, causing 1+N. I'd batch-load customers with findAllById and add a composite index on tenant_id and created_at. A test asserts the query count drops from 1+N to 2.
+> **EN｜** The loop queries the customer per policy, which is 1+N. I collect the distinct customer ids, batch-load them with `findAllById`, index them by id with `Collectors.toMap`, and assemble the views in memory — two queries instead of 1+N.
 
 ## 2.9  R4  刷卡跨午夜 / 时间窗口（Badge swipes across midnight）
 
@@ -1332,21 +1400,41 @@ public List<PolicyView> getPolicies(String tenantId) {
 **R4Before.java**
 
 ```java
-public Map<String, List<Integer>> findSuspicious(
-        List<Record> records) {
-    Map<String, List<Integer>> byEmp = group(records);
-    Map<String, List<Integer>> result = new HashMap<>();
-    for (var e : byEmp.entrySet()) {
-        List<Integer> t = e.getValue();
-        Collections.sort(t);
-        for (int i = 0; i + 2 < t.size(); i++) {
-            if (t.get(i + 2) - t.get(i) <= 60) {
-                result.put(e.getKey(), t.subList(i, i + 3));
-                break;
+package com.example.swipes;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Flags employees who badged in three times within 60 minutes.
+ * Times are minutes from midnight (0-1439); input order is not guaranteed.
+ */
+public class SwipeAnalyzer {
+
+    public Map<String, List<Integer>> findSuspicious(List<Swipe> swipes) {
+        Map<String, List<Integer>> byEmployee = new HashMap<>();
+        for (Swipe swipe : swipes) {
+            byEmployee.computeIfAbsent(swipe.employeeId(), k -> new ArrayList<>())
+                    .add(swipe.minuteOfDay());
+        }
+
+        Map<String, List<Integer>> result = new HashMap<>();
+        for (Map.Entry<String, List<Integer>> entry : byEmployee.entrySet()) {
+            List<Integer> times = new ArrayList<>(entry.getValue());
+            Collections.sort(times);
+
+            for (int i = 0; i + 2 < times.size(); i++) {
+                if (times.get(i + 2) - times.get(i) <= 60) {
+                    result.put(entry.getKey(), List.of(times.get(i), times.get(i + 1), times.get(i + 2)));
+                    break;
+                }
             }
         }
+        return result;
     }
-    return result;
 }
 ```
 
@@ -1362,20 +1450,33 @@ public Map<String, List<Integer>> findSuspicious(
 **R4After.java**
 
 ```java
-List<Integer> t = new ArrayList<>(times);
-Collections.sort(t);
-List<Integer> ext = new ArrayList<>(t);
-for (int x : t) ext.add(x + 1440);      // 把环拉直
+public class SwipeAnalyzer {
 
-for (int i = 0; i + 2 < ext.size(); i++) {
-    if (ext.get(i + 2) - ext.get(i) <= 60) {
-        List<Integer> triplet = new ArrayList<>();
-        for (int k = i; k < i + 3; k++) {
-            triplet.add(ext.get(k) % 1440);
+    public Map<String, List<Integer>> findSuspicious(List<Swipe> swipes) {
+        Map<String, List<Integer>> byEmployee = new HashMap<>();
+        for (Swipe swipe : swipes) {
+            byEmployee.computeIfAbsent(swipe.employeeId(), k -> new ArrayList<>())
+                    .add(swipe.minuteOfDay());
         }
-        Collections.sort(triplet);
-        result.put(empId, triplet);
-        break;
+
+        Map<String, List<Integer>> result = new HashMap<>();
+        for (Map.Entry<String, List<Integer>> entry : byEmployee.entrySet()) {
+            List<Integer> times = new ArrayList<>(entry.getValue());
+            Collections.sort(times);
+            List<Integer> ext = new ArrayList<>(times);
+            for (int t : times) ext.add(t + 1440);
+
+            for (int i = 0; i + 2 < ext.size(); i++) {
+                if (ext.get(i + 2) - ext.get(i) <= 60) {
+                    List<Integer> window = new ArrayList<>();
+                    for (int k = i; k < i + 3; k++) window.add(ext.get(k) % 1440);
+                    Collections.sort(window);
+                    result.put(entry.getKey(), window);
+                    break;
+                }
+            }
+        }
+        return result;
     }
 }
 ```
@@ -1388,9 +1489,9 @@ for (int i = 0; i + 2 < ext.size(); i++) {
 - 恰好 60：0/30/60 -> 命中；0/30/61 -> 不命中。
 - 只有 2 条/空输入：不命中，不抛异常。
 
-> **→** 现有实现只处理普通三连，跨午夜会算成 1420 分钟。修法是把排序后的时间复制一份加 1440，在拉直的数组上跑三窗口，取模后排序输出；测试覆盖跨午夜、重复、恰好 60。
+> **→** 现有实现只处理普通三连，跨午夜会算成 1420 分钟。修法是把排序后的时间复制一份加 1440 把环拉直，在拉直数组上滑三窗口判 `<= 60`，取模还原后升序输出。
 >
-> **EN｜** The current code only handles ordinary triples; across midnight it computes 1420 minutes. I'd duplicate the sorted times with +1440, run the same three-window on the linearized array, then mod back and sort. Tests cover midnight, duplicates and exactly 60.
+> **EN｜** The current code only handles ordinary triples; across midnight it computes 1420 minutes. I duplicate the sorted times with `+1440` to unroll the day ring, run a three-element window over the linearized array, then map back with `% 1440` and sort.
 
 ## 2.10  R5  进出记录器并发（Entry/exit concurrency）
 
@@ -1409,21 +1510,46 @@ Entry/Exit Tracker 在并发刷卡时出现重复 IN 被接受、状态被覆盖
 **R5Before.java**
 
 ```java
-private final Map<String, Boolean> states = new HashMap<>();
+package com.example.access;
 
-public boolean addRecord(String empId, String dir) {
-    boolean inside = states.getOrDefault(empId, false);
-    if ("IN".equals(dir)) {
-        if (inside) return false;
-        states.put(empId, true);
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Tracks whether an employee is currently inside the office.
+ * IN is accepted only when the employee is outside; OUT only when inside.
+ */
+public class EntryExitTracker {
+
+    private final Map<String, Boolean> inside;
+
+    public EntryExitTracker() {
+        this(new HashMap<>());
+    }
+
+    EntryExitTracker(Map<String, Boolean> inside) {
+        this.inside = inside;
+    }
+
+    public boolean enter(String employeeId) {
+        if (Boolean.TRUE.equals(inside.get(employeeId))) {
+            return false;
+        }
+        inside.put(employeeId, true);
         return true;
     }
-    if ("OUT".equals(dir)) {
-        if (!inside) return false;
-        states.put(empId, false);
+
+    public boolean exit(String employeeId) {
+        if (!Boolean.TRUE.equals(inside.get(employeeId))) {
+            return false;
+        }
+        inside.put(employeeId, false);
         return true;
     }
-    return false;
+
+    public boolean isInside(String employeeId) {
+        return Boolean.TRUE.equals(inside.get(employeeId));
+    }
 }
 ```
 
@@ -1439,16 +1565,21 @@ public boolean addRecord(String empId, String dir) {
 **R5After.java**
 
 ```java
-private final Map<String, Boolean> states = new ConcurrentHashMap<>();
+public class EntryExitTracker {
 
-public boolean addRecord(String empId, String dir) {
-    if ("IN".equals(dir)) {
-        return states.putIfAbsent(empId, true) == null; // 原子
+    private final Map<String, Boolean> inside = new ConcurrentHashMap<>();
+
+    public boolean enter(String employeeId) {
+        return inside.putIfAbsent(employeeId, Boolean.TRUE) == null;
     }
-    if ("OUT".equals(dir)) {
-        return states.remove(empId, true);              // 原子
+
+    public boolean exit(String employeeId) {
+        return inside.remove(employeeId, Boolean.TRUE);
     }
-    return false;
+
+    public boolean isInside(String employeeId) {
+        return Boolean.TRUE.equals(inside.get(employeeId));
+    }
 }
 ```
 
@@ -1459,9 +1590,9 @@ public boolean addRecord(String empId, String dir) {
 - 并发 IN/OUT 交替：状态不丢、不出现负数。
 - 重启恢复：需要 DB/审计日志重建（追问）。
 
-> **→** 根因是 check-then-act 不是原子操作，HashMap 也不是线程安全。修法是用 ConcurrentHashMap 的 `putIfAbsent`/`remove` 做原子状态转换；持久化场景再加 DB 唯一约束或事件日志。
+> **→** 这是 check-then-act 竞态：两个并发 IN 都可能读到“不在里面”。修法是用 `ConcurrentHashMap.putIfAbsent` 做进入、`remove(key, value)` 做离开，让状态流转一步完成，不依赖外部锁。
 >
-> **EN｜** The root cause is a non-atomic check-then-act on a non-thread-safe HashMap. I'd use atomic putIfAbsent and remove on a ConcurrentHashMap, and add a DB unique constraint or event log for durability.
+> **EN｜** It is a check-then-act race: two concurrent entries can both read "outside". I make the transition atomic with `putIfAbsent` for enter and `remove(key, value)` for exit, so no external lock is needed.
 
 ## 2.11  R6  城市补全缓存失效（City autocomplete cache invalidation）
 
@@ -1480,17 +1611,35 @@ public boolean addRecord(String empId, String dir) {
 **R6Before.java**
 
 ```java
-private final Map<String, List<String>> cache = new HashMap<>();
+package com.example.cities;
 
-public List<String> search(String prefix) {
-    if (cache.containsKey(prefix)) return cache.get(prefix);
-    List<String> result = db.search(prefix);
-    cache.put(prefix, result);
-    return result;
-}
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-public void addCity(String city) {
-    db.insert(city);        // 缓存没动
+/**
+ * Prefix search over the city list, cached in memory.
+ */
+public class CityAutocomplete {
+
+    private final List<String> cities = new ArrayList<>();
+    private final Map<String, List<String>> cache = new HashMap<>();
+
+    public List<String> search(String prefix) {
+        if (cache.containsKey(prefix)) {
+            return cache.get(prefix);
+        }
+        List<String> matches = cities.stream()
+                .filter(city -> city.startsWith(prefix))
+                .toList();
+        cache.put(prefix, matches);
+        return matches;
+    }
+
+    public void addCity(String city) {
+        cities.add(city);
+    }
 }
 ```
 
@@ -1506,20 +1655,21 @@ public void addCity(String city) {
 **R6After.java**
 
 ```java
-// Caffeine（或 Spring Cache）示意
-private final Cache<String, List<String>> cache =
-    Caffeine.newBuilder()
-        .maximumSize(10_000)
-        .expireAfterWrite(Duration.ofMinutes(10))
-        .build();
+public class CityAutocomplete {
 
-public List<String> search(String prefix) {
-    return List.copyOf(cache.get(prefix, db::search));
-}
+    private final List<String> cities = new ArrayList<>();
+    private final Map<String, List<String>> cache = new HashMap<>();
 
-public void addCity(String city) {
-    db.insert(city);
-    cache.invalidateAll();   // 或按前缀精确失效
+    public List<String> search(String prefix) {
+        return cache.computeIfAbsent(prefix, p -> cities.stream()
+                .filter(city -> city.startsWith(p))
+                .toList());
+    }
+
+    public void addCity(String city) {
+        cities.add(city);
+        cache.clear();          // 写后失效
+    }
 }
 ```
 
@@ -1530,9 +1680,9 @@ public void addCity(String city) {
 - 并发 100 次同 prefix：只回源一次（或至少不雪崩）。
 - 调用方修改返回 List 不影响缓存。
 
-> **→** 写路径没有失效缓存，缓存也无上限/TTL。修法是用有界缓存 + TTL，写后失效，返回不可变副本，并用 singleflight 防击穿；测试新增城市后能立即搜到。
+> **→** 写路径没有失效缓存，也没有 TTL，新增城市后搜索仍命中旧结果。修法是 `addCity` 时清空缓存（或按前缀失效），搜索走 `computeIfAbsent` 回源；有界缓存与 TTL 是下一步。
 >
-> **EN｜** The write path never invalidates the cache, and the cache has no bound or TTL. I'd use a bounded cache with TTL, invalidate on write, return an immutable copy, and add singleflight for hot keys. A test verifies a new city is visible immediately.
+> **EN｜** The write path never invalidates the cache and there is no TTL, so a new city is hidden by a stale entry. I clear the cache on write (or invalidate by prefix) and populate it with `computeIfAbsent`; a bounded cache with TTL is the follow-up.
 
 ## 2.12  R7  下游重试 / 熔断（Downstream retry / circuit breaker）
 
@@ -1551,15 +1701,37 @@ public void addCity(String city) {
 **R7Before.java**
 
 ```java
-public Quote fetchQuote(String id) {
-    for (int i = 0; i < 3; i++) {
-        try {
-            return client.get(id);       // 没有超时
-        } catch (Exception e) {
-            // 立即重试，没有 backoff
-        }
+package com.example.pricing;
+
+/**
+ * Fetches quotes from the pricing dependency, retrying up to 3 times.
+ */
+public class QuoteService {
+
+    private static final int MAX_ATTEMPTS = 3;
+
+    private final PricingClient client;
+
+    public QuoteService(PricingClient client) {
+        this.client = client;
     }
-    throw new RuntimeException("quote failed");
+
+    public Quote fetchQuote(String id) {
+        RuntimeException last = null;
+
+        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            try {
+                return client.get(id);
+            } catch (BusinessException e) {
+                last = e;
+            } catch (TransientException e) {
+                last = e;
+            } catch (Exception e) {
+                last = new IllegalStateException(e);
+            }
+        }
+        throw last;
+    }
 }
 ```
 
@@ -1575,19 +1747,31 @@ public Quote fetchQuote(String id) {
 **R7After.java**
 
 ```java
-// Spring Retry + Resilience4j 示意
-@Retryable(
-    retryFor = {TimeoutException.class, TransientException.class},
-    noRetryFor = {BusinessException.class},
-    maxAttempts = 3,
-    backoff = @Backoff(delay = 200, multiplier = 2, random = true))
-@CircuitBreaker(name = "pricing", fallbackMethod = "fallback")
-public Quote fetchQuote(String id) {
-    return client.get(id, Duration.ofMillis(800)); // 显式超时
-}
+public class QuoteService {
 
-public Quote fallback(String id, Exception e) {
-    return Quote.unavailable(id);   // 降级：返回可解释状态
+    private static final int MAX_ATTEMPTS = 3;
+
+    private final PricingClient client;
+
+    public QuoteService(PricingClient client) {
+        this.client = client;
+    }
+
+    public Quote fetchQuote(String id) {
+        RuntimeException last = null;
+        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            try {
+                return client.get(id);
+            } catch (BusinessException e) {
+                throw e;                    // 业务错误不重试
+            } catch (TransientException e) {
+                last = e;
+            } catch (Exception e) {
+                last = new IllegalStateException(e);
+            }
+        }
+        throw last;
+    }
 }
 ```
 
@@ -1600,9 +1784,9 @@ public Quote fallback(String id, Exception e) {
 - 非幂等操作：不自动重试，或先查幂等键。
 - 降级响应：前端能展示“稍后重试”，不白屏。
 
-> **→** 根因是没有超时、立即重试且没有熔断。修法是 timeout 小于上游、只对幂等调用做指数退避 + jitter 重试，加熔断和降级；测试覆盖短暂失败恢复和持续失败快速失败。
+> **→** 根因是把业务异常也当成可重试错误，三次重试放大了问题。修法是只重试 `TransientException`，`BusinessException` 直接抛；重试有上限；接入超时、退避和熔断是下一步。
 >
-> **EN｜** The root cause is no timeout, immediate retries and no circuit breaker. I'd set a timeout below upstream, retry only idempotent calls with exponential backoff and jitter, add a circuit breaker and fallback, and test both transient recovery and sustained failure.
+> **EN｜** The retry loop treats business errors as retryable, so one bad request becomes three. I retry only `TransientException` and rethrow `BusinessException` immediately; bounded attempts stay, and timeouts, backoff and a circuit breaker come next.
 
 ## 2.13  R8  审计日志 / 软删除（Audit log / soft delete）
 
@@ -1621,13 +1805,33 @@ public Quote fallback(String id, Exception e) {
 **R8Before.java**
 
 ```java
-@Transactional
-public void deletePolicy(Long id) {
-    policyRepo.deleteById(id);      // 物理删除
-}
+package com.example.policyadmin.service;
 
-public List<Policy> list(String tenantId) {
-    return policyRepo.findByTenantId(tenantId);
+import com.example.policyadmin.domain.Policy;
+import com.example.policyadmin.repo.PolicyRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class PolicyAdminService {
+
+    private final PolicyRepository policyRepo;
+
+    public PolicyAdminService(PolicyRepository policyRepo) {
+        this.policyRepo = policyRepo;
+    }
+
+    @Transactional
+    public void deletePolicy(Long id, String actor) {
+        policyRepo.deleteById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Policy> list(String tenantId) {
+        return policyRepo.findByTenantId(tenantId);
+    }
 }
 ```
 
@@ -1645,12 +1849,15 @@ public List<Policy> list(String tenantId) {
 ```java
 @Transactional
 public void deletePolicy(Long id, String actor) {
-    Policy p = policyRepo.findById(id).orElseThrow();
-    p.setDeletedAt(Instant.now());
-    p.setDeletedBy(actor);
-    auditRepo.save(Audit.of(actor, "DELETE_POLICY", id));
+    Policy policy = policyRepo.findById(id).orElseThrow();
+    if (policy.getDeletedAt() != null) {
+        return;                                   // 已删，幂等返回
+    }
+    policy.setDeletedAt(Instant.now());
+    auditRepo.save(new AuditEntry(id, "DELETE_POLICY", actor));
 }
 
+@Transactional(readOnly = true)
 public List<Policy> list(String tenantId) {
     return policyRepo.findByTenantIdAndDeletedAtIsNull(tenantId);
 }
@@ -1663,9 +1870,9 @@ public List<Policy> list(String tenantId) {
 - 恢复（restore）后重新出现在列表。
 - 报表/统计排除 deleted_at 非空；迁移旧数据默认 NULL。
 
-> **→** 根因是物理删除，审计无法保留。修法是改为软删除（`deleted_at`/`deleted_by`），同事务写审计，所有查询过滤已删除，并为历史数据做迁移；测试覆盖删除、审计、恢复和报表口径。
+> **→** 根因是物理删除且没有审计。修法是改为软删除（写 `deletedAt`），并在同一事务写入 `AuditEntry(policyId, action, actor)`；列表查询用 `deletedAt is null` 过滤，重复删除应先判断已删。
 >
-> **EN｜** The root cause is hard deletion, so audit cannot be preserved. I'd switch to soft delete with deleted_at/deleted_by, write an audit record in the same transaction, filter every query, and migrate existing rows. Tests cover delete, audit, restore and reporting.
+> **EN｜** The delete is physical and leaves no trail. I switch to a soft delete (`deletedAt`) and write an `AuditEntry(policyId, action, actor)` in the same transaction; list queries filter `deletedAt is null`, and a repeat delete checks the row first.
 
 ## 2.14  代码质量与边界清单
 
@@ -1684,7 +1891,7 @@ public List<Policy> list(String tenantId) {
 
 - 0–5 min：读代码、跑测试，指出哪个 case 失败。
 - 5–12 min：修 R1 的幂等，补并发测试。
-- 12–22 min：给 R2 加分页/过滤，修平均值分母。
+- 12–22 min：修 R2 平均值分母；有余力再聊分页思路。
 - 22–27 min：补边界测试，跑全量。
 - 27–30 min：口述 diff、tradeoff、如果上线怎么灰度。
 

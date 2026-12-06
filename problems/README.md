@@ -20,20 +20,8 @@ projects here. Where they differ, the project is the source of truth.
 
 Run one with `mvn test` inside its folder.
 
-## Differences from the notes
+## Notes
 
-- **R1**: the notes use `findByIdempotencyKey` and catch inside `@Transactional`;
-  the project scopes the key by `tenant_id`, uses `TransactionTemplate` and maps
-  `ConflictException` to 409.
-- **R2**: the notes also cover pagination; the project only has the average bug.
-- **R3**: the notes mention a `(tenant_id, created_at)` index; the project asserts
-  the query count, the schema has no index.
-- **R6**: the notes use a bounded Caffeine cache with TTL; the project is a plain
-  `HashMap` cache so the invalidation bug is easy to reproduce.
-- **R7**: the notes use Spring Retry + Resilience4j; the project is a hand-written
-  retry loop so the "retry business errors" bug is visible.
-- **R8**: the notes use `setDeletedBy` and `Audit.of(...)`; the project has
-  `setDeletedAt` and an `AuditEntry(policyId, action, actor)` entity.
-
-Anything that only exists in the notes is background; the runnable contract is
-the README plus the tests inside each project.
+The walkthroughs in the repository root now match the code in these projects: the
+"before" snippets are the files you start with, and the "after" snippets are the
+changes the tests expect. If a note and a project ever disagree, the project wins.
