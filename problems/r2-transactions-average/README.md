@@ -12,8 +12,10 @@ A `txn` row is one posted transaction: customer, amount (scale 2), status
 ## Service
 
 - `list()` — all transactions (the overview page uses it today).
-- `averagePerCustomer(customerId)` — average posted amount for one customer,
-  rounded to 2 decimals; `0` when the customer has no transactions.
+- `averagePerCustomer(customerId)` — average amount for one customer, rounded
+  to 2 decimals; `0` when the customer has no transactions. Status is not
+  filtered today: decide whether `FAILED` belongs in the average and pin it
+  with a test.
 
 ## Run
 

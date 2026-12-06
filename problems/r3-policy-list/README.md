@@ -13,7 +13,8 @@ Spring Boot 3.3 · Java 17 · Spring Data JPA · H2 (in-memory, per run)
 ## Service
 
 `PolicyService.getPolicies(tenantId)` returns `PolicyView(id, customerName, status)`
-for every policy of the tenant.
+for every policy of the tenant. Customers are expected to exist; a missing
+customer row is an error today.
 
 ## Run
 

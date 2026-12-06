@@ -15,10 +15,11 @@ mvn test
 ## Usage
 
 ```java
-Map<String, List<String>> duplicates = new Deduper().findDuplicates(files);
+var duplicates = new Deduper().findDuplicates(files);
 ```
 
-The map is keyed by the size of the duplicate group.
+The result groups duplicate paths. The key identifies the group; it currently
+uses the file size and, once content is compared, also includes a content hash.
 
 ## Layout
 

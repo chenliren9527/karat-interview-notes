@@ -18,7 +18,7 @@ public class PaymentController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Payment charge(@RequestHeader("X-Tenant-Id") String tenantId,
-                          @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+                          @RequestHeader("Idempotency-Key") String idempotencyKey,
                           @RequestBody PaymentRequest request) {
         return service.charge(tenantId, request.orderId(), idempotencyKey, request.amount());
     }

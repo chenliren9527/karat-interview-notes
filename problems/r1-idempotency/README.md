@@ -18,7 +18,7 @@ Content-Type: application/json
 `201 Created` returns the stored payment:
 
 ```json
-{"id": 1, "tenantId": "t1", "orderId": "ord-1", "amount": 10.00, "status": "SUCCESS"}
+{"id": 1, "tenantId": "t1", "orderId": "ord-1", "idempotencyKey": "7f3a-4c1e", "amount": 10.00, "status": "SUCCESS", "createdAt": "2026-01-01T00:00:00Z"}
 ```
 
 Both headers are required; `amount` is a decimal with two places.
