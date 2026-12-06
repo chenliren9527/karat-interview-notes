@@ -1,0 +1,44 @@
+# Transactions Service
+
+Read API for customer transactions, used by the account overview page.
+
+Spring Boot 3.3 · Java 17 · Spring Data JPA · H2 (in-memory, per run)
+
+## Domain
+
+A `txn` row is one posted transaction: customer, amount (scale 2), status
+(`COMPLETED` / `FAILED`), created time.
+
+## Service
+
+- `list()` — all transactions (the overview page uses it today).
+- `averagePerCustomer(customerId)` — average posted amount for one customer,
+  rounded to 2 decimals; `0` when the customer has no transactions.
+
+## Run
+
+```bash
+mvn spring-boot:run
+```
+
+## Test
+
+```bash
+mvn test
+```
+
+## Configuration
+
+`src/main/resources/application.yml` points at an in-memory H2 database.
+The schema is managed by `schema.sql` (`ddl-auto: none`).
+
+## Layout
+
+```
+src/main/java/com/example/transactions/
+├── TransactionsApplication.java
+├── domain/Transaction.java
+├── domain/TransactionStatus.java
+├── repo/TransactionRepository.java
+└── service/TransactionService.java
+```

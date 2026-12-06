@@ -1,0 +1,35 @@
+package com.example.access;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Tracks whether an employee is currently inside the office.
+ * IN is accepted only when the employee is outside; OUT only when inside.
+ */
+public class EntryExitTracker {
+
+    private final Map<String, Boolean> inside = new HashMap<>();
+
+    public boolean enter(String employeeId) {
+        if (Boolean.TRUE.equals(inside.get(employeeId))) {
+            return false;
+        }
+        Thread.yield();
+        inside.put(employeeId, true);
+        return true;
+    }
+
+    public boolean exit(String employeeId) {
+        if (!Boolean.TRUE.equals(inside.get(employeeId))) {
+            return false;
+        }
+        Thread.yield();
+        inside.put(employeeId, false);
+        return true;
+    }
+
+    public boolean isInside(String employeeId) {
+        return Boolean.TRUE.equals(inside.get(employeeId));
+    }
+}
