@@ -1,47 +1,51 @@
 # Payments Service
 
-A small Spring Boot service that exposes a payment endpoint used by external partners.
-It runs against an in-memory H2 database; the schema is in `src/main/resources/schema.sql`.
+Internal service that records card payments for partner-facing APIs.
 
-## Run the tests
+Spring Boot 3.3 · Java 17 · Spring Data JPA · H2 (in-memory, per run)
 
-```bash
-mvn -q test
-```
-
-## The incident
-
-Partners call `POST /payments` and retry when a call times out. Support has reports of
-customers being charged twice for the same order. The failing test
-`PaymentServiceTest#retryWithSameKeyCreatesOnePayment` reproduces it.
-
-## What we need
-
-- A retried request carrying the same `Idempotency-Key` must not create a second payment.
-  It should return the original payment (same id).
-- The same key used with a **different amount** must be rejected with **409 Conflict**;
-  the original payment must not be overwritten.
-- Concurrent retries (ten clients at once) must not produce duplicates.
-- Keep the change minimal — existing behaviour and the public API must keep working.
-- Add whatever tests you need to prove the above.
-
-## The endpoint
+## API
 
 ```
 POST /payments
 X-Tenant-Id: t1
-Idempotency-Key: 7f3a-...
+Idempotency-Key: 7f3a-4c1e
 Content-Type: application/json
 
 {"orderId": "ord-1", "amount": 10.00}
 ```
+
+`201 Created` returns the stored payment:
+
+```json
+{"id": 1, "tenantId": "t1", "orderId": "ord-1", "amount": 10.00, "status": "SUCCESS"}
+```
+
+Both headers are required; `amount` is a decimal with two places.
+
+## Run
+
+```bash
+mvn spring-boot:run
+```
+
+## Test
+
+```bash
+mvn test
+```
+
+## Configuration
+
+`src/main/resources/application.yml` points at an in-memory H2 database.
+The schema is managed by `schema.sql` (`ddl-auto: none`), so tests start from a clean database on every run.
 
 ## Layout
 
 ```
 src/main/java/com/example/payments/
 ├── PaymentApplication.java
-├── api/PaymentController.java     POST /payments
+├── api/PaymentController.java
 ├── api/PaymentRequest.java
 ├── domain/Payment.java
 ├── domain/PaymentStatus.java
@@ -53,3 +57,14 @@ src/main/resources/
 src/test/java/com/example/payments/
 └── PaymentServiceTest.java
 ```
+
+## Conventions
+
+- Every request carries `X-Tenant-Id`; queries are expected to be tenant-scoped.
+- `Idempotency-Key` is supplied by the caller per logical request.
+- Money is `BigDecimal` with scale 2; status is an enum (`PENDING`, `SUCCESS`, `FAILED`).
+- Public API changes need to stay backward compatible; no breaking changes to request/response shapes.
+
+## Known issues
+
+- Partner retries are not deduplicated yet; duplicate charges have been reported (PAY-142).
