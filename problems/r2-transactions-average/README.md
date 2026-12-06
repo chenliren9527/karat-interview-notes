@@ -50,3 +50,9 @@ Background and a longer walkthrough: [main notes](../../README.md) §2.7.
 **题意**：交易列表的平均交易额按客户计算。
 
 **要求**：均值只统计该客户的交易；客户没有交易时返回 0；除不尽按 2 位小数四舍五入。
+
+## Regression test exercise
+
+After the suite is green, add one test that would fail if the fix were removed:
+
+- a customer with no transactions while another customer has some → `0`, not a global average.

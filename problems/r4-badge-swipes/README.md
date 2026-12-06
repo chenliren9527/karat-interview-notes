@@ -36,3 +36,9 @@ Background and a longer walkthrough: [main notes](../../README.md) §2.9.
 **题意**：识别 60 分钟内三次刷卡的员工，窗口可能跨午夜。
 
 **要求**：返回最早命中的三次分钟数，升序；恰好 60 分钟算命中，61 分钟不算。
+
+## Regression test exercise
+
+After the suite is green, add one test that would fail if the fix were removed:
+
+- minutes `0, 30, 60` → exactly 60 counts as a hit.

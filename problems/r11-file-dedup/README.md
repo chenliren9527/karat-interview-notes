@@ -33,3 +33,9 @@ src/main/java/com/example/files/
 **题意**：找出内容重复的文件，用于建软链接。
 
 **要求**：只有内容完全相同才算重复；同大小不同内容不能判重。
+
+## Regression test exercise
+
+After the suite is green, add one test that would fail if the fix were removed:
+
+- two files with the same size but different content → no duplicates.

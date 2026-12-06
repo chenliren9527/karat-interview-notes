@@ -49,3 +49,9 @@ Background and a longer walkthrough: [main notes](../../README.md) §2.8.
 **题意**：保单列表要带客户名，但查询次数不能随保单数量增长。
 
 **要求**：批量加载客户，查询次数不随 N 增长（目标 ≤ 2 条）。
+
+## Regression test exercise
+
+After the suite is green, add one test that would fail if the fix were removed:
+
+- a policy whose customer row is missing → `UNKNOWN`, no exception.

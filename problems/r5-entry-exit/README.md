@@ -33,3 +33,9 @@ Background and a longer walkthrough: [main notes](../../README.md) §2.10.
 **题意**：同一员工的并发进入只能成功一次。
 
 **要求**：`enter` 只有在“不在里面”时成功；`exit` 只有在“在里面”时成功，并发下也不能重复。
+
+## Regression test exercise
+
+After the suite is green, add one test that would fail if the fix were removed:
+
+- two concurrent exits for the same employee → only one returns `true`.

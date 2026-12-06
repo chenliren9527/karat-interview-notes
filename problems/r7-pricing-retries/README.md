@@ -34,3 +34,9 @@ Background and a longer walkthrough: [main notes](../../README.md) §2.12.
 **题意**：报价服务对下游失败做重试。
 
 **要求**：只重试瞬态失败（超时/网络）；业务错误（如 400）不重试，直接抛。
+
+## Regression test exercise
+
+After the suite is green, add one test that would fail if the fix were removed:
+
+- a transient failure then success → retried; a business failure → exactly one call.

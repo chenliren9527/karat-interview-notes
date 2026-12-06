@@ -88,7 +88,7 @@
   - 考什么：在现有代码库上 debug + 加功能 + 补测试
   - 你的动作：读码 → 复现 → 最小修改 → 回归
 
-- **没有独立的 LeetCode 算法轮**（按这张说明）；但真实代码里会用到 HashMap、滑窗、堆、二分、BFS 等。
+- **算法不单独设轮**（按这张说明）：算法以真实代码/业务题形态出现，会用到 HashMap、滑窗、堆、二分、BFS 等。
 - System Design 是 **breadth**，不是 45 分钟完整架构；每题说清 3–4 分钟就够。
 - Real-World Coding 的重点不是“写出最优解”，而是**在别人的代码上安全地改**。
 - 语言不限；你选 Java 就一路 Java，不要中途换语言。
@@ -2013,9 +2013,9 @@ The traversal does not distinguish a node on the current stack from a finished o
 
 > “Badge events arrive out of order. What is the peak occupancy, and what edge cases matter?”
 >
-> **→** 先按分钟排序，同一分钟把 IN 排在 OUT 前；扫描时 IN 加一并更新峰值，OUT 减一但不能低于 0。
+> **→** 先按分钟排序，同一分钟把 IN 排在 OUT 前（这是约定，不是事实）；扫描时 IN 加一并更新峰值，OUT 减一但不能低于 0。
 >
-> **EN｜** Sort by minute and process IN before OUT at the same minute; increment on IN and update the peak, decrement on OUT but never below zero.
+> **EN｜** Sort by minute and process IN before OUT at the same minute (a stated assumption, not a fact); increment on IN and update the peak, decrement on OUT but never below zero.
 
 **现有代码（节选）**
 

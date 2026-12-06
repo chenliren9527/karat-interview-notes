@@ -30,3 +30,9 @@ src/main/java/com/example/occupancy/
 **题意**：从门禁事件计算最大同时在场人数。
 
 **要求**：事件可能乱序；同一分钟按“先 IN 后 OUT”处理；空列表返回 0。
+
+## Regression test exercise
+
+After the suite is green, add one test that would fail if the fix were removed:
+
+- input lists `OUT` before `IN` for the same minute → peak `1`, count never negative.

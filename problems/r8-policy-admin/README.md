@@ -47,3 +47,9 @@ Background and a longer walkthrough: [main notes](../../README.md) §2.13.
 **题意**：保单删除要可审计。
 
 **要求**：删除是软删除并写一条审计；列表不返回已删除记录；重复删除应幂等。
+
+## Regression test exercise
+
+After the suite is green, add one test that would fail if the fix were removed:
+
+- delete the same policy twice → one audit row, no duplicate.

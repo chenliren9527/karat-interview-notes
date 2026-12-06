@@ -28,3 +28,9 @@ src/main/java/com/example/courses/CoursePlanner.java
 **题意**：判断课程先修计划能否完成。
 
 **要求**：先修关系构成有向图；有环则返回 `false`，无环返回 `true`。
+
+## Regression test exercise
+
+After the suite is green, add one test that would fail if the fix were removed:
+
+- a self-loop `{0, 0}` → `false`.
