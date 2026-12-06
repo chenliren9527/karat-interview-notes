@@ -22,6 +22,26 @@ class SwipeAnalyzerTest {
     }
 
     @Test
+    void flagsAWindowOfExactlySixtyMinutes() {
+        Map<String, List<Integer>> result = analyzer.findSuspicious(List.of(
+                new Swipe("e1", 0),
+                new Swipe("e1", 30),
+                new Swipe("e1", 60)));
+
+        assertThat(result).containsEntry("e1", List.of(0, 30, 60));
+    }
+
+    @Test
+    void ignoresAWindowOfSixtyOneMinutes() {
+        Map<String, List<Integer>> result = analyzer.findSuspicious(List.of(
+                new Swipe("e1", 0),
+                new Swipe("e1", 30),
+                new Swipe("e1", 61)));
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
     void flagsThreeSwipesAcrossMidnight() {
         Map<String, List<Integer>> result = analyzer.findSuspicious(List.of(
                 new Swipe("e1", 1430),

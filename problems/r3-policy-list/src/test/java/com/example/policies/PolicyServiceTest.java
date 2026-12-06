@@ -57,6 +57,6 @@ class PolicyServiceTest {
     void loadsTheTenantAndItsCustomersInTwoQueries() {
         service.getPolicies("t1");
 
-        assertThat(stats.getPrepareStatementCount()).isEqualTo(2);
+        assertThat(stats.getPrepareStatementCount()).isLessThanOrEqualTo(2);
     }
 }

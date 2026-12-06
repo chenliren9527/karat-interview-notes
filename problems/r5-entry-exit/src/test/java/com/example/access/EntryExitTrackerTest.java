@@ -19,10 +19,10 @@ class EntryExitTrackerTest {
 
     @Test
     void onlyOneConcurrentEntryIsAccepted() throws Exception {
-        for (int round = 0; round < 200; round++) {
+        for (int round = 0; round < 300; round++) {
             EntryExitTracker tracker = new EntryExitTracker();
-            ExecutorService pool = Executors.newFixedThreadPool(2);
-            CyclicBarrier barrier = new CyclicBarrier(2);
+            ExecutorService pool = Executors.newFixedThreadPool(8);
+            CyclicBarrier barrier = new CyclicBarrier(8);
             java.util.concurrent.atomic.AtomicInteger accepted = new java.util.concurrent.atomic.AtomicInteger();
 
             Callable<Void> task = () -> {
@@ -33,10 +33,13 @@ class EntryExitTrackerTest {
                 return null;
             };
 
-            Future<?> a = pool.submit(task);
-            Future<?> b = pool.submit(task);
-            a.get(5, TimeUnit.SECONDS);
-            b.get(5, TimeUnit.SECONDS);
+            java.util.List<Future<?>> futures = new java.util.ArrayList<>();
+            for (int i = 0; i < 8; i++) {
+                futures.add(pool.submit(task));
+            }
+            for (Future<?> future : futures) {
+                future.get(5, TimeUnit.SECONDS);
+            }
             pool.shutdown();
 
             assertThat(accepted.get()).as("round " + round).isEqualTo(1);
