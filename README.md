@@ -7,7 +7,7 @@
 > 不再刷偏门算法，练“读现有代码、修 bug、加功能、讲清取舍”。
 
 - **适用场景**：HSBC Backend Karat 评估
-- **题库构成**：S 类 System Design 12 题 · R 类 Real-World Coding 11 例 · 基础速查
+- **题库构成**：S 类 System Design 12 题 · R 类 Real-World Coding 8 例 · 基础速查
 - **参考语言**：Java（主力）· 少量 Python 对照
 - **版本 / 日期**：v3.0 · 2026 年 12 月
 
@@ -16,6 +16,32 @@
 ---
 
 # 使用说明
+
+- **重构版**
+  - 内容：S1–S12 全量 + R1–R11 全量 + 基础速查 + 自我介绍 + 附录截图
+  - 适合：还有 1–2 周，想系统准备
+- **冲刺版**
+  - 内容：S1–S8 核心 + R1–R4 核心 + 一页速查 + 自我介绍
+  - 适合：3–5 天内面试，先保高频
+
+- **第 0 章**
+  - 内容：20/30、40/60、评分维度、备考计划
+  - 解决什么：先知道考什么
+- **第 1 章 S 类**
+  - 内容：System Design Breadth：12 个主题 + 4 套 5 分钟模拟 + 端到端场景
+  - 解决什么：40% 的广度题，3–4 分钟一题
+- **第 2 章 R 类**
+  - 内容：Real-World Coding：5 步流程 + 11 个 bug/feature 案例
+  - 解决什么：60% 的读码、调试、加功能
+- **第 3 章**
+  - 内容：A/B/C 算法题速查 + 复杂度表
+  - 解决什么：保温，不再占主线
+- **第 4 章**
+  - 内容：自我介绍、20+30 时间、英文模板、checklist
+  - 解决什么：开场与收尾
+- **附录**
+  - 内容：原始题目截图（仅重构版）
+  - 解决什么：核对原始措辞
 
 **考什么**：20 min System Design Breadth（40%）+ 30 min Real-World Coding（60%）；不考偏门算法，练“读代码、修 bug、加功能、讲取舍”。
 
@@ -29,35 +55,79 @@
 
 **结构**：0 考试形式 · 1 S 类 12 题 · 2 R 类 11 例 · 3 算法速查 · 4 实战与行为面 · 附录截图。
 
-> 注：非官方资料，仅供个人备考；正文代码为节选，完整可运行版本见 `problems/`。
+注：非官方资料，仅供个人备考；正文代码为节选，完整可运行版本见 `problems/`。
 
 ---
 
 # 第 0 章  先看考试形式
 
-一句话：**20 min Breadth（40%）+ 30 min Coding（60%）**；算法不单独设轮。
+这张评估说明里，真正决定备考方向的只有三行：20 分钟 System Design、30 分钟 Real-World Coding、40/60 的权重。先把它拆开，再决定每天练什么。
 
-## 0.1  结构
+## 0.1  20 + 30 的结构
 
-- **System Design – Breadth**：20 min / 40%。多个孤立主题，3–4 分钟一题：澄清 → 结构 → 瓶颈 → tradeoff。
-- **Real-World Coding**：30 min / 60%。在现有代码上 debug + 加功能 + 补测试：读码 → 复现 → 最小修改 → 回归。
-- 语言不限；选 Java 就一路 Java，不中途换。
+*清单 0-1  Backend 评估结构*
 
-## 0.2  评分维度
+- **System Design – Breadth**
+  - 时长：20 min
+  - 权重：40%
+  - 考什么：多个孤立主题的广度：API、DB、缓存、队列、限流、安全、可观测性……
+  - 你的动作：3–4 分钟一题：澄清 → 结构 → 瓶颈 → tradeoff
+- **Real-World Backend Coding**
+  - 时长：30 min
+  - 权重：60%
+  - 考什么：在现有代码库上 debug + 加功能 + 补测试
+  - 你的动作：读码 → 复现 → 最小修改 → 回归
 
-- **问题理解**：先复述，问 1–2 个关键问题。
-- **结构与取舍**：每题固定四段（澄清/结构/瓶颈/tradeoff）。
-- **代码能力**：先跑测试再改，改完补回归。
-- **沟通**：每 2–3 分钟同步一次思路。
-- **工程判断**：主动提 1–2 个边界（幂等/权限/监控/迁移）。
+- **算法不单独设轮**（按这张说明）：算法以真实代码/业务题形态出现，会用到 HashMap、滑窗、堆、二分、BFS 等。
+- System Design 是 **breadth**，不是 45 分钟完整架构；每题说清 3–4 分钟就够。
+- Real-World Coding 的重点不是“写出最优解”，而是**在别人的代码上安全地改**。
+- 语言不限；你选 Java 就一路 Java，不要中途换语言。
 
-**30 分钟 Coding 分配**：3–5 读码跑测试 · 5 复现 · 10–15 改 · 5 补测试 · 2–3 口述。
+## 0.2  评分维度与时间分配
+
+*清单 0-2  评分维度与动作*
+
+- **问题理解**
+  - 面试官在看什么：有没有澄清输入输出、规模、边界
+  - 你怎么拿分：开口先复述 + 问 1–2 个关键问题
+- **结构与取舍**
+  - 面试官在看什么：有没有 API/数据模型/瓶颈/tradeoff
+  - 你怎么拿分：每题固定四段式
+- **代码能力**
+  - 面试官在看什么：能不能读陌生代码、最小修改、补测试
+  - 你怎么拿分：先跑测试，再改；改完加回归
+- **沟通**
+  - 面试官在看什么：有没有边做边说、卡住时求助
+  - 你怎么拿分：每 2–3 分钟同步一次思路
+- **工程判断**
+  - 面试官在看什么：边界、权限、幂等、监控、迁移
+  - 你怎么拿分：主动提 1–2 个工程细节
+
+> **30 分钟 Real-World Coding 的时间分配**
+>
+> 3–5 min：读 README/入口/测试，跑一遍测试。
+>
+> 5 min：复现 bug 或确认 feature 的验收标准。
+>
+> 10–15 min：最小修改/加功能。
+>
+> 5 min：补测试 + 回归。
+>
+> 2–3 min：口述改动、边界、tradeoff。
 
 ## 0.3  备考计划
 
-- **14 天**：S1–S12 每天 2 题 + R1–R11 每天 1 例 + 30 分钟算法。
-- **7 天**：S1–S8 每天 2 题 + R1–R4 每天 1 例 + 2 次模拟。
-- **3 天**：S1–S8 速记 + R1–R4 手写 + 自我介绍 + 1 次模拟。
+*清单 0-3  按剩余时间选择路线*
+
+- **14 天**
+  - 路线：完整版
+  - 每天做什么：S1–S12 每天 2 题 + R1–R11 每天 1 例 + 30 分钟算法保温
+- **7 天**
+  - 路线：重构版压缩
+  - 每天做什么：S1–S8 每天 2 题 + R1–R4 每天 1 例 + 2 次模拟
+- **3 天**
+  - 路线：冲刺版
+  - 每天做什么：S1–S8 速记 + R1–R4 手写 + 自我介绍 + 1 次模拟
 
 ## 0.4  题库索引
 
@@ -89,8 +159,6 @@ S = System Design，R = Real-World Coding；A/B/C 是原有算法题，已降为
 - **R9** — 题目：课程先修 / 拓扑排序（Course prerequisites） · 类型：编码 · 核心考点：拓扑排序、环检测、边界 · 小节：2.14
 - **R10** — 题目：门禁峰值 / 最大同时在场（Peak occupancy） · 类型：编码 · 核心考点：排序、同分钟顺序、边界 · 小节：2.15
 - **R11** — 题目：文件去重 / 软链接（File dedup / symlink） · 类型：编码 · 核心考点：内容哈希、误判、TOCTOU · 小节：2.16
-
----
 
 ---
 
@@ -157,27 +225,27 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 **追问（基于开场题深挖）**
 
-- **重试时如何保证不重复扣款？**
+- **重试时如何保证不重复扣款？（How do you prevent duplicate charges on retries?）**
 
-  > **→** `Idempotency-Key` 落库 + 唯一索引 `(tenant_id, idempotency_key)`：先查，已成功就返回同一个 `paymentId`；没查到就插 PENDING 再扣款；插入撞唯一键说明是并发重试，回查已有记录返回。先查只是少写一次，正确性靠唯一索引兜底——并发下两个请求都可能查不到，最终靠撞键回查收敛；代价是多一次回查和一张带 TTL 的幂等表。
-  >
-  > **EN｜** Store the client's `Idempotency-Key` and put a unique index on `(tenant_id, idempotency_key)`. If the record already succeeded, return the same `paymentId`; otherwise insert a PENDING row and charge; if the insert hits the unique key, another retry won the race — read that row and return it. A pre-check only saves a write; the unique index is the real guard — under concurrency both requests can miss, and the duplicate-key re-read is what converges. The cost is one extra lookup plus a TTL table of idempotency records.
+> **→** `Idempotency-Key` 落库 + 唯一索引 `(tenant_id, idempotency_key)`：先查，已成功就返回同一个 `paymentId`；没查到就插 PENDING 再扣款；插入撞唯一键说明是并发重试，回查已有记录返回。先查只是少写一次，正确性靠唯一索引兜底——并发下两个请求都可能查不到，最终靠撞键回查收敛；代价是多一次回查和一张带 TTL 的幂等表。
+>
+> **EN｜** Store the client's `Idempotency-Key` and put a unique index on `(tenant_id, idempotency_key)`. If the record already succeeded, return the same `paymentId`; otherwise insert a PENDING row and charge; if the insert hits the unique key, another retry won the race — read that row and return it. A pre-check only saves a write; the unique index is the real guard — under concurrency both requests can miss, and the duplicate-key re-read is what converges. The cost is one extra lookup plus a TTL table of idempotency records.
 
-- **offset 分页为什么慢？keyset 怎么实现？**
+- **offset 分页为什么慢？keyset 怎么实现？（Why is offset pagination slow, and how does keyset work?）**
 
-  > **→** `offset 100000` 要先扫描并丢弃前 10 万行，越翻越慢，并发写入还会漏页/重页。keyset 改成 `where (created_at, id) < (:createdAt, :id) order by created_at desc, id desc limit :n`，靠 `(created_at, id)` 复合索引直接定位起点。代价是不能跳到第 N 页，只能上一页/下一页。
-  >
-  > **EN｜** `OFFSET 100000` makes the database scan and throw away a hundred thousand rows, and concurrent inserts cause skipped or duplicated pages. Keyset pagination filters `where (created_at, id) < (:createdAt, :id)` with `order by created_at desc, id desc limit :n`, so the `(created_at, id)` index seeks straight to the start. The trade-off is that you cannot jump to page N — only next and previous.
+> **→** `offset 100000` 要先扫描并丢弃前 10 万行，越翻越慢，并发写入还会漏页/重页。keyset 改成 `where (created_at, id) < (:createdAt, :id) order by created_at desc, id desc limit :n`，靠 `(created_at, id)` 复合索引直接定位起点。代价是不能跳到第 N 页，只能上一页/下一页。
+>
+> **EN｜** `OFFSET 100000` makes the database scan and throw away a hundred thousand rows, and concurrent inserts cause skipped or duplicated pages. Keyset pagination filters `where (created_at, id) < (:createdAt, :id)` with `order by created_at desc, id desc limit :n`, so the `(created_at, id)` index seeks straight to the start. The trade-off is that you cannot jump to page N — only next and previous.
 
-- **如何升级 API 而不破坏老客户端？**
+- **如何升级 API 而不破坏老客户端？（How do you version an API without breaking old clients?）**
 
-  > **→** 只做增量：新增字段、可选参数、新端点，不改变旧语义；破坏性变更开 `/v2` 或按 header 版本并存，统计旧版本调用量再下线。数据库配合 expand-contract：先加列双写、再读新列、最后删旧列，任意时刻可回滚。
-  >
-  > **EN｜** Additive changes only: new fields, optional parameters, new endpoints, with existing semantics unchanged. For breaking changes expose `/v2` or a header-based version next to the old one, watch per-version traffic, then retire it. On the data side use expand-contract: add the column, dual-write, read the new column, then drop the old one, so a rollback is always possible.
-  >
-  > **English answer（可直接背）**
-  >
-  > I'd start by clarifying the consumers, read/write ratio, idempotency and pagination needs. Then I'd model the resource with clear endpoints, add an Idempotency-Key backed by a unique constraint, use cursor pagination with a stable sort, and return a consistent error envelope with traceId. The main tradeoffs are offset versus cursor pagination, and extra storage for idempotency records.
+> **→** 只做增量：新增字段、可选参数、新端点，不改变旧语义；破坏性变更开 `/v2` 或按 header 版本并存，统计旧版本调用量再下线。数据库配合 expand-contract：先加列双写、再读新列、最后删旧列，任意时刻可回滚。
+>
+> **EN｜** Additive changes only: new fields, optional parameters, new endpoints, with existing semantics unchanged. For breaking changes expose `/v2` or a header-based version next to the old one, watch per-version traffic, then retire it. On the data side use expand-contract: add the column, dual-write, read the new column, then drop the old one, so a rollback is always possible.
+
+> **English answer（可直接背）**
+>
+> I'd start by clarifying the consumers, read/write ratio, idempotency and pagination needs. Then I'd model the resource with clear endpoints, add an Idempotency-Key backed by a unique constraint, use cursor pagination with a stable sort, and return a consistent error envelope with traceId. The main tradeoffs are offset versus cursor pagination, and extra storage for idempotency records.
 
 ## 1.3  S2  DB schema & index（数据库表与索引）
 
@@ -209,27 +277,27 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 **追问（基于开场题深挖）**
 
-- **为什么复合索引顺序是这样？**
+- **为什么复合索引顺序是这样？（Why is the composite index ordered this way?）**
 
-  > **→** 遵循“等值列 → 范围列 → 排序列”：`(tenant_id, status, created_at)` 前两列等值先缩小范围，再按 `created_at` 有序取前 20 行，不用额外排序。范围列放前面，后面的列就无法再用于定位；顺序由查询形态决定，不满足最左前缀的查询用不上它。
-  >
-  > **EN｜** Equality columns first, then the range, then the sort column: with `(tenant_id, status, created_at)` the two equality columns narrow the set, and `created_at` returns the first 20 rows already ordered, with no extra sort. Put the range column earlier and the following columns can no longer be used for seeking. The order follows the query shape; a query that does not hit the leftmost prefix cannot use the index.
+> **→** 遵循“等值列 → 范围列 → 排序列”：`(tenant_id, status, created_at)` 前两列等值先缩小范围，再按 `created_at` 有序取前 20 行，不用额外排序。范围列放前面，后面的列就无法再用于定位；顺序由查询形态决定，不满足最左前缀的查询用不上它。
+>
+> **EN｜** Equality columns first, then the range, then the sort column: with `(tenant_id, status, created_at)` the two equality columns narrow the set, and `created_at` returns the first 20 rows already ordered, with no extra sort. Put the range column earlier and the following columns can no longer be used for seeking. The order follows the query shape; a query that does not hit the leftmost prefix cannot use the index.
 
-- **哪些情况会让索引失效？**
+- **哪些情况会让索引失效？（When does the database stop using an index?）**
 
-  > **→** 列上套函数或运算（`date(created_at)`）、隐式类型转换（字符串传数字）、`like '%x'` 前导通配、`or` 混用不同列、不满足最左前缀，以及区分度太低导致优化器直接全表扫。修法是把条件改写成可索引的范围（`created_at >= ? and created_at < ?`）或加生成列索引，而不是靠 `force index`。
-  >
-  > **EN｜** Wrapping the column in a function (`date(created_at)`), an implicit type conversion such as passing a string for a numeric column, a leading wildcard `like '%x'`, `or` across different columns, a query that is not a leftmost prefix, or selectivity so low that the optimizer prefers a full scan. The fix is to rewrite the predicate as an indexable range (`created_at >= ? and created_at < ?`) or add a generated-column index — not to force the index.
+> **→** 列上套函数或运算（`date(created_at)`）、隐式类型转换（字符串传数字）、`like '%x'` 前导通配、`or` 混用不同列、不满足最左前缀，以及区分度太低导致优化器直接全表扫。修法是把条件改写成可索引的范围（`created_at >= ? and created_at < ?`）或加生成列索引，而不是靠 `force index`。
+>
+> **EN｜** Wrapping the column in a function (`date(created_at)`), an implicit type conversion such as passing a string for a numeric column, a leading wildcard `like '%x'`, `or` across different columns, a query that is not a leftmost prefix, or selectivity so low that the optimizer prefers a full scan. The fix is to rewrite the predicate as an indexable range (`created_at >= ? and created_at < ?`) or add a generated-column index — not to force the index.
 
-- **千万级表怎么加索引/改字段？**
+- **千万级表怎么加索引/改字段？（How do you add an index or change a column on a 10M-row table?）**
 
-  > **→** 加二级索引用 online DDL（MySQL 8 `ALGORITHM=INPLACE, LOCK=NONE`，Oracle `ONLINE`），低峰执行、限速并盯主从延迟。改字段走 expand-contract：加新列 → 双写 → 按主键区间分批回填 → 切读 → 删旧列；直接 `alter` 重写表和锁表风险太大。
-  >
-  > **EN｜** For a secondary index, use online DDL — `ALGORITHM=INPLACE, LOCK=NONE` on MySQL 8, `ONLINE` on Oracle — run it at low traffic, throttle it and watch replication lag. For a column change, use expand-contract: add the new column, dual-write, backfill in primary-key batches, switch reads, then drop the old column. A plain `alter` rewrites and locks the table.
-  >
-  > **English answer（可直接背）**
-  >
-  > I'd start from the query pattern, design the table with a business unique key and audit fields, then add a composite index with equality columns first, range next and sort last. I'd verify it with EXPLAIN, avoid N+1, and add the index online. The tradeoff is write amplification and storage versus read latency.
+> **→** 加二级索引用 online DDL（MySQL 8 `ALGORITHM=INPLACE, LOCK=NONE`，Oracle `ONLINE`），低峰执行、限速并盯主从延迟。改字段走 expand-contract：加新列 → 双写 → 按主键区间分批回填 → 切读 → 删旧列；直接 `alter` 重写表和锁表风险太大。
+>
+> **EN｜** For a secondary index, use online DDL — `ALGORITHM=INPLACE, LOCK=NONE` on MySQL 8, `ONLINE` on Oracle — run it at low traffic, throttle it and watch replication lag. For a column change, use expand-contract: add the new column, dual-write, backfill in primary-key batches, switch reads, then drop the old column. A plain `alter` rewrites and locks the table.
+
+> **English answer（可直接背）**
+>
+> I'd start from the query pattern, design the table with a business unique key and audit fields, then add a composite index with equality columns first, range next and sort last. I'd verify it with EXPLAIN, avoid N+1, and add the index online. The tradeoff is write amplification and storage versus read latency.
 
 ## 1.4  S3  Caching（缓存）
 
@@ -261,27 +329,27 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 **追问（基于开场题深挖）**
 
-- **先删缓存还是先更新 DB？**
+- **先删缓存还是先更新 DB？（Delete the cache first or update the DB first?）**
 
-  > **→** 先更新 DB，再删缓存。若先删缓存，删完到事务提交之间有人回源，会把旧值写回并一直脏到 TTL。即便如此仍有“删缓存前读到旧值并回填”的窗口，可用延迟双删或订阅 binlog 删缓存兜底；代价是多一次删除和短暂不一致。
-  >
-  > **EN｜** Update the database first, then delete the cache. If you delete first, a reader between the delete and the commit can repopulate the cache with the old value, and it stays stale until the TTL expires. Even then a window remains, so add a delayed double-delete or a binlog-driven delete; the cost is one extra delete and a short period of inconsistency.
+> **→** 先更新 DB，再删缓存。若先删缓存，删完到事务提交之间有人回源，会把旧值写回并一直脏到 TTL。即便如此仍有“删缓存前读到旧值并回填”的窗口，可用延迟双删或订阅 binlog 删缓存兜底；代价是多一次删除和短暂不一致。
+>
+> **EN｜** Update the database first, then delete the cache. If you delete first, a reader between the delete and the commit can repopulate the cache with the old value, and it stays stale until the TTL expires. Even then a window remains, so add a delayed double-delete or a binlog-driven delete; the cost is one extra delete and a short period of inconsistency.
 
-- **缓存击穿、穿透、雪崩分别怎么处理？**
+- **缓存击穿、穿透、雪崩分别怎么处理？（How do you handle cache breakdown, penetration and avalanche?）**
 
-  > **→** 穿透是查不存在的 key：空值缓存 + 布隆过滤器 + 参数校验。击穿是热点 key 过期瞬间回源：`singleflight`/互斥重建、逻辑过期 + 异步刷新。雪崩是大量 key 同时过期或缓存整体不可用：TTL 加随机抖动、本地缓存兜底、限流熔断后降级直读 DB。
-  >
-  > **EN｜** Penetration means lookups for keys that do not exist: cache the null result, add a Bloom filter, validate parameters. Stampede is a hot key expiring: use singleflight or a mutex to rebuild it, or logical expiry with an async refresh. Avalanche is many keys expiring together or the cache going down: jitter the TTLs, keep a local cache as fallback, and degrade to the database behind a circuit breaker.
+> **→** 穿透是查不存在的 key：空值缓存 + 布隆过滤器 + 参数校验。击穿是热点 key 过期瞬间回源：`singleflight`/互斥重建、逻辑过期 + 异步刷新。雪崩是大量 key 同时过期或缓存整体不可用：TTL 加随机抖动、本地缓存兜底、限流熔断后降级直读 DB。
+>
+> **EN｜** Penetration means lookups for keys that do not exist: cache the null result, add a Bloom filter, validate parameters. Stampede is a hot key expiring: use singleflight or a mutex to rebuild it, or logical expiry with an async refresh. Avalanche is many keys expiring together or the cache going down: jitter the TTLs, keep a local cache as fallback, and degrade to the database behind a circuit breaker.
 
-- **如何保证缓存与 DB 最终一致？**
+- **如何保证缓存与 DB 最终一致？（How do you keep cache and DB eventually consistent?）**
 
-  > **→** 不追求强一致：写路径“更新 DB → 删缓存”，删除失败进消息重试；再用 CDC 订阅 binlog 异步删一遍兜底；读回源时带版本号，旧版本不回填。关键读（余额、保单状态）绕过缓存直读主库，其余接受秒级陈旧，并监控命中率与回源 QPS。
-  >
-  > **EN｜** I would not promise strong consistency: the write path is update-then-delete, a failed delete goes to a retry queue, and CDC on the binlog does a second delete as a safety net; values carry a version so a stale read cannot overwrite a newer one. Balance and policy-status reads bypass the cache, everything else tolerates a few seconds of staleness, and I would watch hit rate and origin QPS.
-  >
-  > **English answer（可直接背）**
-  >
-  > I'd clarify read/write ratio and acceptable staleness, then use cache-aside with a TTL and delete on write. I'd protect against penetration with null caching, stampede with singleflight, and avalanche with TTL jitter. The tradeoff is consistency and memory versus latency; for strong consistency I would not cache.
+> **→** 不追求强一致：写路径“更新 DB → 删缓存”，删除失败进消息重试；再用 CDC 订阅 binlog 异步删一遍兜底；读回源时带版本号，旧版本不回填。关键读（余额、保单状态）绕过缓存直读主库，其余接受秒级陈旧，并监控命中率与回源 QPS。
+>
+> **EN｜** I would not promise strong consistency: the write path is update-then-delete, a failed delete goes to a retry queue, and CDC on the binlog does a second delete as a safety net; values carry a version so a stale read cannot overwrite a newer one. Balance and policy-status reads bypass the cache, everything else tolerates a few seconds of staleness, and I would watch hit rate and origin QPS.
+
+> **English answer（可直接背）**
+>
+> I'd clarify read/write ratio and acceptable staleness, then use cache-aside with a TTL and delete on write. I'd protect against penetration with null caching, stampede with singleflight, and avalanche with TTL jitter. The tradeoff is consistency and memory versus latency; for strong consistency I would not cache.
 
 ## 1.5  S4  Async & messaging（异步与消息队列）
 
@@ -313,27 +381,27 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 **追问（基于开场题深挖）**
 
-- **如何避免重复消费？**
+- **如何避免重复消费？（How do you avoid duplicate consumption?）**
 
-  > **→** 按 at-least-once 设计：消费端用 `event_id` 或业务唯一键建去重表/唯一索引，与业务写入放在同一本地事务；或用状态机条件更新（`update ... where status = 'PENDING'`）保证只推进一次。Redis `setnx` 只能当尽力而为的挡板——它和业务写入不在同一事务，Redis 重启、主从切换或内存淘汰后可能丢键，不能替代持久化去重。
-  >
-  > **EN｜** Design for at-least-once: the consumer keeps a dedup table or unique index keyed by `event_id` or the business key, written in the same local transaction as the business change; or it uses a state machine with a conditional update (`update ... where status = 'PENDING'`) so it only advances once. A Redis `setnx` is a best-effort first line of defence — it is not in the same transaction as the business write, so a restart, failover or eviction can lose the key; it cannot replace durable deduplication.
+> **→** 按 at-least-once 设计：消费端用 `event_id` 或业务唯一键建去重表/唯一索引，与业务写入放在同一本地事务；或用状态机条件更新（`update ... where status = 'PENDING'`）保证只推进一次。Redis `setnx` 只能当尽力而为的挡板——它和业务写入不在同一事务，Redis 重启、主从切换或内存淘汰后可能丢键，不能替代持久化去重。
+>
+> **EN｜** Design for at-least-once: the consumer keeps a dedup table or unique index keyed by `event_id` or the business key, written in the same local transaction as the business change; or it uses a state machine with a conditional update (`update ... where status = 'PENDING'`) so it only advances once. A Redis `setnx` is a best-effort first line of defence — it is not in the same transaction as the business write, so a restart, failover or eviction can lose the key; it cannot replace durable deduplication.
 
-- **消息积压怎么办？**
+- **消息积压怎么办？（What do you do when the queue backs up?）**
 
-  > **→** 先分生产突增还是消费变慢：看消费速率、P99、分区数。能并行就扩消费者和分区（并行度上限是分区数），批量拉取、把慢逻辑（外部调用、大事务）挪走；毒消息转 DLQ，别堵队头。扩容后确认下游 DB/依赖没被打爆，并补积压告警阈值。
-  >
-  > **EN｜** First separate a producer burst from slow consumption: look at consume rate, P99 and partition count. If it can go parallel, add consumers and partitions — parallelism is capped by partitions — batch the fetch, and move slow work such as external calls and big transactions off the consume path; park poison messages in a DLQ so they do not block the head of the queue. Then confirm the database and downstream are not saturated, and add a backlog alert.
+> **→** 先分生产突增还是消费变慢：看消费速率、P99、分区数。能并行就扩消费者和分区（并行度上限是分区数），批量拉取、把慢逻辑（外部调用、大事务）挪走；毒消息转 DLQ，别堵队头。扩容后确认下游 DB/依赖没被打爆，并补积压告警阈值。
+>
+> **EN｜** First separate a producer burst from slow consumption: look at consume rate, P99 and partition count. If it can go parallel, add consumers and partitions — parallelism is capped by partitions — batch the fetch, and move slow work such as external calls and big transactions off the consume path; park poison messages in a DLQ so they do not block the head of the queue. Then confirm the database and downstream are not saturated, and add a backlog alert.
 
-- **如何保证 DB 与消息一致？**
+- **如何保证 DB 与消息一致？（How do you keep the DB and the message consistent?）**
 
-  > **→** 本地事务 + outbox：业务表和 outbox 记录在同一事务提交，relay 扫表或 CDC 发消息，消费端幂等；绝不“先写库再发消息”。反向（消费后写库）靠去重表 + 事务；再加 T+1 对账比对发送表与业务表，兜住漏发和重发。
-  >
-  > **EN｜** A local transaction plus an outbox: the business row and the outbox row commit together, a relay or CDC publishes from the outbox, and consumers are idempotent — never write the database and then publish. The other direction, a consumer writing the database, uses deduplication plus a transaction; a T+1 reconciliation between outbox and business tables catches missed and duplicated publishes.
-  >
-  > **English answer（可直接背）**
-  >
-  > I'd clarify the event flow, throughput and ordering needs, then choose queue versus pub/sub and partition by key. I'd assume at-least-once, make consumers idempotent with a dedup table, add bounded retries and a DLQ, and use an outbox for DB-message consistency. The tradeoff is complexity and eventual consistency.
+> **→** 本地事务 + outbox：业务表和 outbox 记录在同一事务提交，relay 扫表或 CDC 发消息，消费端幂等；绝不“先写库再发消息”。反向（消费后写库）靠去重表 + 事务；再加 T+1 对账比对发送表与业务表，兜住漏发和重发。
+>
+> **EN｜** A local transaction plus an outbox: the business row and the outbox row commit together, a relay or CDC publishes from the outbox, and consumers are idempotent — never write the database and then publish. The other direction, a consumer writing the database, uses deduplication plus a transaction; a T+1 reconciliation between outbox and business tables catches missed and duplicated publishes.
+
+> **English answer（可直接背）**
+>
+> I'd clarify the event flow, throughput and ordering needs, then choose queue versus pub/sub and partition by key. I'd assume at-least-once, make consumers idempotent with a dedup table, add bounded retries and a DLQ, and use an outbox for DB-message consistency. The tradeoff is complexity and eventual consistency.
 
 ## 1.6  S5  Transactions & consistency（事务与一致性）
 
@@ -365,27 +433,27 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 **追问（基于开场题深挖）**
 
-- **为什么不用 2PC/XA？**
+- **为什么不用 2PC/XA？（Why not use 2PC/XA?）**
 
-  > **→** XA 的提交阶段要求协调者和所有参与者同时可用，一个参与者挂起就长时间持锁阻塞，延迟和运维成本都高。多数业务用“本地事务 + outbox + saga 补偿 + 对账”换可用性。只有资金强一致且无法补偿的环节，才考虑 XA，或干脆把边界收进同一个库。
-  >
-  > **EN｜** In XA the commit phase needs the coordinator and every participant available at once; one hung participant blocks the rest while it holds locks, and both latency and operational cost are high. Most systems trade that for local transactions plus an outbox, saga compensation and reconciliation. Use XA only for money-critical steps that cannot be compensated, or better, keep them inside one database.
+> **→** XA 的提交阶段要求协调者和所有参与者同时可用，一个参与者挂起就长时间持锁阻塞，延迟和运维成本都高。多数业务用“本地事务 + outbox + saga 补偿 + 对账”换可用性。只有资金强一致且无法补偿的环节，才考虑 XA，或干脆把边界收进同一个库。
+>
+> **EN｜** In XA the commit phase needs the coordinator and every participant available at once; one hung participant blocks the rest while it holds locks, and both latency and operational cost are high. Most systems trade that for local transactions plus an outbox, saga compensation and reconciliation. Use XA only for money-critical steps that cannot be compensated, or better, keep them inside one database.
 
-- **saga 补偿失败怎么办？**
+- **saga 补偿失败怎么办？（What if a saga compensation fails?）**
 
-  > **→** 补偿本身要幂等可重试，但必须有限：超限进人工工单，状态机置 `COMPENSATION_FAILED` 且禁止继续推进；对账任务定时扫中间态差异并告警。设计上尽量把补偿做成可逆冲正（写反向流水）而不是删数据，保留审计轨迹。
-  >
-  > **EN｜** Compensation must be idempotent and retryable but bounded: after the retry cap, park the case on a manual queue, set the state machine to `COMPENSATION_FAILED` and stop advancing it; a reconciliation job sweeps stuck states and alerts. Design the compensation as a reversible posting — write a reversal entry — rather than a delete, so the audit trail survives.
+> **→** 补偿本身要幂等可重试，但必须有限：超限进人工工单，状态机置 `COMPENSATION_FAILED` 且禁止继续推进；对账任务定时扫中间态差异并告警。设计上尽量把补偿做成可逆冲正（写反向流水）而不是删数据，保留审计轨迹。
+>
+> **EN｜** Compensation must be idempotent and retryable but bounded: after the retry cap, park the case on a manual queue, set the state machine to `COMPENSATION_FAILED` and stop advancing it; a reconciliation job sweeps stuck states and alerts. Design the compensation as a reversible posting — write a reversal entry — rather than a delete, so the audit trail survives.
 
-- **如何做对账与差异修复？**
+- **如何做对账与差异修复？（How do you reconcile and repair mismatches?）**
 
-  > **→** 日切后拉上游流水/对账单，按业务号 join 本地流水，把差异分类：我方有他方无、金额不符、状态不符；可幂等重放的差异自动修复，大额或可疑差异转人工。差异率和账龄进看板；前提是每笔操作都有唯一业务号且可重放。
-  >
-  > **EN｜** After the cut-off, pull the upstream ledger and join it to local transactions by business key, then classify the differences: we have it and they do not, amount mismatch, status mismatch. Idempotent differences are replayed automatically; large or suspicious ones go to a human. Diff rate and age go on a dashboard; the prerequisite is a unique business id on every operation and replayable processing.
-  >
-  > **English answer（可直接背）**
-  >
-  > I'd keep the transaction local where possible, then use an outbox and saga for cross-service consistency. Every step and compensation must be idempotent, the state machine must reject illegal transitions, and I'd add T+1 reconciliation. The tradeoff is eventual consistency and operational complexity versus strong consistency.
+> **→** 日切后拉上游流水/对账单，按业务号 join 本地流水，把差异分类：我方有他方无、金额不符、状态不符；可幂等重放的差异自动修复，大额或可疑差异转人工。差异率和账龄进看板；前提是每笔操作都有唯一业务号且可重放。
+>
+> **EN｜** After the cut-off, pull the upstream ledger and join it to local transactions by business key, then classify the differences: we have it and they do not, amount mismatch, status mismatch. Idempotent differences are replayed automatically; large or suspicious ones go to a human. Diff rate and age go on a dashboard; the prerequisite is a unique business id on every operation and replayable processing.
+
+> **English answer（可直接背）**
+>
+> I'd keep the transaction local where possible, then use an outbox and saga for cross-service consistency. Every step and compensation must be idempotent, the state machine must reject illegal transitions, and I'd add T+1 reconciliation. The tradeoff is eventual consistency and operational complexity versus strong consistency.
 
 ## 1.7  S6  Scaling & sharding（扩容与分片）
 
@@ -417,27 +485,27 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 **追问（基于开场题深挖）**
 
-- **分片键怎么选？**
+- **分片键怎么选？（How do you choose a shard key?）**
 
-  > **→** 高基数、分布均匀、查询必带、写入不集中。保险场景用 `tenant_id`（或 `tenant_id + policy_id`）能让租户内查询落单分片；用 `status`、`created_at` 会造出热点。代价是跨租户报表要汇总层/异步聚合，且分片键定下后很难改，要预留预分片。
-  >
-  > **EN｜** High cardinality, even distribution, present in most queries, no write hotspot. For insurance, `tenant_id` — or `tenant_id + policy_id` — keeps a tenant's reads on one shard, while `status` or `created_at` creates hot shards. The cost is that cross-tenant reporting needs an aggregation layer, and the shard key is hard to change later, so pre-shard from day one.
+> **→** 高基数、分布均匀、查询必带、写入不集中。保险场景用 `tenant_id`（或 `tenant_id + policy_id`）能让租户内查询落单分片；用 `status`、`created_at` 会造出热点。代价是跨租户报表要汇总层/异步聚合，且分片键定下后很难改，要预留预分片。
+>
+> **EN｜** High cardinality, even distribution, present in most queries, no write hotspot. For insurance, `tenant_id` — or `tenant_id + policy_id` — keeps a tenant's reads on one shard, while `status` or `created_at` creates hot shards. The cost is that cross-tenant reporting needs an aggregation layer, and the shard key is hard to change later, so pre-shard from day one.
 
-- **跨分片分页/聚合怎么做？**
+- **跨分片分页/聚合怎么做？（How do you paginate or aggregate across shards?）**
 
-  > **→** 优先让查询带分片键，避免跨片；必须跨片时，每片取 top N 再归并（只取需要的那一页），深分页用 cursor + 全局排序键。聚合别实时 fan-out 到所有分片：走汇总表、数仓或 ES 异步预计算，极端情况用独立查询服务。
-  >
-  > **EN｜** Prefer queries that carry the shard key so you do not fan out. If you must, take the top N from each shard and merge, returning only the requested page, and use a cursor plus a global sort key for deep paging. Never aggregate by fanning out on every request: precompute into a summary table, a warehouse or Elasticsearch, and for extreme cases put a dedicated query service in front.
+> **→** 优先让查询带分片键，避免跨片；必须跨片时，每片取 top N 再归并（只取需要的那一页），深分页用 cursor + 全局排序键。聚合别实时 fan-out 到所有分片：走汇总表、数仓或 ES 异步预计算，极端情况用独立查询服务。
+>
+> **EN｜** Prefer queries that carry the shard key so you do not fan out. If you must, take the top N from each shard and merge, returning only the requested page, and use a cursor plus a global sort key for deep paging. Never aggregate by fanning out on every request: precompute into a summary table, a warehouse or Elasticsearch, and for extreme cases put a dedicated query service in front.
 
-- **扩容时如何不停机？**
+- **扩容时如何不停机？（How do you reshard without downtime?）**
 
-  > **→** 预分片（逻辑分片数远大于节点数）+ 一致性哈希，扩容只搬部分数据；或双写 + 全量回填 + 增量追平 + 校验（行数、checksum）后灰度切读，保留回滚开关。全程盯延迟、错误率和复制延迟，按比例放量而不是一次切完。
-  >
-  > **EN｜** Pre-shard — far more logical shards than nodes — and use consistent hashing so expansion moves only part of the data; or dual-write, backfill, catch up on the delta, verify row counts and checksums, then shift reads gradually with a rollback switch. Watch latency, error rate and replication lag throughout, and ramp traffic by percentage instead of cutting over at once.
-  >
-  > **English answer（可直接背）**
-  >
-  > I'd find the bottleneck first, then scale stateless services horizontally, add read replicas and cache for read-heavy paths, and shard by a high-cardinality key that matches the query pattern. I'd plan resharding and rollback. The tradeoff is cross-shard queries and transactions versus scale.
+> **→** 预分片（逻辑分片数远大于节点数）+ 一致性哈希，扩容只搬部分数据；或双写 + 全量回填 + 增量追平 + 校验（行数、checksum）后灰度切读，保留回滚开关。全程盯延迟、错误率和复制延迟，按比例放量而不是一次切完。
+>
+> **EN｜** Pre-shard — far more logical shards than nodes — and use consistent hashing so expansion moves only part of the data; or dual-write, backfill, catch up on the delta, verify row counts and checksums, then shift reads gradually with a rollback switch. Watch latency, error rate and replication lag throughout, and ramp traffic by percentage instead of cutting over at once.
+
+> **English answer（可直接背）**
+>
+> I'd find the bottleneck first, then scale stateless services horizontally, add read replicas and cache for read-heavy paths, and shard by a high-cardinality key that matches the query pattern. I'd plan resharding and rollback. The tradeoff is cross-shard queries and transactions versus scale.
 
 ## 1.8  S7  Rate limiting（限流）
 
@@ -469,27 +537,27 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 **追问（基于开场题深挖）**
 
-- **令牌桶和滑动窗口区别？**
+- **令牌桶和滑动窗口区别？（Token bucket vs sliding window — what is the difference?）**
 
-  > **→** 令牌桶按固定速率放令牌、桶容量决定允许的突发，实现简单；滑动窗口按真实时间片计数，边界更精确但有状态、存储更重。固定窗口在临界点会放过 2 倍流量。网关限流常用令牌桶/漏桶，计费配额用滑动窗口更准。
-  >
-  > **EN｜** A token bucket refills at a fixed rate and the bucket size sets the burst you allow — simple to implement. A sliding window counts over real time and is more accurate at the boundary, but it is stateful and heavier to store, and a fixed window can let through twice the limit around a boundary. Gateways usually run token or leaky buckets; billing quotas want a sliding window.
+> **→** 令牌桶按固定速率放令牌、桶容量决定允许的突发，实现简单；滑动窗口按真实时间片计数，边界更精确但有状态、存储更重。固定窗口在临界点会放过 2 倍流量。网关限流常用令牌桶/漏桶，计费配额用滑动窗口更准。
+>
+> **EN｜** A token bucket refills at a fixed rate and the bucket size sets the burst you allow — simple to implement. A sliding window counts over real time and is more accurate at the boundary, but it is stateful and heavier to store, and a fixed window can let through twice the limit around a boundary. Gateways usually run token or leaky buckets; billing quotas want a sliding window.
 
-- **分布式限流如何原子？**
+- **分布式限流如何原子？（How do you make distributed rate limiting atomic?）**
 
-  > **→** 把“取计数 → 判断 → 写回”放进一个 Redis Lua 脚本原子执行，避免 `get`/`set` 竞态；滑动窗口用 `ZSET` 或分片计数，令牌桶存 tokens 和上次刷新时间。Redis 是新增单点，所以本地再放一层兜底限流，Redis 故障时降级而不是全放行。
-  >
-  > **EN｜** Put read-counter, decide and write-back into one Redis Lua script so it runs atomically with no get/set race; keep the sliding window in a `ZSET` or in sharded counters, and the token bucket as tokens plus a last-refill timestamp. Redis then becomes a new single point, so keep a local limiter as a fallback that degrades gracefully instead of letting everything through.
+> **→** 把“取计数 → 判断 → 写回”放进一个 Redis Lua 脚本原子执行，避免 `get`/`set` 竞态；滑动窗口用 `ZSET` 或分片计数，令牌桶存 tokens 和上次刷新时间。Redis 是新增单点，所以本地再放一层兜底限流，Redis 故障时降级而不是全放行。
+>
+> **EN｜** Put read-counter, decide and write-back into one Redis Lua script so it runs atomically with no get/set race; keep the sliding window in a `ZSET` or in sharded counters, and the token bucket as tokens plus a last-refill timestamp. Redis then becomes a new single point, so keep a local limiter as a fallback that degrades gracefully instead of letting everything through.
 
-- **被限流后客户端应该怎么做？**
+- **被限流后客户端应该怎么做？（What should the client do after a 429?）**
 
-  > **→** 读 429 和 `Retry-After`，按指示指数退避 + jitter 打散重试，不要原速立刻重试。请求要有幂等键，重试才安全；区分可重试（429/5xx/超时）与不可重试（4xx 业务错误）。客户端侧排队削峰，并监控 429 比例防止重试风暴。
-  >
-  > **EN｜** Honour the 429 and `Retry-After`, back off exponentially with jitter instead of retrying at the same rate. The request needs an idempotency key for retries to be safe, and the client should separate retryable errors (429/5xx/timeout) from non-retryable ones (4xx business errors). Queue and smooth on the client side, and alert on the 429 ratio so retries do not turn into a storm.
-  >
-  > **English answer（可直接背）**
-  >
-  > I'd clarify the dimension and burst tolerance, then use a token bucket for burst tolerance, implemented atomically in Redis with Lua, with local plus centralized limits. I'd return 429 with Retry-After and monitor reject rate per tenant. The tradeoff is accuracy and latency versus protection.
+> **→** 读 429 和 `Retry-After`，按指示指数退避 + jitter 打散重试，不要原速立刻重试。请求要有幂等键，重试才安全；区分可重试（429/5xx/超时）与不可重试（4xx 业务错误）。客户端侧排队削峰，并监控 429 比例防止重试风暴。
+>
+> **EN｜** Honour the 429 and `Retry-After`, back off exponentially with jitter instead of retrying at the same rate. The request needs an idempotency key for retries to be safe, and the client should separate retryable errors (429/5xx/timeout) from non-retryable ones (4xx business errors). Queue and smooth on the client side, and alert on the 429 ratio so retries do not turn into a storm.
+
+> **English answer（可直接背）**
+>
+> I'd clarify the dimension and burst tolerance, then use a token bucket for burst tolerance, implemented atomically in Redis with Lua, with local plus centralized limits. I'd return 429 with Retry-After and monitor reject rate per tenant. The tradeoff is accuracy and latency versus protection.
 
 ## 1.9  S8  Auth & security（认证与安全）
 
@@ -521,27 +589,27 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 **追问（基于开场题深挖）**
 
-- **JWT 如何撤销？**
+- **JWT 如何撤销？（How do you revoke a JWT?）**
 
-  > **→** 短 TTL（5–15 min）+ refresh token；撤销时把 `jti` 写入 Redis 黑名单（TTL 到 token 过期），或在用户维度维护 `token_version`，改密/登出时 +1，校验时比对。黑名单是有状态的，但只存短窗口；安全要求高就用不透明 token + 服务端 session。
-  >
-  > **EN｜** Short TTLs of 5–15 minutes plus a refresh token. To revoke, put the `jti` on a Redis denylist with a TTL equal to the token's remaining life, or keep a per-user `token_version` and bump it on password change or logout, checking it on every request. A denylist is stateful, but only for a short window; if that is too much, use opaque tokens with server-side sessions.
+> **→** 短 TTL（5–15 min）+ refresh token；撤销时把 `jti` 写入 Redis 黑名单（TTL 到 token 过期），或在用户维度维护 `token_version`，改密/登出时 +1，校验时比对。黑名单是有状态的，但只存短窗口；安全要求高就用不透明 token + 服务端 session。
+>
+> **EN｜** Short TTLs of 5–15 minutes plus a refresh token. To revoke, put the `jti` on a Redis denylist with a TTL equal to the token's remaining life, or keep a per-user `token_version` and bump it on password change or logout, checking it on every request. A denylist is stateful, but only for a short window; if that is too much, use opaque tokens with server-side sessions.
 
-- **如何防止越权？**
+- **如何防止越权？（How do you prevent broken access control?）**
 
-  > **→** 每个查询强制带归属条件：`where id = :id and tenant_id = :tenantId`，在 DAO/Repository 层统一加，不能只靠前端隐藏或网关判断。角色/属性权限在服务端判定，敏感操作二次校验；测试用不同租户、不同角色的 token 跑越权用例，ID 用不可枚举的 UUID。
-  >
-  > **EN｜** Every query carries ownership explicitly — `where id = :id and tenant_id = :tenantId` — enforced in the DAO or repository layer, not by hiding buttons in the UI or trusting the gateway. Role and attribute checks run on the server, with a second check for sensitive operations; test with tokens from other tenants and roles, and use non-enumerable UUIDs for ids.
+> **→** 每个查询强制带归属条件：`where id = :id and tenant_id = :tenantId`，在 DAO/Repository 层统一加，不能只靠前端隐藏或网关判断。角色/属性权限在服务端判定，敏感操作二次校验；测试用不同租户、不同角色的 token 跑越权用例，ID 用不可枚举的 UUID。
+>
+> **EN｜** Every query carries ownership explicitly — `where id = :id and tenant_id = :tenantId` — enforced in the DAO or repository layer, not by hiding buttons in the UI or trusting the gateway. Role and attribute checks run on the server, with a second check for sensitive operations; test with tokens from other tenants and roles, and use non-enumerable UUIDs for ids.
 
-- **敏感数据如何加密/脱敏？**
+- **敏感数据如何加密/脱敏？（How do you encrypt or mask sensitive data?）**
 
-  > **→** 传输用 TLS；存储对 PII 做应用层字段加密（KMS 管密钥、AES-GCM，密文带版本号便于轮换），或列级 TDE。日志与响应默认脱敏（`138****0000`、卡号后四位），只对必要角色展示明文；密钥轮换、访问审计，PII 不进日志和测试数据。
-  >
-  > **EN｜** TLS in transit; for PII at rest, application-level field encryption with keys in KMS and AES-GCM, storing a key version for rotation, or column-level TDE. Logs and responses are masked by default (`138****0000`, last four digits of a card), and plaintext is shown only to roles that need it. Rotate keys, audit access, and keep PII out of logs and test data.
-  >
-  > **English answer（可直接背）**
-  >
-  > I'd separate authentication from authorization, use short-lived tokens with refresh and revocation, enforce resource-level RBAC and tenant isolation, encrypt PII, and keep tokens out of logs. I'd add audit logs and least privilege. The tradeoff is security versus user friction and complexity.
+> **→** 传输用 TLS；存储对 PII 做应用层字段加密（KMS 管密钥、AES-GCM，密文带版本号便于轮换），或列级 TDE。日志与响应默认脱敏（`138****0000`、卡号后四位），只对必要角色展示明文；密钥轮换、访问审计，PII 不进日志和测试数据。
+>
+> **EN｜** TLS in transit; for PII at rest, application-level field encryption with keys in KMS and AES-GCM, storing a key version for rotation, or column-level TDE. Logs and responses are masked by default (`138****0000`, last four digits of a card), and plaintext is shown only to roles that need it. Rotate keys, audit access, and keep PII out of logs and test data.
+
+> **English answer（可直接背）**
+>
+> I'd separate authentication from authorization, use short-lived tokens with refresh and revocation, enforce resource-level RBAC and tenant isolation, encrypt PII, and keep tokens out of logs. I'd add audit logs and least privilege. The tradeoff is security versus user friction and complexity.
 
 ## 1.10  S9  Observability（可观测性）
 
@@ -573,27 +641,27 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 **追问（基于开场题深挖）**
 
-- **如何定位一个慢请求？**
+- **如何定位一个慢请求？（How do you find where a slow request spends its time?）**
 
-  > **→** 先看 trace：用 traceId 把网关 → 服务 → DB/缓存 的每一跳串起来，找耗时占比最大的 span；再看 RED 指标，判断是个例还是一批；最后用慢查询日志、GC 日志、线程 dump 佐证。没有 trace 时，用带时间戳的日志二分。
-  >
-  > **EN｜** Start from the trace: follow the traceId across gateway, service, DB and cache, and find the span that owns most of the latency. Then check RED metrics to tell a single slow request from a pattern, and corroborate with slow-query logs, GC logs or a thread dump. Without tracing, bisect using timestamped logs.
+> **→** 先看 trace：用 traceId 把网关 → 服务 → DB/缓存 的每一跳串起来，找耗时占比最大的 span；再看 RED 指标，判断是个例还是一批；最后用慢查询日志、GC 日志、线程 dump 佐证。没有 trace 时，用带时间戳的日志二分。
+>
+> **EN｜** Start from the trace: follow the traceId across gateway, service, DB and cache, and find the span that owns most of the latency. Then check RED metrics to tell a single slow request from a pattern, and corroborate with slow-query logs, GC logs or a thread dump. Without tracing, bisect using timestamped logs.
 
-- **告警太多怎么办？**
+- **告警太多怎么办？（How do you fix alert fatigue?）**
 
-  > **→** 只对用户可感知的症状告警（错误率、P99、可用性），阈值从 SLO 的错误预算推出来；原因指标进看板，不下发告警；同一根因做聚合和抑制，分级（P1 电话、P2 工单）；定期退役从不触发的规则。标准：每条告警都能对应一个动作。
-  >
-  > **EN｜** Alert only on user-visible symptoms — error rate, P99, availability — with thresholds derived from the SLO's error budget; keep cause metrics on dashboards. Group and suppress by root cause, tier the alerts (P1 pages, P2 tickets), and retire rules that never fire. Every alert should map to an action.
+> **→** 只对用户可感知的症状告警（错误率、P99、可用性），阈值从 SLO 的错误预算推出来；原因指标进看板，不下发告警；同一根因做聚合和抑制，分级（P1 电话、P2 工单）；定期退役从不触发的规则。标准：每条告警都能对应一个动作。
+>
+> **EN｜** Alert only on user-visible symptoms — error rate, P99, availability — with thresholds derived from the SLO's error budget; keep cause metrics on dashboards. Group and suppress by root cause, tier the alerts (P1 pages, P2 tickets), and retire rules that never fire. Every alert should map to an action.
 
-- **如何做全链路 trace？**
+- **如何做全链路 trace？（How do you implement end-to-end tracing?）**
 
-  > **→** 入口生成 traceId，通过 HTTP header 与 MQ 属性逐跳透传；每跳创建 span（父 span、耗时、标签）；异步和线程池要手动传上下文（MDC）；采样用头部采样 + 尾部采样保留慢请求和失败请求；traceId 打进日志，日志与 trace 互跳。
-  >
-  > **EN｜** Create a traceId at the edge and propagate it through HTTP headers and message attributes; each hop emits a span with parent id, timing and tags. Pass context manually across thread pools and async boundaries, sample with head plus tail sampling to keep slow and failed requests, and put the traceId in every log line so logs and traces link both ways.
-  >
-  > **English answer（可直接背）**
-  >
-  > I'd start from SLOs, then use structured logs with traceId, RED metrics, and distributed tracing. I'd alert on symptoms with a runbook and tie business metrics to user impact. The tradeoff is observability cost and sampling versus visibility.
+> **→** 入口生成 traceId，通过 HTTP header 与 MQ 属性逐跳透传；每跳创建 span（父 span、耗时、标签）；异步和线程池要手动传上下文（MDC）；采样用头部采样 + 尾部采样保留慢请求和失败请求；traceId 打进日志，日志与 trace 互跳。
+>
+> **EN｜** Create a traceId at the edge and propagate it through HTTP headers and message attributes; each hop emits a span with parent id, timing and tags. Pass context manually across thread pools and async boundaries, sample with head plus tail sampling to keep slow and failed requests, and put the traceId in every log line so logs and traces link both ways.
+
+> **English answer（可直接背）**
+>
+> I'd start from SLOs, then use structured logs with traceId, RED metrics, and distributed tracing. I'd alert on symptoms with a runbook and tie business metrics to user impact. The tradeoff is observability cost and sampling versus visibility.
 
 ## 1.11  S10  Resilience（容错）
 
@@ -625,27 +693,27 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 **追问（基于开场题深挖）**
 
-- **如何避免重试风暴？**
+- **如何避免重试风暴？（How do you avoid a retry storm?）**
 
-  > **→** 重试要有上限、指数退避 + jitter，只重试幂等且可重试的错误（超时/5xx/429），4xx 不重试；重试收敛到一层，别客户端和网关都重试做乘法；下游熔断时快速失败；用 retry budget 把总重试量和整体成功率挂钩。
-  >
-  > **EN｜** Bound retries with exponential backoff and jitter, retry only idempotent and retryable failures (timeouts, 5xx, 429) and never 4xx, and collapse retries to one layer — client and gateway both retrying multiplies load. Fail fast when the dependency's circuit is open, and cap total retries with a retry budget tied to the success rate.
+> **→** 重试要有上限、指数退避 + jitter，只重试幂等且可重试的错误（超时/5xx/429），4xx 不重试；重试收敛到一层，别客户端和网关都重试做乘法；下游熔断时快速失败；用 retry budget 把总重试量和整体成功率挂钩。
+>
+> **EN｜** Bound retries with exponential backoff and jitter, retry only idempotent and retryable failures (timeouts, 5xx, 429) and never 4xx, and collapse retries to one layer — client and gateway both retrying multiplies load. Fail fast when the dependency's circuit is open, and cap total retries with a retry budget tied to the success rate.
 
-- **熔断和限流区别？**
+- **熔断和限流区别？（Circuit breaking vs rate limiting — what is the difference?）**
 
-  > **→** 限流在入口按速率挡，保护自己不过载，返回 429；熔断在出口按失败率挡，下游异常时快速失败，避免线程/连接被拖死，返回降级值。一个防过载、一个隔离故障，通常配合使用，熔断期间用本地限流兜底。
-  >
-  > **EN｜** Rate limiting protects the ingress by capping the request rate and returning 429; a circuit breaker protects the egress by failing fast when a dependency's error rate crosses a threshold, so threads and connections are not consumed. One prevents overload, the other isolates failure; they are usually combined.
+> **→** 限流在入口按速率挡，保护自己不过载，返回 429；熔断在出口按失败率挡，下游异常时快速失败，避免线程/连接被拖死，返回降级值。一个防过载、一个隔离故障，通常配合使用，熔断期间用本地限流兜底。
+>
+> **EN｜** Rate limiting protects the ingress by capping the request rate and returning 429; a circuit breaker protects the egress by failing fast when a dependency's error rate crosses a threshold, so threads and connections are not consumed. One prevents overload, the other isolates failure; they are usually combined.
 
-- **降级方案怎么选？**
+- **降级方案怎么选？（How do you choose a degradation strategy?）**
 
-  > **→** 按业务可接受度排序：返回缓存/默认值 → 只读降级（关写/关非核心）→ 异步排队稍后处理 → 静态兜底页。选择看用户可见影响、一致性要求和能否补偿；用 feature flag 预演，并明确恢复条件（自动探测还是人工）。
-  >
-  > **EN｜** Rank degradations by business impact: cached or default values, then read-only mode, then queue-and-process-later, then a static fallback page. Choose based on user-visible impact, consistency needs and whether the action is compensable; rehearse behind a feature flag and define the recovery condition.
-  >
-  > **English answer（可直接背）**
-  >
-  > I'd set timeouts below upstream, retry only idempotent calls with exponential backoff and jitter, add circuit breakers, bulkheads and graceful degradation. I'd test with failure injection. The tradeoff is resilience versus latency and complexity.
+> **→** 按业务可接受度排序：返回缓存/默认值 → 只读降级（关写/关非核心）→ 异步排队稍后处理 → 静态兜底页。选择看用户可见影响、一致性要求和能否补偿；用 feature flag 预演，并明确恢复条件（自动探测还是人工）。
+>
+> **EN｜** Rank degradations by business impact: cached or default values, then read-only mode, then queue-and-process-later, then a static fallback page. Choose based on user-visible impact, consistency needs and whether the action is compensable; rehearse behind a feature flag and define the recovery condition.
+
+> **English answer（可直接背）**
+>
+> I'd set timeouts below upstream, retry only idempotent calls with exponential backoff and jitter, add circuit breakers, bulkheads and graceful degradation. I'd test with failure injection. The tradeoff is resilience versus latency and complexity.
 
 ## 1.12  S11  Capacity estimation（容量估算）
 
@@ -677,27 +745,27 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 **追问（基于开场题深挖）**
 
-- **1 亿 DAU 的 QPS 怎么估？**
+- **1 亿 DAU 的 QPS 怎么估？（How do you estimate QPS for 100M DAU?）**
 
-  > **→** QPS = DAU × 人均请求 / 86400 × 峰值系数。先把假设写明（人均 20 次、峰值 3–5 倍），再拆读写：1e8 × 20 / 86400 ≈ 23k 平均，峰值 70k–115k；读靠缓存/副本扛，写才是分片依据。给区间而不是单点。
-  >
-  > **EN｜** QPS is DAU times requests per user over 86400, scaled by a peak factor. State the assumptions first — 20 requests per user, 3–5x peak — then split reads and writes: 100M × 20 / 86400 is about 23k average and 70–115k at peak; caching and replicas carry the reads, and writes decide sharding. Give a range, not a single number.
+> **→** QPS = DAU × 人均请求 / 86400 × 峰值系数。先把假设写明（人均 20 次、峰值 3–5 倍），再拆读写：1e8 × 20 / 86400 ≈ 23k 平均，峰值 70k–115k；读靠缓存/副本扛，写才是分片依据。给区间而不是单点。
+>
+> **EN｜** QPS is DAU times requests per user over 86400, scaled by a peak factor. State the assumptions first — 20 requests per user, 3–5x peak — then split reads and writes: 100M × 20 / 86400 is about 23k average and 70–115k at peak; caching and replicas carry the reads, and writes decide sharding. Give a range, not a single number.
 
-- **存储怎么估？**
+- **存储怎么估？（How do you estimate storage?）**
 
-  > **→** 单条大小 × 日增量 × 保留天数 × 副本数 × 膨胀系数（1.3–2）。日增量由写 QPS × 86400 估；热数据保留 90 天、冷数据归档；别忘 binlog、备份、索引。
-  >
-  > **EN｜** Row size times daily volume times retention, then replicas and an overhead factor around 1.3–2. Daily volume comes from write QPS × 86400; keep 90 days hot and archive the rest, and include binlogs, backups and indexes.
+> **→** 单条大小 × 日增量 × 保留天数 × 副本数 × 膨胀系数（1.3–2）。日增量由写 QPS × 86400 估；热数据保留 90 天、冷数据归档；别忘 binlog、备份、索引。
+>
+> **EN｜** Row size times daily volume times retention, then replicas and an overhead factor around 1.3–2. Daily volume comes from write QPS × 86400; keep 90 days hot and archive the rest, and include binlogs, backups and indexes.
 
-- **估算结果如何影响架构？**
+- **估算结果如何影响架构？（How does the estimate change the design?）**
 
-  > **→** 估算决定是否分片、缓存层级、写入要不要异步/批量、以及存储选型。QPS 远低于单机能力就保持简单；只有某个维度（连接数、写 QPS、存储、带宽）接近上限才拆，并针对第一个瓶颈设计。
-  >
-  > **EN｜** The estimate decides whether to shard, how many cache tiers, whether writes must be async or batched, and the datastore choice. Stay simple while QPS is far below a single node's capacity; shard only when a specific dimension is about to hit its ceiling, and design for that first bottleneck.
-  >
-  > **English answer（可直接背）**
-  >
-  > I'd estimate QPS from DAU and peak factor, storage from daily growth times retention times replicas, and bandwidth from QPS times response size, then leave 2–3x headroom. The estimate tells me whether I need cache, replicas or sharding.
+> **→** 估算决定是否分片、缓存层级、写入要不要异步/批量、以及存储选型。QPS 远低于单机能力就保持简单；只有某个维度（连接数、写 QPS、存储、带宽）接近上限才拆，并针对第一个瓶颈设计。
+>
+> **EN｜** The estimate decides whether to shard, how many cache tiers, whether writes must be async or batched, and the datastore choice. Stay simple while QPS is far below a single node's capacity; shard only when a specific dimension is about to hit its ceiling, and design for that first bottleneck.
+
+> **English answer（可直接背）**
+>
+> I'd estimate QPS from DAU and peak factor, storage from daily growth times retention times replicas, and bandwidth from QPS times response size, then leave 2–3x headroom. The estimate tells me whether I need cache, replicas or sharding.
 
 ## 1.13  S12  Deployment & migration（发布与迁移）
 
@@ -729,27 +797,27 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 
 **追问（基于开场题深挖）**
 
-- **千万级表怎么加字段/改类型？**
+- **千万级表怎么加字段/改类型？（How do you add a column or change a type on a 10M-row table?）**
 
-  > **→** 加列用 instant add（MySQL 8 `ALGORITHM=INSTANT`）或 online DDL，低峰执行并盯主从延迟；改类型走 expand-contract：加新列 → 双写 → 按主键区间分批回填 → 切读 → 删旧列。避免直接 `alter` 重写表。
-  >
-  > **EN｜** Add columns with instant add (`ALGORITHM=INSTANT`) or online DDL, at low traffic and with replication lag under watch; change types with expand-contract — new column, dual-write, key-range backfill, switch reads, drop the old one. Never let a plain alter rewrite the table.
+> **→** 加列用 instant add（MySQL 8 `ALGORITHM=INSTANT`）或 online DDL，低峰执行并盯主从延迟；改类型走 expand-contract：加新列 → 双写 → 按主键区间分批回填 → 切读 → 删旧列。避免直接 `alter` 重写表。
+>
+> **EN｜** Add columns with instant add (`ALGORITHM=INSTANT`) or online DDL, at low traffic and with replication lag under watch; change types with expand-contract — new column, dual-write, key-range backfill, switch reads, drop the old one. Never let a plain alter rewrite the table.
 
-- **蓝绿和金丝雀区别？**
+- **蓝绿和金丝雀区别？（Blue-green vs canary — what is the difference?）**
 
-  > **→** 蓝绿是两套完整环境切流量，回滚快、成本翻倍，共享 DB 是难点；金丝雀是按 1%→5%→50% 逐步放量，观察真实指标，成本低但要求版本共存、流量可染色。两者都要求 schema/配置对两个版本兼容。
-  >
-  > **EN｜** Blue-green switches between two complete environments — instant rollback but double the cost, and the shared database is the hard part. Canary ramps 1%, 5%, 50% to watch real error rates and latency; cheaper, but versions must coexist and traffic must be routable. Both need schema and config compatible with both versions.
+> **→** 蓝绿是两套完整环境切流量，回滚快、成本翻倍，共享 DB 是难点；金丝雀是按 1%→5%→50% 逐步放量，观察真实指标，成本低但要求版本共存、流量可染色。两者都要求 schema/配置对两个版本兼容。
+>
+> **EN｜** Blue-green switches between two complete environments — instant rollback but double the cost, and the shared database is the hard part. Canary ramps 1%, 5%, 50% to watch real error rates and latency; cheaper, but versions must coexist and traffic must be routable. Both need schema and config compatible with both versions.
 
-- **数据迁移如何回滚？**
+- **数据迁移如何回滚？（How do you roll back a data migration?）**
 
-  > **→** 迁移前双写并保留旧路径；回填期做影子读比对；切流用开关而不是改代码；回滚触发条件（错误率、差异率）提前写死；回滚 = 切回旧读写 + 新数据双向对齐，资金类用 T+1 对账兜底。
-  >
-  > **EN｜** Dual-write and keep the old path before migrating; shadow-read and compare during backfill; flip traffic with a flag, not a code change; define rollback triggers (error rate, diff rate) up front. Rolling back means switching reads and writes back with the new data kept aligned, and for money flows a T+1 reconciliation as the backstop.
-  >
-  > **English answer（可直接背）**
-  >
-  > I'd use expand-contract for schema changes, canary or blue-green for deployment, feature flags for fast rollback, and verify with metrics and reconciliation. I'd keep backward compatibility and a rollback plan. The tradeoff is speed versus safety.
+> **→** 迁移前双写并保留旧路径；回填期做影子读比对；切流用开关而不是改代码；回滚触发条件（错误率、差异率）提前写死；回滚 = 切回旧读写 + 新数据双向对齐，资金类用 T+1 对账兜底。
+>
+> **EN｜** Dual-write and keep the old path before migrating; shadow-read and compare during backfill; flip traffic with a flag, not a code change; define rollback triggers (error rate, diff rate) up front. Rolling back means switching reads and writes back with the new data kept aligned, and for money flows a T+1 reconciliation as the backstop.
+
+> **English answer（可直接背）**
+>
+> I'd use expand-contract for schema changes, canary or blue-green for deployment, feature flags for fast rollback, and verify with metrics and reconciliation. I'd keep backward compatibility and a rollback plan. The tradeoff is speed versus safety.
 
 ## 1.14  四套 5 分钟模拟
 
