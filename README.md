@@ -1084,7 +1084,7 @@ public class PaymentService {
 
 - 同一 key 调两次：只有一条记录，返回同一个 paymentId。
 - 同一 key 不同金额：返回 409（实现里比对金额或 request hash）。
-- 并发 10 个同 key 请求：1 个成功插入，其余返回同一条。
+- 并发 8 线程同 key：`CountDownLatch` 同时放行、`Future.get(15s)` 兜底，断言只有一条记录且所有请求返回同一个 id；线程池在 `finally` 里 `shutdownNow()`。
 - 唯一索引：`uk_payment_idem (tenant_id, idempotency_key)`；并确认冲突回查发生在新事务里（否则 rollback-only）。
 
 > **→** 根因是接口没有幂等键，重试会插入新记录；表上也没有唯一约束。修法是加 `Idempotency-Key` 与 `(tenant_id, idempotency_key)` 唯一索引：先查命中就返回原记录，没有就新事务插入；撞唯一键后新事务回查，同 key 不同金额返回 409。

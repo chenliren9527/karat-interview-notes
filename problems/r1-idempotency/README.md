@@ -82,3 +82,37 @@ Background and a longer walkthrough: [main notes](../../README.md) §2.6.
 After the suite is green, add one test that would fail if the fix were removed:
 
 - eight threads with the same key → exactly one row and one id.
+
+## Concurrency test
+
+Sequential retries are the easy case. The one that matters is concurrent retries:
+
+```java
+@Test
+void concurrentRetriesCreateOnePayment() throws Exception {
+    int threads = 8;
+    ExecutorService pool = Executors.newFixedThreadPool(threads);
+    CountDownLatch start = new CountDownLatch(1);
+    List<Future<Payment>> futures = new ArrayList<>();
+
+    try {
+        for (int i = 0; i < threads; i++) {
+            futures.add(pool.submit(() -> {
+                start.await();
+                return service.charge("t1", "ord-1", "key-1", new BigDecimal("10.00"));
+            }));
+        }
+        start.countDown();
+
+        Long firstId = null;
+        for (Future<Payment> future : futures) {
+            Payment payment = future.get(15, TimeUnit.SECONDS);
+            if (firstId == null) firstId = payment.getId();
+            assertThat(payment.getId()).isEqualTo(firstId);
+        }
+        assertThat(repo.count()).isEqualTo(1);
+    } finally {
+        pool.shutdownNow();
+    }
+}
+```
