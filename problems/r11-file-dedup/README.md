@@ -41,3 +41,5 @@ After the suite is green, add one test that would fail if the fix were removed:
 
 - two files with the same size but different content → no duplicates.
 - two empty files → skipped, not reported as a duplicate group.
+
+Background and a longer walkthrough: [main notes](../../README.md) §2.16.

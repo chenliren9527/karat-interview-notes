@@ -34,3 +34,5 @@ src/main/java/com/example/courses/CoursePlanner.java
 After the suite is green, add one test that would fail if the fix were removed:
 
 - a self-loop `{0, 0}` → `false`.
+
+Background and a longer walkthrough: [main notes](../../README.md) §2.14.

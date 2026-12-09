@@ -36,3 +36,5 @@ src/main/java/com/example/occupancy/
 After the suite is green, add one test that would fail if the fix were removed:
 
 - input lists `OUT` before `IN` for the same minute → peak `1`, count never negative.
+
+Background and a longer walkthrough: [main notes](../../README.md) §2.15.
