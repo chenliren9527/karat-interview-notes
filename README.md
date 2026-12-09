@@ -162,6 +162,13 @@ S = System Design，R = Real-World Coding；A/B/C 是原有算法题，已降为
 
 ---
 
+## 0.5  官方口径与红线
+
+- **评分偏好**：做 2/3 但讲清思路 > 做完 3/3 但沉默；先解释再编码、边写边说、主动说复杂度。
+- **四条红线**：不搜答案、不分屏、不让他人协助、操作前先告知（打开代码/运行/切窗口前说一句）。
+- **能查 / 不能查**：可问面试官、查官方文档与语法参考；不能搜题/搜答案、不能自带 ChatGPT（AI-enabled 场次除外）。
+- **时间轴**：预约 → 48h 前确认 → 24h 改期截止 → 当天 60 min（50 正式 + 10 缓冲）。
+
 # 第 1 章  S 类 · System Design Breadth（20 min / 40%）
 
 System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个 3–4 分钟。不要把它答成 45 分钟完整架构；每题讲清“澄清 → 结构 → 瓶颈 → tradeoff”即可。
@@ -2263,6 +2270,31 @@ int lowerBound(String key) {
 ```
 
 ---
+
+## 3.9  代码审查 & 复杂度小题（Karat quiz 型）
+
+这类题不写新算法，只问“这段代码会 work 吗 / 复杂度是多少”，出现在开场的 CS fundamentals 环节。
+
+**① 城市计数：这段代码能 work 吗？**
+
+> 给一段“用哈希表统计城市出现次数”的代码，问会不会 work、为什么。
+
+答：**不行，除非先归一化**。输入里有 `New York`、`NEW YORK`、`New York `，直接用原始字符串做 key 会拆成多个桶。修法：入 map 前 `trim().toLowerCase(Locale.ROOT)`，并把连续空格压成一个；输出用规范名。复杂度 O(n)，空间 O(distinct cities)。
+
+**② 优先队列三步的复杂度**
+
+| 操作 | 做法 | 复杂度 |
+|---|---|---|
+| 新增任务 | 堆尾插入 + 上浮 | O(log n) |
+| 修改优先级 | 线性查找 O(n) + 重建堆 O(n) | **O(n)** |
+| 取最高优先级 | 弹出堆顶 + 下沉 | O(log n) |
+
+追问：改成**索引堆**（`Map<taskId, heapIndex>`）定位 O(1)、上浮/下沉 O(log n)，总 O(log n)；或用 `TreeMap<priority, Set<task>>` + 懒删除。
+
+**English one-liners**
+
+- "It only works after normalization: trim, lowercase, collapse spaces — otherwise `New York` and `NEW YORK` land in different buckets."
+- "Insert is O(log n); updating a priority is O(n) as written because you scan the heap and re-heapify; retrieval is O(log n). An indexed heap makes the update O(log n)."
 
 # 第 4 章  面试实战
 
