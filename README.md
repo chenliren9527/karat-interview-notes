@@ -1098,6 +1098,43 @@ public class PaymentService {
 >
 > **EN｜** The endpoint has no idempotency handling and the table has no unique constraint, so retries insert new rows. I add the key with a unique index on `(tenant_id, idempotency_key)`: a retry returns the existing row, a new request inserts in its own transaction, and a duplicate-key conflict is re-read in a new transaction. A replayed key with a different amount returns 409.
 
+**补测试代码（并发用例）**
+
+需要 import：`java.util.concurrent.*`、`java.util.List/ArrayList`。
+
+```java
+@Test
+void concurrentRetriesCreateOnePayment() throws Exception {
+    int threads = 8;
+    ExecutorService pool = Executors.newFixedThreadPool(threads);
+    CountDownLatch start = new CountDownLatch(1);
+    List<Future<Payment>> futures = new ArrayList<>();
+
+    try {
+        for (int i = 0; i < threads; i++) {
+            futures.add(pool.submit(() -> {
+                start.await();                       // 所有线程在门口等
+                return service.charge("t1", "ord-1", "key-1", new BigDecimal("10.00"));
+            }));
+        }
+        start.countDown();                           // 同时放行
+
+        Long firstId = null;
+        for (Future<Payment> future : futures) {
+            Payment payment = future.get(15, TimeUnit.SECONDS);   // 卡死也要失败
+            if (firstId == null) firstId = payment.getId();
+            assertThat(payment.getId()).isEqualTo(firstId);       // 拿到同一条
+        }
+
+        assertThat(repo.count()).isEqualTo(1);       // 库里只有一条
+    } finally {
+        pool.shutdownNow();
+    }
+}
+```
+
+要点：`CountDownLatch` 把 8 个线程同时放行，最大化竞态窗口；断言只写“count == 1 且 id 相同”，不猜哪个线程赢；`Future.get(15s)` 防止挂死；`finally` 里关线程池，断言失败也不泄漏。
+
 ## 2.7  R2  交易 API：均值（Transaction API: average）
 
 平均交易额用错了分母：接口把全表交易都算了进去。适合练“先写测试复现、再改查询”。
