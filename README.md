@@ -931,6 +931,10 @@ GET  /policies/{id}
 - PostgreSQL/Oracle 存交易数据；Redis 缓存产品配置；MQ 做核保/出单异步；对象存储放材料。
 - Outbox + 消费者保证 application 与 policy 最终一致；T+1 对账。
 
+**3 分钟口述（English）**
+
+> First I clarify the end-to-end scenario: who acts, what must stay consistent, and what audit is required. I walk the policy lifecycle — create, query, update status, soft delete — checking idempotency, tenant scoping and audit at each step. Then I name the bottleneck and the main failure mode. The trade-off is consistency versus availability and latency.
+
 **20 分钟深挖顺序**
 
 1. 3 min：澄清规模、渠道、一致性、监管要求。
