@@ -1135,6 +1135,12 @@ void concurrentRetriesCreateOnePayment() throws Exception {
 
 要点：`CountDownLatch` 把 8 个线程同时放行，最大化竞态窗口；断言只写“count == 1 且 id 相同”，不猜哪个线程赢；`Future.get(15s)` 防止挂死；`finally` 里关线程池，断言失败也不泄漏。
 
+**口述（60 秒）**
+
+> **中**：失败测试重试同一个 key，期望一条记录却得到两条；根因是没有幂等键。修法是唯一索引 + 新事务插入 + 撞键回查，同 key 不同金额 409；用 8 线程测试验证。取舍是多一次回查和一张带 TTL 的幂等表。
+>
+> **EN**：The failing test retries the same key and expects one row but gets two — there is no idempotency guard. I add a unique index on (tenant, key), insert in its own transaction, and re-read on a duplicate-key conflict; a different amount returns 409. Verified with an 8-thread test. The trade-off is one extra lookup plus a TTL table.
+
 ## 2.7  R2  交易 API：均值（Transaction API: average）
 
 平均交易额用错了分母：接口把全表交易都算了进去。适合练“先写测试复现、再改查询”。
@@ -1229,6 +1235,12 @@ public BigDecimal averagePerCustomer(String customerId) {
 >
 > **EN｜** The bug is that `customerId` never reaches the query: both the sum and the count are global. I query by customer, return zero for an empty result and round `HALF_UP` to two decimals. The list endpoint still returns everything; pagination is the next change.
 
+**口述（60 秒）**
+
+> **中**：测试期望 A 的均值 15.00，实际 12.50；根因是 customerId 没进查询，分子分母都是全表。修法是按客户查询、空值返回 0、HALF_UP 两位；取舍是 FAILED 是否计入需要业务定，并用测试固定。
+>
+> **EN**：The test expects 15.00 for customer A but gets 12.50 — customerId never reaches the query. I filter by customer, return zero for an empty result and round HALF_UP to two decimals. Whether FAILED counts is a business decision to pin with a test.
+
 ## 2.8  R3  N+1 查询 / 缺索引（N+1 query / missing index）
 
 保单列表在测试环境很快，生产租户数据一多就超时。你要找出 N+1，并用批量查询修掉。
@@ -1321,6 +1333,12 @@ public List<PolicyView> getPolicies(String tenantId) {
 > **→** 根因是循环里逐条查客户，形成 1+N。修法是先收集客户 id，`findAllById` 一次查回，用 `Collectors.toMap` 建 id 到客户的索引，再在内存里组装；查询次数从 1+N 降到 2。
 >
 > **EN｜** The loop queries the customer per policy, which is 1+N. I collect the distinct customer ids, batch-load them with `findAllById`, index them by id with `Collectors.toMap`, and assemble the views in memory — two queries instead of 1+N.
+
+**口述（60 秒）**
+
+> **中**：测试断言查询次数 ≤ 2，实际是 1+N；根因是循环里逐条查客户。修法是先收集 id、findAllById 一次查回、toMap 建索引后在内存组装；取舍是内存换查询次数。
+>
+> **EN**：The test asserts at most two queries but we see 1+N — the loop loads the customer per policy. I collect the ids, batch-load with findAllById, index them by id and assemble in memory: two queries, at the cost of holding one page of customers.
 
 ## 2.9  R4  刷卡跨午夜 / 时间窗口（Badge swipes across midnight）
 
@@ -1432,6 +1450,12 @@ public class SwipeAnalyzer {
 >
 > **EN｜** The current code only handles ordinary triples; across midnight it computes 1420 minutes. I duplicate the sorted times with `+1440` to unroll the day ring, run a three-element window over the linearized array, then map back with `% 1440` and sort.
 
+**口述（60 秒）**
+
+> **中**：测试期望跨午夜的三条被标记，实际为空；根因是只比较原始分钟数。修法是把排序后的时间复制一份 +1440 把环拉直，滑三窗口判 ≤60，取模还原并排序。
+>
+> **EN**：The test expects a triple across midnight but gets nothing — the code compares raw minutes. I duplicate the sorted times with +1440 to unroll the day, slide a three-element window, and map back with modulo.
+
 ## 2.10  R5  进出记录器并发（Entry/exit concurrency）
 
 Entry/Exit Tracker 在并发刷卡时出现重复 IN 被接受、状态被覆盖。现有实现是 check-then-act。
@@ -1533,6 +1557,12 @@ public class EntryExitTracker {
 >
 > **EN｜** It is a check-then-act race: two concurrent entries can both read "outside". I make the transition atomic with `putIfAbsent` for enter and `remove(key, value)` for exit, so no external lock is needed.
 
+**口述（60 秒）**
+
+> **中**：并发测试里两个进入都成功；根因是 check-then-act。修法是用 putIfAbsent 做进入、remove(key, value) 做离开，让判断和写入成为一次原子操作。
+>
+> **EN**：Two concurrent entries both succeed — that is check-then-act. I make enter a putIfAbsent and exit a remove(key, value), so the check and the write are one atomic operation.
+
 ## 2.11  R6  城市补全缓存失效（City autocomplete cache invalidation）
 
 城市自动补全加了本地缓存，但新增城市后搜索结果仍旧；缓存也没有上限和 TTL。
@@ -1622,6 +1652,12 @@ public class CityAutocomplete {
 > **→** 写路径没有失效缓存，也没有 TTL，新增城市后搜索仍命中旧结果。修法是 `addCity` 时清空缓存（或按前缀失效），搜索走 `computeIfAbsent` 回源；有界缓存与 TTL 是下一步。
 >
 > **EN｜** The write path never invalidates the cache and there is no TTL, so a new city is hidden by a stale entry. I clear the cache on write (or invalidate by prefix) and populate it with `computeIfAbsent`; a bounded cache with TTL is the follow-up.
+
+**口述（60 秒）**
+
+> **中**：新增城市后搜索仍命中旧缓存；根因是写路径没有失效。修法是 addCity 时清空缓存、search 用 computeIfAbsent 回源；取舍是粗粒度失效，细粒度可按前缀。
+>
+> **EN**：A new city is hidden by a stale cache entry — the write path never invalidates. I clear the cache on addCity and populate it with computeIfAbsent; invalidation is coarse, per-prefix is the refinement.
 
 ## 2.12  R7  下游重试 / 熔断（Downstream retry / circuit breaker）
 
@@ -1727,6 +1763,12 @@ public class QuoteService {
 >
 > **EN｜** The retry loop treats business errors as retryable, so one bad request becomes three. I retry only `TransientException` and rethrow `BusinessException` immediately; bounded attempts stay, and timeouts, backoff and a circuit breaker come next.
 
+**口述（60 秒）**
+
+> **中**：测试里业务错误被重试了三次；根因是把 BusinessException 当成了可重试错误。修法是只重试 TransientException，业务异常直接抛；取舍是超时/退避/熔断是下一步。
+>
+> **EN**：The test shows a business error retried three times — BusinessException is treated as retryable. I retry only TransientException and rethrow business errors immediately; timeouts, backoff and a breaker come next.
+
 ## 2.13  R8  审计日志 / 软删除（Audit log / soft delete）
 
 保单删除是物理删除，审计和监管要求保留记录；同时列表/报表不能把已删除数据算进去。
@@ -1813,6 +1855,12 @@ public List<Policy> list(String tenantId) {
 > **→** 根因是物理删除且没有审计。修法是改为软删除（写 `deletedAt`），并在同一事务写入 `AuditEntry(policyId, action, actor)`；列表查询用 `deletedAt is null` 过滤，重复删除应先判断已删。
 >
 > **EN｜** The delete is physical and leaves no trail. I switch to a soft delete (`deletedAt`) and write an `AuditEntry(policyId, action, actor)` in the same transaction; list queries filter `deletedAt is null`, and a repeat delete checks the row first.
+
+**口述（60 秒）**
+
+> **中**：测试要求删除后记录还在且审计有一条；根因是物理删除、没有审计。修法是写 deletedAt 软删除、同事务写 AuditEntry、列表按 deletedAt is null 过滤，重复删除先判断。
+>
+> **EN**：The test expects the row to survive with one audit entry — the delete is physical. I soft-delete via deletedAt, write an AuditEntry in the same transaction, filter list by deletedAt is null, and check for a repeat delete first.
 
 ## 2.14  R9  课程先修 / 拓扑排序（Course prerequisites / topological sort）
 
@@ -1920,6 +1968,12 @@ public boolean canFinish(int courses, int[][] prerequisites) {
 根因是只做遍历、没有区分“在栈上”和“已完成”，环被当成正常路径。修法用 Kahn 算法：统计入度，入度为 0 的课入队，每弹出一个把后继入度减 1，最后看完成数是否等于总数。  
 The traversal does not distinguish a node on the current stack from a finished one, so a cycle looks like a normal path. I switch to Kahn's algorithm: indegrees, a queue of zero-indegree courses, decrement successors as they are consumed, and check that every course was completed.
 
+**口述（60 秒）**
+
+> **中**：有环的测试期望 false 却得到 true；根因是只记 visited、没有区分在栈上。修法是用 Kahn 算法统计入度、队列消元，最后看完成数是否等于课程数。
+>
+> **EN**：A cyclic plan returns true but should return false — the traversal does not track nodes on the stack. I switch to Kahn: indegrees, a queue, and check that every course is completed.
+
 ## 2.15  R10  门禁峰值 / 最大同时在场（Peak occupancy）
 
 门禁事件到达顺序不保证，要求算出同一时刻最多有多少人在楼里。
@@ -1998,6 +2052,12 @@ public int maxConcurrent(List<BadgeEvent> events) {
 **答案（中文 / English）**  
 根因是直接按输入顺序扫描，既没排序也没处理同分钟的先后。修法是按分钟稳定排序、同一分钟 IN 在前，扫描时对 OUT 做下界保护。  
 It scans input order directly, with no sort and no rule for equal minutes. I sort by minute with IN before OUT, and clamp the running count at zero.
+
+**口述（60 秒）**
+
+> **中**：乱序事件期望峰值 1 却得到 0；根因是没有排序，OUT 先到把计数打成负数。修法是按分钟排序、同分钟 IN 在前，扫描时对 OUT 做下界保护。
+>
+> **EN**：Out-of-order events give peak 0 instead of 1 — no sort, and OUT runs first. I sort by minute with IN before OUT at the same minute and clamp the count at zero.
 
 ## 2.16  R11  文件去重 / 软链接（File dedup / symlink）
 
@@ -2092,6 +2152,12 @@ private String sha256(String content) {
 **答案（中文 / English）**  
 根因是用 `size` 当唯一性判断，`size` 只是内容的必要条件。修法分两步：先按 `size` 粗筛，只对同 size 的文件算内容哈希，用 `size:hash` 做 key，必要时再逐字节确认；空文件跳过，因为软链接省不了空间。建链前重新校验源文件，缩小 TOCTOU 窗口。  
 The root cause is treating size as identity, but size is only necessary, not sufficient. I filter by size first, hash only the same-size candidates, key the group by `size:hash`, and optionally confirm byte-for-byte. Empty files are skipped because a symlink saves nothing. I re-check the source before linking to narrow the TOCTOU window.
+
+**口述（60 秒）**
+
+> **中**：同大小不同内容的测试期望空却拿到一组；根因是只按 size 分组。修法是按 (size, 内容哈希) 分组，大文件流式哈希，建链前再校验以缩小 TOCTOU。
+>
+> **EN**：Same-size files with different content are grouped as duplicates — the key is size only. I group by (size, content hash), hash large files as a stream, and re-check before linking to narrow the TOCTOU window.
 
 ## 2.17  代码质量与边界清单
 
