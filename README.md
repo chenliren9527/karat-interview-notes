@@ -222,6 +222,10 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 4. 分页：默认 limit、上限、cursor（keyset）优于 offset，返回 nextCursor。
 5. 错误模型：`{code,message,traceId}`；限流返回 429 + Retry-After。
 
+**3 分钟口述（English）**
+
+> First I clarify callers, retry semantics, pagination and versioning. I model `POST /payments` with an `Idempotency-Key`, `GET` by id, and cursor pagination. The key is persisted with a unique index, so a replay returns the same payment and a different amount returns 409. The trade-off is that keyset cannot jump pages, and idempotency costs a TTL table.
+
 **关键点**
 
 - 状态码要有语义，不要把业务错误都塞进 200。
@@ -273,6 +277,10 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 3. 索引：等值列在前、范围列在后、排序列最后；复合索引遵守最左前缀。
 4. 用 EXPLAIN 看 type / key / rows / Extra；避免 N+1 和函数导致索引失效。
 5. 迁移：大表加索引要 online；改字段用 expand-contract。
+
+**3 分钟口述（English）**
+
+> First I clarify the query, its filters and the data volume. I design the table, then a composite index that matches the filter order and sort — here `(tenant_id, status, created_at)`. I confirm with `EXPLAIN` that it is used. The trade-off is write amplification and index size; an extra index is not free.
 
 **关键点**
 
@@ -326,6 +334,10 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 4. 异常：穿透（空值缓存/布隆）、击穿（singleflight/互斥）、雪崩（TTL jitter）。
 5. 指标：命中率、回源 QPS、延迟、脏读。
 
+**3 分钟口述（English）**
+
+> First I clarify the read/write ratio and how stale a read may be. I put a cache-aside layer in front with a TTL and explicit invalidation on writes. For a hot key I add single-flight or a short lock so only one request reloads. The trade-off is a bounded staleness window versus database load.
+
 **关键点**
 
 - 缓存不是数据库，必须能降级回源。
@@ -377,6 +389,10 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 3. 投递：至少一次 + 消费端幂等（业务唯一键/去重表）。
 4. 失败：有限重试 + DLQ + 告警；监控积压与消费速率。
 5. 一致性：outbox（本地事务 + 发消息）或 CDC。
+
+**3 分钟口述（English）**
+
+> First I clarify the delivery guarantee and ordering requirements. I publish through an outbox in the same transaction as the write, and make the consumer idempotent with a dedupe key. Poison messages go to a DLQ after bounded retries. The trade-off is extra latency and storage versus losing or duplicating events.
 
 **关键点**
 
@@ -430,6 +446,10 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 4. 幂等：业务唯一键、状态机、去重表。
 5. 对账：T+1 对账、差异修复、告警。
 
+**3 分钟口述（English）**
+
+> First I clarify which operations must be atomic and which can be eventually consistent. I keep the local write and an outbox in one transaction, then let a saga compensate or a reconciliation job repair drift. I do not use 2PC because it couples availability across services. The trade-off is temporary inconsistency in exchange for availability.
+
 **关键点**
 
 - 优先本地事务；不要为了“微服务”硬拆事务。
@@ -481,6 +501,10 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 3. 读多：缓存 + 读副本；写多：分片。
 4. 分片键：高基数、均匀、查询常带；避免热点。
 5. 扩容：一致性哈希/预分片；双写迁移、可回滚。
+
+**3 分钟口述（English）**
+
+> First I identify the bottleneck — reads, writes or a hot key. I add read replicas for reads, choose a shard key with even distribution, and keep cross-shard queries rare. I plan resharding with dual writes or a shadow table. The trade-off is that cross-shard joins and transactions become expensive.
 
 **关键点**
 
@@ -534,6 +558,10 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 4. 返回 429 + Retry-After；区分限流与熔断。
 5. 监控：拒绝率、热点租户、误伤。
 
+**3 分钟口述（English）**
+
+> First I clarify the limit per tenant, burst size and what a 429 should tell the client. I implement a token bucket in Redis with a Lua script so the check-and-decrement is atomic across instances, and return `429` with `Retry-After`. The trade-off is a Redis round trip per request versus exact global limits.
+
 **关键点**
 
 - 限流要分层：网关 + 服务 + 依赖。
@@ -585,6 +613,10 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 3. 授权：RBAC/ABAC；资源级权限；最小权限。
 4. 数据：TLS、PII 加密/脱敏、审计日志、密钥管理。
 5. 防护：输入校验、限流、CSRF/XSS、越权测试。
+
+**3 分钟口述（English）**
+
+> First I clarify who calls the API and what they may access. I use short-lived JWTs with refresh tokens, enforce tenant scoping in the query, and keep a revocation list for the access-token TTL. PII is encrypted at rest and masked in logs. The trade-off is statelessness versus immediate revocation.
 
 **关键点**
 
@@ -638,6 +670,10 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 4. Trace：跨服务传播、采样、慢调用。
 5. 告警：症状告警、runbook、dashboard。
 
+**3 分钟口述（English）**
+
+> First I clarify the SLO and where the request spends its time. I correlate logs, metrics and traces by request id, then alert on symptoms that page a human, not on every metric. The trade-off is telemetry cost and cardinality versus visibility.
+
 **关键点**
 
 - 先定 SLO，再定告警。
@@ -689,6 +725,10 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 3. 重试：仅幂等调用，指数退避 + jitter，有上限。
 4. 熔断：失败率/慢调用阈值；半开探测。
 5. 隔离/降级：线程池/信号量、舱壁、兜底响应。
+
+**3 分钟口述（English）**
+
+> First I bound every call with a timeout smaller than the caller budget, retry only transient errors with jitter and a cap, and put a circuit breaker in front of a failing dependency. If it stays down, I degrade to a cheaper response. The trade-off is availability versus freshness or completeness.
 
 **关键点**
 
@@ -742,6 +782,10 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 4. 带宽 = QPS × 平均响应大小。
 5. 留 2–3 倍余量，并说出瓶颈在哪。
 
+**3 分钟口述（English）**
+
+> First I turn DAU into QPS with a peak factor, then estimate storage from rows times bytes times retention. I derive a latency budget per hop and check it against the 20/30 minute assessment. The trade-off is over-provisioning for peaks versus cost; the estimate should change the design, not just be a number.
+
 **关键点**
 
 - 用数量级，不追求精确。
@@ -793,6 +837,10 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 3. DB 迁移：expand（加新列/双写）→ migrate → contract（删旧）。
 4. 回滚：向前兼容；保留旧字段/开关。
 5. 验证：指标、日志、对账、灰度。
+
+**3 分钟口述（English）**
+
+> First I make the change additive: add the column, dual-write, backfill in batches, then switch reads. I ship with blue-green or canary and watch error rate and latency before widening. Rollback means keeping the old column and the old code path until the new one is proven. The trade-off is speed versus safety.
 
 **关键点**
 
