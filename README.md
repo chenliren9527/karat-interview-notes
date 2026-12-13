@@ -7,7 +7,7 @@
 > 不再刷偏门算法，练“读现有代码、修 bug、加功能、讲清取舍”。
 
 - **适用场景**：HSBC Backend Karat 评估
-- **题库构成**：S 类 System Design 12 题 · R 类 Real-World Coding 8 例 · 基础速查
+- **题库构成**：S 类 System Design 12 题 · R 类 Real-World Coding 11 例 · 基础速查
 - **参考语言**：Java（主力）· 少量 Python 对照
 - **版本 / 日期**：v3.0 · 2026 年 12 月
 
@@ -935,6 +935,26 @@ GET  /policies/{id}
 
 > First I clarify the end-to-end scenario: who acts, what must stay consistent, and what audit is required. I walk the policy lifecycle — create, query, update status, soft delete — checking idempotency, tenant scoping and audit at each step. Then I name the bottleneck and the main failure mode. The trade-off is consistency versus availability and latency.
 
+**开场问法（English）**
+
+> “Walk me through the design of a policy quote and application service end to end — what are the main components, and where does it break?”
+>
+> **→** 澄清渠道、规模、一致性、合规；给出 Quote / Application / Policy 三个服务 + 网关、DB、缓存、MQ；用 outbox 保证 application→policy 最终一致；点出报价过期、重复提交、状态机非法流转三个失败点。
+>
+> **EN｜** Clarify channels, volume, consistency and compliance; model Quote, Application and Policy services with a gateway, database, cache and MQ; use an outbox for application→policy consistency; name the failure modes: expired quote, duplicate submit, illegal state transition.
+
+**追问（基于开场题深挖）**
+
+- **How do you keep application and policy consistent?（如何保证申请与保单一致？）**
+  > **→** outbox + 幂等消费者 + T+1 对账；跨服务步骤用 saga 补偿。
+  > **EN｜** Outbox plus an idempotent consumer and T+1 reconciliation; saga compensation for cross-service steps.
+- **What if the quote expires mid-application?（报价中途过期怎么办？）**
+  > **→** 提交时校验 `expiresAt`，过期就要求重新报价；状态机只允许 `QUOTED → SUBMITTED`，非法流转返回 409。
+  > **EN｜** Validate `expiresAt` on submit and force a re-quote when expired; the state machine only allows `QUOTED → SUBMITTED`, anything else returns 409.
+- **How do you prevent duplicate applications on retry?（重试如何防重复申请？）**
+  > **→** 客户端带 `Idempotency-Key`，落库 + 唯一索引；状态推进用条件更新（`update ... where status = 'QUOTED'`）。
+  > **EN｜** The client sends an `Idempotency-Key`, persisted with a unique index; state transitions use a conditional update (`where status = 'QUOTED'`).
+
 **20 分钟深挖顺序**
 
 1. 3 min：澄清规模、渠道、一致性、监管要求。
@@ -1009,9 +1029,9 @@ GET  /policies/{id}
 
 > 开场三句话
 >
-> **→** 
+> **→** 我先把目标和验收标准复述一遍；先读测试和入口，再动手；每 2–3 分钟同步一次思路。
 >
-> **EN｜**
+> **EN｜** Let me restate the goal and the acceptance criteria; I'll read the tests and the entry point before changing anything; I'll walk you through my reasoning every couple of minutes.
 
 ## 2.3  读陌生代码的 10 个切入点
 
