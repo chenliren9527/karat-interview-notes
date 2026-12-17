@@ -8,12 +8,12 @@
 >
 > 练“读现有代码、debug、在已有代码库上加功能、讲清取舍”。
 
-- **适用场景**：Backend GCB5（Mid-level）；GCB4（Senior）的端到端深挖仅作加练
-- **内容构成**：S1–S12 广度主题 12 个 · GCB4/Senior 选练 1 个 · R1–R11 修 bug/补功能案例 11 个 · F1–F2 从正常基线出发的功能扩展练习 2 个
+- **适用场景**：仅 Backend GCB5（Mid-level）
+- **内容构成**：S1–S12 广度主题 12 个 · R1–R11 修 bug/补功能案例 11 个 · F1–F2 从正常基线出发的功能扩展练习 2 个
 - **参考语言**：Java 示例为主，少量 Python 对照。截图强调 *preferred programming language* 且评估 *language-agnostic*，请使用自己最熟练且被允许的语言
-- **版本 / 日期**：v3.1 · 2026 年 12 月
+- **版本 / 日期**：v3.2 · 2026 年 12 月
 
-> **当前口径（来自本次截图）**：岗位行为 Engineering / Backend / GCB5（Mid-level）。评估由 20 分钟 System Design – Breadth（40%）和 30 分钟 Real-World Backend Coding（60%）组成。GCB5 的系统设计会问**一组相对独立的主题**；GCB4（Senior）才用**单个场景连续深挖**。两个级别共用 Real-World Coding，要求在已有代码库上 **debug + 添加功能**，语言无关。
+> **当前口径（来自本次截图）**：岗位行为 Engineering / Backend / GCB5（Mid-level）。评估由 20 分钟 System Design – Breadth（40%）和 30 分钟 Real-World Backend Coding（60%）组成。GCB5 的系统设计聚焦**一组相对独立的主题**；编码环节要求在已有代码库上 **debug + 添加功能**，语言无关。本仓库仅覆盖 GCB5，不包含其他岗位级别的内容。
 >
 > **信息边界**：本资料来自个人备考笔记、旧版整理与当前截图，不是官方题库、评分标准或考试承诺。截图未给出公司/评估供应商、题量或整场总时长；“冲刺范围”、评分观察点、流程红线等属于备考经验或旧笔记说法，以正式邀约、考官和平台说明为准。题目与面经版权归原出题方所有。
 
@@ -24,7 +24,6 @@
 - **系统版（GCB5 主线）**
   - 内容：S1–S12 全量 + R1–R11 全量 + F1–F2 功能扩展 + 基础速查 + 可填写自我介绍模板 + 附录截图
   - 适合：还有 1–2 周，想系统准备
-  - 进阶：S13 单个业务场景端到端深挖是 GCB4/Senior 风格，只在时间充裕或同时准备 GCB4 时加练
 - **冲刺版（时间不足时的优先级建议）**
   - 内容：S1–S8 + R1–R4 + F1、F2（时间不足先保 F1）；有富余再补 S9–S12、R5–R11
   - 适合：3–5 天内面试，先保高频
@@ -34,7 +33,7 @@
   - 内容：20/30、40/60、常见观察点、备考计划
   - 解决什么：先知道考什么
 - **第 1 章 S 类**
-  - 内容：System Design Breadth：12 个独立主题 + 4 套 5 分钟模拟 + 1 个 GCB4/Senior 端到端选练
+  - 内容：System Design Breadth：12 个独立主题 + 4 套 5 分钟模拟
   - 解决什么：40% 的广度题，3–4 分钟一题
 - **第 2 章 R 类**
   - 内容：Real-World Coding：5 步流程 + R1–R11 修 bug/补功能案例 + F1–F2 正常基线加功能
@@ -59,7 +58,7 @@
 - 第 3 章：算法每天 20 分钟保温，不刷 hard DP。
 - 第 4 章：用真实经历填写自我介绍与 STAR 模板、补测试、出声演练。
 
-**结构**：0 考试形式与口径 · 1 S 类 12 题（+ S13 选练）· 2 R 类 11 例 + F1–F2 功能扩展 · 3 算法速查 · 4 实战与行为面 · 附录截图。
+**结构**：0 考试形式与口径 · 1 S 类 12 题 · 2 R 类 11 例 + F1–F2 功能扩展 · 3 算法速查 · 4 实战与行为面 · 附录截图。
 
 注：非官方资料，仅供个人备考；正文代码为节选，完整可运行版本见 `problems/`。R1–R11 与 F1–F2 是据此整理的练习，不代表正式考试原题。
 
@@ -76,13 +75,13 @@
 - **System Design – Breadth**
   - 时长：20 min
   - 权重：40%
-  - 截图口径：GCB5（Mid-level）评估**一组相对独立的系统设计主题**；单个场景连续深挖属于 GCB4（Senior）
+  - 截图口径：GCB5（Mid-level）评估**一组相对独立的系统设计主题**
   - 常见练习主题：API、DB、缓存、队列、限流、安全、可观测性……（具体题目以现场为准）
   - 你的动作：3–4 分钟一题：澄清 → 结构 → 瓶颈 → tradeoff
 - **Real-World Backend Coding**
   - 时长：30 min
   - 权重：60%
-  - 截图口径：GCB5 与 GCB4 共用；在已有代码库上 **debug + 添加功能**，语言无关
+  - 截图口径：在已有代码库上 **debug + 添加功能**，语言无关
   - 你的动作：读码 → 复现 → 最小修改 → 回归
   - 练习时建议补回归测试来验证改动，但“单独按测试计分”不是截图确认的信息
 
@@ -131,7 +130,7 @@
 
 - **14 天**
   - 路线：GCB5 系统版
-  - 每天做什么：S1–S12 每天 2 题 + R1–R11 每天 1 例 + 完成 F1、F2 功能扩展 + 30 分钟算法保温；S13 仅在余力充足时选练
+  - 每天做什么：S1–S12 每天 2 题 + R1–R11 每天 1 例 + 完成 F1、F2 功能扩展 + 30 分钟算法保温
 - **7 天**
   - 路线：GCB5 压缩版
   - 每天做什么：S1–S8 每天 2 题 + R1–R4 每天 1 例 + F1、F2 至少各限时完成 1 遍 + 2 次模拟
@@ -159,7 +158,6 @@ S = System Design，R = Real-World Coding，F = 自编功能扩展；A/B/C 是�
 - **S10** — 题目：Resilience · 类型：设计 · 核心考点：timeout、retry、熔断、降级 · 小节：1.11
 - **S11** — 题目：Capacity estimation · 类型：设计 · 核心考点：QPS、存储、延迟预算 · 小节：1.12
 - **S12** — 题目：Deployment & migration · 类型：设计 · 核心考点：蓝绿/金丝雀、expand-contract · 小节：1.13
-- **S13（选练）** — 题目：保单场景（端到端） · 类型：**GCB4 / Senior 加练** · 核心考点：单场景连续深挖 · 小节：1.15 · *GCB5 主线不要求*
 - **R1** — 题目：重复扣款 / 幂等 · 类型：编码 · **修 bug（幂等）** · 核心考点：唯一键、重试、并发 · 小节：2.6
 - **R2** — 题目：交易 API：均值 · 类型：编码 · **修 bug（聚合范围）** · 核心考点：聚合、边界 · 小节：2.7
 - **R3** — 题目：N+1 / 索引 · 类型：编码 · **修 bug（查询性能）** · 核心考点：批量查询、EXPLAIN · 小节：2.8
@@ -913,106 +911,11 @@ System Design 是 breadth：当前截图只说明 GCB5 会问**一组相对独�
 - **录音回听**：有没有“嗯、然后”、有没有跑题、有没有 tradeoff。
 - 把不会的点记回对应 S 小节，第二天只补那一个点。
 
-## 1.15  端到端单场景：保单报价 / 投保服务（GCB4 / Senior 选练）
-
-> **GCB5 备考提示**：当前截图把“用单个场景连续深挖多个系统设计领域”归为 **GCB4（Senior）**；GCB5（Mid-level）主要考一组相对独立的主题。本节保留作进阶加练或同时准备 GCB4 时使用，不计入 GCB5 的 S1–S12 主线，也不假设你的简历里有保单平台经历。
-
-单场景深挖会用一个业务场景连续追问。下面以保单报价 / 投保服务为例，展示如何在一个场景里串联 API、一致性、幂等、状态机与可观测性。
-
-**需求**
-
-- 保险产品报价、投保申请、核保、出单；多渠道（Web/API/代理）。
-- 读多写少：产品配置读多，申请/保单写少但要求强一致、可审计。
-- 合规：PII、权限、审计日志、保单状态不可非法流转。
-
-**API**
-
-**核心端点（节选）**
-
-```text
-POST /quotes                 -> {quoteId, premium, expiresAt}
-POST /applications           -> {applicationId, status}
-GET  /applications/{id}      -> {status, quoteId, updatedAt}
-POST /applications/{id}/submit
-GET  /policies/{id}
-```
-
-**数据模型**
-
-- `product`（产品配置）、`quote`（报价，含 expiresAt）、`application`（申请，状态机）、`policy`（保单）。
-- 金额用整数分；状态用枚举；所有表带 `tenant_id`、`created_at`、`updated_at`、`version`。
-- `outbox` 表用于 application → policy 的事件；`audit_log` 记录状态变更。
-
-**架构**
-
-- API Gateway → Quote Service / Application Service / Policy Service。
-- PostgreSQL/Oracle 存交易数据；Redis 缓存产品配置；MQ 做核保/出单异步；对象存储放材料。
-- Outbox + 消费者保证 application 与 policy 最终一致；T+1 对账。
-
-**3 分钟口述（English）**
-
-> First I clarify the end-to-end scenario: who acts, what must stay consistent, and what audit is required. I walk the policy lifecycle — create, query, update status, soft delete — checking idempotency, tenant scoping and audit at each step. Then I name the bottleneck and the main failure mode. The trade-off is consistency versus availability and latency.
-
-**开场问法（English）**
-
-> “Walk me through the design of a policy quote and application service end to end — what are the main components, and where does it break?”
->
-> **→** 澄清渠道、规模、一致性、合规；给出 Quote / Application / Policy 三个服务 + 网关、DB、缓存、MQ；用 outbox 保证 application→policy 最终一致；点出报价过期、重复提交、状态机非法流转三个失败点。
->
-> **EN｜** Clarify channels, volume, consistency and compliance; model Quote, Application and Policy services with a gateway, database, cache and MQ; use an outbox for application→policy consistency; name the failure modes: expired quote, duplicate submit, illegal state transition.
-
-**追问（基于开场题深挖）**
-
-- **How do you keep application and policy consistent?（如何保证申请与保单一致？）**
-  > **→** outbox + 幂等消费者 + T+1 对账；跨服务步骤用 saga 补偿。
-  > **EN｜** Outbox plus an idempotent consumer and T+1 reconciliation; saga compensation for cross-service steps.
-- **What if the quote expires mid-application?（报价中途过期怎么办？）**
-  > **→** 提交时校验 `expiresAt`，过期就要求重新报价；状态机只允许 `QUOTED → SUBMITTED`，非法流转返回 409。
-  > **EN｜** Validate `expiresAt` on submit and force a re-quote when expired; the state machine only allows `QUOTED → SUBMITTED`, anything else returns 409.
-- **How do you prevent duplicate applications on retry?（重试如何防重复申请？）**
-  > **→** 客户端带 `Idempotency-Key`，落库 + 唯一索引；状态推进用条件更新（`update ... where status = 'QUOTED'`）。
-  > **EN｜** The client sends an `Idempotency-Key`, persisted with a unique index; state transitions use a conditional update (`where status = 'QUOTED'`).
-
-**20 分钟深挖顺序**
-
-1. 3 min：澄清规模、渠道、一致性、监管要求。
-2. 5 min：API + 数据模型 + 状态机。
-3. 5 min：架构图与关键组件。
-4. 5 min：挑一个深挖（幂等、状态机、核保超时、分片）。
-5. 2 min：tradeoff + 监控/对账。
-
-**最容易被追问的 6 个点**
-
-- **重复提交**：报价/投保都要 idempotency key；申请状态机拒绝重复 submit。
-- **报价过期**：`expiresAt` 校验；过期重新报价；价格快照。
-- **核保超时**：异步 + 状态 `UNDERWRITING`；超时补偿/人工介入。
-- **保单号生成**：号段/雪花；唯一约束；不可回退。
-- **状态机**：DRAFT → SUBMITTED → UNDERWRITING → APPROVED/REJECTED → ISSUED；非法流转返回 409。
-- **审计**：谁、何时、从什么状态到什么状态；不可篡改。
-
-> **English reference（GCB4 选练；理解后用自己的话表达）**
->
-> “The core is a policy quote and application service built around a state machine: quote → application → underwriting → policy. I'd use idempotency keys for quote and submit, an outbox for application-to-policy consistency, and T+1 reconciliation for money and policy records. I'd validate it with failure injection and a rollback path.”
-
-**S13 英文追问**
-
-- **Why a state machine?** → It enforces legal transitions, makes retries idempotent, and gives every change an audit record.
-- **How do you handle duplicate submissions?** → Idempotency key on quote/submit plus a unique constraint; return the existing application.
-- **What if underwriting times out?** → Keep `UNDERWRITING`, retry with a cap, move to manual review, and reconcile later.
-
-**取舍与失败处理**
-
-- **一致性 vs 可用性**：申请/保单状态强一致；报价/产品配置可缓存、允许短时间陈旧。
-- **存储边界**：交易数据落 Oracle/PostgreSQL；高频读取/弹性扩展放 DynamoDB；用 outbox 保证事件不丢。
-- **扩展**：按 `tenant_id + policy_id` 分片；读副本承载查询；产品配置本地缓存。
-- **失败**：核保超时、MQ 重复消费、保单号冲突、对账差异——都要有补偿/告警/人工兜底。
-- **监控**：申请状态分布、核保时长、出单成功率、对账差异、P99 延迟。
-
 ---
 
 # 第 2 章  R 类 · Real-World Backend Coding（30 min / 60%）
 
-当前截图确认：Real-World Backend Coding 占 **60%**，是权重最高的部分；GCB5 与 GCB4 共用，要求在**已有代码库上 debug，并添加功能**，使用自己偏好的编程语言。截图没有规定具体框架、测试框架或题目形式；本仓库的 `problems/` 用可运行的小项目来训练这些能力。
+当前截图确认：Real-World Backend Coding 占 **60%**，是权重最高的部分；要求在**已有代码库上 debug，并添加功能**，使用自己偏好的编程语言。截图没有规定具体框架、测试框架或题目形式；本仓库的 `problems/` 用可运行的小项目来训练这些能力。
 
 ## 2.1  截图口径与训练重点
 
@@ -2514,7 +2417,7 @@ int lowerBound(String key) {
 
 自我介绍不是复述简历，而是给面试官一个“继续追问的钩子”。60 秒只讲三件事：**你是谁、你做成过什么、你为什么适合这个岗位**。
 
-> **使用前提**：以下均为可填写的结构与模板，不是可直接照背的范文。请把 `[...]` 替换为你的真实经历、职责和结果；当前截图的目标是 GCB5（Mid-level），建议突出独立交付、代码质量、debug 与持续改进，不必包装成 Senior 或“端到端负责人”。不要虚构年限、头衔、项目或数字。公司名、学校名不必在开场逐一报出。
+> **使用前提**：以下均为可填写的结构与模板，不是可直接照背的范文。请把 `[...]` 替换为你的真实经历、职责和结果；当前截图的目标是 GCB5（Mid-level），建议突出独立交付、代码质量、debug 与持续改进。不要虚构年限、头衔、项目或数字。公司名、学校名不必在开场逐一报出。
 
 ### 4.1.1  60 秒结构
 
