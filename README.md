@@ -1,67 +1,73 @@
-# HSBC Backend · Karat 面试题库（重构版）
+# Backend GCB5 · 面试复习笔记（重构版）
 
-> **BACKEND INTERVIEW · 2026**
+> **BACKEND INTERVIEW · GCB5 · 2026**
 >
-> 20 min System Design Breadth + 30 min Real-World Coding
+> 当前目标：Engineering / Backend / **GCB5（Mid-level）**
 >
-> 不再刷偏门算法，练“读现有代码、修 bug、加功能、讲清取舍”。
+> 20 min System Design – Breadth（40%）+ 30 min Real-World Backend Coding（60%）
+>
+> 练“读现有代码、debug、在已有代码库上加功能、讲清取舍”。
 
-- **适用场景**：HSBC Backend Karat 评估
-- **题库构成**：S 类 System Design 12 题 · R 类 Real-World Coding 11 例 · 基础速查
-- **参考语言**：Java（主力）· 少量 Python 对照
-- **版本 / 日期**：v3.0 · 2026 年 12 月
+- **适用场景**：Backend GCB5（Mid-level）；GCB4（Senior）的端到端深挖仅作加练
+- **内容构成**：S1–S12 广度主题 12 个 · GCB4/Senior 选练 1 个 · R1–R11 修 bug/补功能案例 11 个 · F1 从正常基线加功能的扩展练习
+- **参考语言**：Java 示例为主，少量 Python 对照。截图强调 *preferred programming language* 且评估 *language-agnostic*，请使用自己最熟练且被允许的语言
+- **版本 / 日期**：v3.1 · 2026 年 12 月
 
-> 题目与面经来自个人备考笔记及原始截图，版权归原出题方所有。本资料仅供个人学习与面试准备，不代表官方题库或评分标准。
+> **当前口径（来自本次截图）**：岗位行为 Engineering / Backend / GCB5（Mid-level）。评估由 20 分钟 System Design – Breadth（40%）和 30 分钟 Real-World Backend Coding（60%）组成。GCB5 的系统设计会问**一组相对独立的主题**；GCB4（Senior）才用**单个场景连续深挖**。两个级别共用 Real-World Coding，要求在已有代码库上 **debug + 添加功能**，语言无关。
+>
+> **信息边界**：本资料来自个人备考笔记、旧版整理与当前截图，不是官方题库、评分标准或考试承诺。截图未给出公司/评估供应商、题量或整场总时长；“冲刺范围”、评分观察点、流程红线等属于备考经验或旧笔记说法，以正式邀约、考官和平台说明为准。题目与面经版权归原出题方所有。
 
 ---
 
 # 使用说明
 
-- **重构版**
-  - 内容：S1–S12 全量 + R1–R11 全量 + 基础速查 + 自我介绍 + 附录截图
+- **系统版（GCB5 主线）**
+  - 内容：S1–S12 全量 + R1–R11 全量 + F1 功能扩展 + 基础速查 + 可填写自我介绍模板 + 附录截图
   - 适合：还有 1–2 周，想系统准备
-- **冲刺版**
-  - 内容：S1–S8 核心 + R1–R4 核心 + 一页速查 + 自我介绍
+  - 进阶：S13 单个业务场景端到端深挖是 GCB4/Senior 风格，只在时间充裕或同时准备 GCB4 时加练
+- **冲刺版（时间不足时的优先级建议）**
+  - 内容：S1–S8 + R1–R4 + F1；有富余再补 S9–S12、R5–R11
   - 适合：3–5 天内面试，先保高频
+  - 注意：这是复习排序，**不是截图确认的题目范围**
 
 - **第 0 章**
-  - 内容：20/30、40/60、评分维度、备考计划
+  - 内容：20/30、40/60、常见观察点、备考计划
   - 解决什么：先知道考什么
 - **第 1 章 S 类**
-  - 内容：System Design Breadth：12 个主题 + 4 套 5 分钟模拟 + 端到端场景
+  - 内容：System Design Breadth：12 个独立主题 + 4 套 5 分钟模拟 + 1 个 GCB4/Senior 端到端选练
   - 解决什么：40% 的广度题，3–4 分钟一题
 - **第 2 章 R 类**
-  - 内容：Real-World Coding：5 步流程 + 11 个 bug/feature 案例
+  - 内容：Real-World Coding：5 步流程 + R1–R11 修 bug/补功能案例 + F1 正常基线加功能
   - 解决什么：60% 的读码、调试、加功能
 - **第 3 章**
   - 内容：A/B/C 算法题速查 + 复杂度表
-  - 解决什么：保温，不再占主线
+  - 解决什么：保温与读码追问，不占主线
 - **第 4 章**
-  - 内容：自我介绍、20+30 时间、英文模板、checklist
+  - 内容：可填写的自我介绍/行为面模板、20+30 时间、英文模板、checklist
   - 解决什么：开场与收尾
 - **附录**
   - 内容：原始题目截图（仅重构版）
   - 解决什么：核对原始措辞
 
-**考什么**：20 min System Design Breadth（40%）+ 30 min Real-World Coding（60%）；不考偏门算法，练“读代码、修 bug、加功能、讲取舍”。
+**考什么**：20 min System Design – Breadth（40%）+ 30 min Real-World Backend Coding（60%）；GCB5 主攻独立主题的广度，编码环节同时练“读代码、debug、加功能、讲取舍”。
 
 **怎么用（按顺序）**
 
-- 第 0 章：确认 20/30 与 40/60，再定每天练什么。
+- 第 0 章：确认 GCB5、20/30 与 40/60，区分截图事实和待确认信息，再定每天练什么。
 - S 类（第 1 章）：每题记 5 个关键词 + 1 个 tradeoff，能讲 3–4 分钟；不要背长答案。
-- R 类（第 2 章）：先遮住“最小修改”自己改，再对照 diff；`problems/` 有 11 个可运行项目，`mvn test` 先红后绿。
+- R 类（第 2 章）：先遮住“最小修改”自己改，再对照 diff；`problems/` 有 11 个先红后绿的修 bug/补功能项目，以及 1 个基线全绿、等你加功能的 F1。
 - 第 3 章：算法每天 20 分钟保温，不刷 hard DP。
-- 第 4 章：自我介绍、行为面 STAR、补测试、出声演练。
+- 第 4 章：用真实经历填写自我介绍与 STAR 模板、补测试、出声演练。
 
-**结构**：0 考试形式 · 1 S 类 12 题 · 2 R 类 11 例 · 3 算法速查 · 4 实战与行为面 · 附录截图。
+**结构**：0 考试形式与口径 · 1 S 类 12 题（+ S13 选练）· 2 R 类 11 例 + F1 功能扩展 · 3 算法速查 · 4 实战与行为面 · 附录截图。
 
-注：非官方资料，仅供个人备考；正文代码为节选，完整可运行版本见 `problems/`。
+注：非官方资料，仅供个人备考；正文代码为节选，完整可运行版本见 `problems/`。R1–R11 与 F1 是据此整理的练习，不代表正式考试原题。
 
 ---
 
 # 第 0 章  先看考试形式
 
-这张评估说明里，真正决定备考方向的只有三行：20 分钟 System Design、30 分钟 Real-World Coding、40/60 的权重。先把它拆开，再决定每天练什么。
+当前截图确认了岗位行 **Engineering / Backend / GCB5（Mid-level）**，以及两个环节的时长和权重：20 分钟 System Design – Breadth（40%）、30 分钟 Real-World Backend Coding（60%）。先把它拆开，再决定每天练什么。
 
 ## 0.1  20 + 30 的结构
 
@@ -70,38 +76,42 @@
 - **System Design – Breadth**
   - 时长：20 min
   - 权重：40%
-  - 考什么：多个孤立主题的广度：API、DB、缓存、队列、限流、安全、可观测性……
+  - 截图口径：GCB5（Mid-level）评估**一组相对独立的系统设计主题**；单个场景连续深挖属于 GCB4（Senior）
+  - 常见练习主题：API、DB、缓存、队列、限流、安全、可观测性……（具体题目以现场为准）
   - 你的动作：3–4 分钟一题：澄清 → 结构 → 瓶颈 → tradeoff
 - **Real-World Backend Coding**
   - 时长：30 min
   - 权重：60%
-  - 考什么：在现有代码库上 debug + 加功能 + 补测试
+  - 截图口径：GCB5 与 GCB4 共用；在已有代码库上 **debug + 添加功能**，语言无关
   - 你的动作：读码 → 复现 → 最小修改 → 回归
+  - 练习时建议补回归测试来验证改动，但“单独按测试计分”不是截图确认的信息
 
-- **算法不单独设轮**（按这张说明）：算法以真实代码/业务题形态出现，会用到 HashMap、滑窗、堆、二分、BFS 等。
+- **算法作为保温，不占主线**：截图只列出系统设计和实作编码两部分，没有提到单独算法轮；真实代码仍可能用到 HashMap、滑窗、堆、二分、BFS 等。
 - System Design 是 **breadth**，不是 45 分钟完整架构；每题说清 3–4 分钟就够。
 - Real-World Coding 的重点不是“写出最优解”，而是**在别人的代码上安全地改**。
-- 语言不限；你选 Java 就一路 Java，不要中途换语言。
+- 语言不限（*language-agnostic*），用 *preferred programming language*；只有 Java 是你最熟练的语言时才主用 Java，否则不要为了这份笔记临时换语言。
 
-## 0.2  评分维度与时间分配
+## 0.2  常见观察点与时间分配（备考建议）
 
-*清单 0-2  评分维度与动作*
+> 以下评分观察点和时间切分是训练建议，不是当前截图给出的官方评分表。
+
+*清单 0-2  常见观察点与动作*
 
 - **问题理解**
   - 面试官在看什么：有没有澄清输入输出、规模、边界
-  - 你怎么拿分：开口先复述 + 问 1–2 个关键问题
+  - 练习动作：开口先复述 + 问 1–2 个关键问题
 - **结构与取舍**
   - 面试官在看什么：有没有 API/数据模型/瓶颈/tradeoff
-  - 你怎么拿分：每题固定四段式
+  - 练习动作：每题固定四段式
 - **代码能力**
   - 面试官在看什么：能不能读陌生代码、最小修改、补测试
-  - 你怎么拿分：先跑测试，再改；改完加回归
+  - 练习动作：先跑测试，再改；改完加回归
 - **沟通**
   - 面试官在看什么：有没有边做边说、卡住时求助
-  - 你怎么拿分：每 2–3 分钟同步一次思路
+  - 练习动作：每 2–3 分钟同步一次思路
 - **工程判断**
   - 面试官在看什么：边界、权限、幂等、监控、迁移
-  - 你怎么拿分：主动提 1–2 个工程细节
+  - 练习动作：主动提 1–2 个工程细节
 
 > **30 分钟 Real-World Coding 的时间分配**
 >
@@ -120,20 +130,22 @@
 *清单 0-3  按剩余时间选择路线*
 
 - **14 天**
-  - 路线：完整版
-  - 每天做什么：S1–S12 每天 2 题 + R1–R11 每天 1 例 + 30 分钟算法保温
+  - 路线：GCB5 系统版
+  - 每天做什么：S1–S12 每天 2 题 + R1–R11 每天 1 例 + 完成 F1 功能扩展 + 30 分钟算法保温；S13 仅在余力充足时选练
 - **7 天**
-  - 路线：重构版压缩
-  - 每天做什么：S1–S8 每天 2 题 + R1–R4 每天 1 例 + 2 次模拟
+  - 路线：GCB5 压缩版
+  - 每天做什么：S1–S8 每天 2 题 + R1–R4 每天 1 例 + F1 至少限时完成 1 遍 + 2 次模拟
 - **3 天**
   - 路线：冲刺版
-  - 每天做什么：S1–S8 速记 + R1–R4 手写 + 自我介绍 + 1 次模拟
+  - 每天做什么：S1–S8 速记 + R1–R4 手写 + F1 口述设计并实现核心规则 + 用真实经历演练自我介绍 + 1 次模拟
 
-## 0.4  题库索引
+> 上表的取舍只是按剩余时间排优先级；当前截图并未限定只考 S1–S8 或 R1–R4。
 
-S = System Design，R = Real-World Coding；A/B/C 是原有算法题，已降为第 3 章速查。
+## 0.4  内容索引
 
-*清单 0-4  v3.0 题库索引*
+S = System Design，R = Real-World Coding，F = 自编功能扩展；A/B/C 是原有算法题，已降为第 3 章速查。R1–R11、F1 都是练习，不是官方公布的原题。
+
+*清单 0-4  v3.1 内容索引*
 
 - **S1** — 题目：API design & idempotency · 类型：设计 · 核心考点：REST、分页、幂等键、错误模型 · 小节：1.2
 - **S2** — 题目：DB schema & index · 类型：设计 · 核心考点：复合索引、N+1、EXPLAIN · 小节：1.3
@@ -147,31 +159,34 @@ S = System Design，R = Real-World Coding；A/B/C 是原有算法题，已降为
 - **S10** — 题目：Resilience · 类型：设计 · 核心考点：timeout、retry、熔断、降级 · 小节：1.11
 - **S11** — 题目：Capacity estimation · 类型：设计 · 核心考点：QPS、存储、延迟预算 · 小节：1.12
 - **S12** — 题目：Deployment & migration · 类型：设计 · 核心考点：蓝绿/金丝雀、expand-contract · 小节：1.13
-- **S13** — 题目：保单场景（端到端） · 类型：设计 · 核心考点：端到端深挖 · 小节：1.15
-- **R1** — 题目：重复扣款 / 幂等 · 类型：编码 · 核心考点：唯一键、重试、并发 · 小节：2.6
-- **R2** — 题目：交易 API：均值 · 类型：编码 · 核心考点：聚合、边界 · 小节：2.7
-- **R3** — 题目：N+1 / 索引 · 类型：编码 · 核心考点：批量查询、EXPLAIN · 小节：2.8
-- **R4** — 题目：刷卡跨午夜 · 类型：编码 · 核心考点：时间窗口、时区、取模 · 小节：2.9
-- **R5** — 题目：进出记录器并发 · 类型：编码 · 核心考点：check-then-act、原子性 · 小节：2.10
-- **R6** — 题目：城市补全缓存失效 · 类型：编码 · 核心考点：TTL、主动失效、击穿 · 小节：2.11
-- **R7** — 题目：下游重试 / 熔断 · 类型：编码 · 核心考点：backoff、jitter、幂等 · 小节：2.12
-- **R8** — 题目：审计日志 / 软删除 · 类型：编码 · 核心考点：兼容、迁移、查询过滤 · 小节：2.13
-- **R9** — 题目：课程先修 / 拓扑排序（Course prerequisites） · 类型：编码 · 核心考点：拓扑排序、环检测、边界 · 小节：2.14
-- **R10** — 题目：门禁峰值 / 最大同时在场（Peak occupancy） · 类型：编码 · 核心考点：排序、同分钟顺序、边界 · 小节：2.15
-- **R11** — 题目：文件去重 / 软链接（File dedup / symlink） · 类型：编码 · 核心考点：内容哈希、误判、TOCTOU · 小节：2.16
+- **S13（选练）** — 题目：保单场景（端到端） · 类型：**GCB4 / Senior 加练** · 核心考点：单场景连续深挖 · 小节：1.15 · *GCB5 主线不要求*
+- **R1** — 题目：重复扣款 / 幂等 · 类型：编码 · **修 bug（幂等）** · 核心考点：唯一键、重试、并发 · 小节：2.6
+- **R2** — 题目：交易 API：均值 · 类型：编码 · **修 bug（聚合范围）** · 核心考点：聚合、边界 · 小节：2.7
+- **R3** — 题目：N+1 / 索引 · 类型：编码 · **修 bug（查询性能）** · 核心考点：批量查询、EXPLAIN · 小节：2.8
+- **R4** — 题目：刷卡跨午夜 · 类型：编码 · **修 bug（时间边界）** · 核心考点：时间窗口、时区、取模 · 小节：2.9
+- **R5** — 题目：进出记录器并发 · 类型：编码 · **修 bug（并发）** · 核心考点：check-then-act、原子性 · 小节：2.10
+- **R6** — 题目：城市补全缓存失效 · 类型：编码 · **修 bug（缓存一致性）** · 核心考点：TTL、主动失效、击穿 · 小节：2.11
+- **R7** — 题目：下游重试 / 熔断 · 类型：编码 · **修 bug（重试分类）** · 核心考点：backoff、jitter、幂等 · 小节：2.12
+- **R8** — 题目：审计日志 / 软删除 · 类型：编码 · **功能补齐（软删除 + 审计）** · 核心考点：兼容、迁移、查询过滤 · 小节：2.13
+- **R9** — 题目：课程先修 / 拓扑排序（Course prerequisites） · 类型：编码 · **修 bug（环检测）** · 核心考点：拓扑排序、环检测、边界 · 小节：2.14
+- **R10** — 题目：门禁峰值 / 最大同时在场（Peak occupancy） · 类型：编码 · **修 bug（排序/边界）** · 核心考点：排序、同分钟顺序、边界 · 小节：2.15
+- **R11** — 题目：文件去重 / 软链接（File dedup / symlink） · 类型：编码 · **修 bug（误判/哈希）** · 核心考点：内容哈希、误判、TOCTOU · 小节：2.16
+- **F1** — 题目：支付账本部分退款（Payment refunds） · 类型：**功能扩展（自编，基线全绿）** · 核心考点：兼容旧接口、幂等、金额边界 · 目录 `problems/f1-payment-refunds/` · 小节：2.19
 
 ---
 
-## 0.5  官方口径与红线
+## 0.5  补充流程、纪律与红线（待正式邀约确认）
 
-- **评分偏好**：做 2/3 但讲清思路 > 做完 3/3 但沉默；先解释再编码、边写边说、主动说复杂度。
-- **四条红线**：不搜答案、不分屏、不让他人协助、操作前先告知（打开代码/运行/切窗口前说一句）。
-- **能查 / 不能查**：可问面试官、查官方文档与语法参考；不能搜题/搜答案、不能自带 ChatGPT（AI-enabled 场次除外）。
-- **时间轴**：预约 → 48h 前确认 → 24h 改期截止 → 当天 60 min（50 正式 + 10 缓冲）。
+以下来自旧笔记或通用面试经验，**当前截图不能证实**，不是本仓库发布的官方规则；请以正式邀约、考官和评估平台的通知为准。
+
+- **可能的观察偏好（经验）**：做 2/3 但讲清思路 > 做完 3/3 但沉默；先解释再编码、边写边说、主动说复杂度。
+- **纪律建议（待确认）**：不搜答案、不分屏、不让他人协助；操作前先告知（打开代码/运行/切窗口前说一句）。
+- **工具边界（待确认）**：能否询问考官、查官方文档/语法参考，以及是否允许 AI 辅助，均以邀约和当场规则为准；若禁止搜题或使用 AI，必须遵守。
+- **时间轴（旧笔记，待确认）**：预约 → 48h 前确认 → 24h 改期截止 → 当天 60 min（50 正式 + 10 缓冲）。当前截图只写评估环节 20 + 30 分钟，整场总时长和缓冲未说明。
 
 # 第 1 章  S 类 · System Design Breadth（20 min / 40%）
 
-System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个 3–4 分钟。不要把它答成 45 分钟完整架构；每题讲清“澄清 → 结构 → 瓶颈 → tradeoff”即可。
+System Design 是 breadth：当前截图只说明 GCB5 会问**一组相对独立的主题**，没有规定题数。备考时可按 3–4 分钟一题演练；若确实有多题，不要把它答成 45 分钟完整架构。每题讲清“澄清 → 结构 → 瓶颈 → tradeoff”即可。
 
 ## 1.1  3 分钟答题框架
 
@@ -254,7 +269,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > **EN｜** Additive changes only: new fields, optional parameters, new endpoints, with existing semantics unchanged. For breaking changes expose `/v2` or a header-based version next to the old one, watch per-version traffic, then retire it. On the data side use expand-contract: add the column, dual-write, read the new column, then drop the old one, so a rollback is always possible.
 
-> **English answer（可直接背）**
+> **English reference（理解后用自己的话表达，不必逐字背）**
 >
 > I'd start by clarifying the consumers, read/write ratio, idempotency and pagination needs. Then I'd model the resource with clear endpoints, add an Idempotency-Key backed by a unique constraint, use cursor pagination with a stable sort, and return a consistent error envelope with traceId. The main tradeoffs are offset versus cursor pagination, and extra storage for idempotency records.
 
@@ -310,7 +325,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > **EN｜** For a secondary index, use online DDL — `ALGORITHM=INPLACE, LOCK=NONE` on MySQL 8, `ONLINE` on Oracle — run it at low traffic, throttle it and watch replication lag. For a column change, use expand-contract: add the new column, dual-write, backfill in primary-key batches, switch reads, then drop the old column. A plain `alter` rewrites and locks the table.
 
-> **English answer（可直接背）**
+> **English reference（理解后用自己的话表达，不必逐字背）**
 >
 > I'd start from the query pattern, design the table with a business unique key and audit fields, then add a composite index with equality columns first, range next and sort last. I'd verify it with EXPLAIN, avoid N+1, and add the index online. The tradeoff is write amplification and storage versus read latency.
 
@@ -366,7 +381,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > **EN｜** I would not promise strong consistency: the write path is update-then-delete, a failed delete goes to a retry queue, and CDC on the binlog does a second delete as a safety net; values carry a version so a stale read cannot overwrite a newer one. Balance and policy-status reads bypass the cache, everything else tolerates a few seconds of staleness, and I would watch hit rate and origin QPS.
 
-> **English answer（可直接背）**
+> **English reference（理解后用自己的话表达，不必逐字背）**
 >
 > I'd clarify read/write ratio and acceptable staleness, then use cache-aside with a TTL and delete on write. I'd protect against penetration with null caching, stampede with singleflight, and avalanche with TTL jitter. The tradeoff is consistency and memory versus latency; for strong consistency I would not cache.
 
@@ -422,7 +437,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > **EN｜** A local transaction plus an outbox: the business row and the outbox row commit together, a relay or CDC publishes from the outbox, and consumers are idempotent — never write the database and then publish. The other direction, a consumer writing the database, uses deduplication plus a transaction; a T+1 reconciliation between outbox and business tables catches missed and duplicated publishes.
 
-> **English answer（可直接背）**
+> **English reference（理解后用自己的话表达，不必逐字背）**
 >
 > I'd clarify the event flow, throughput and ordering needs, then choose queue versus pub/sub and partition by key. I'd assume at-least-once, make consumers idempotent with a dedup table, add bounded retries and a DLQ, and use an outbox for DB-message consistency. The tradeoff is complexity and eventual consistency.
 
@@ -478,7 +493,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > **EN｜** After the cut-off, pull the upstream ledger and join it to local transactions by business key, then classify the differences: we have it and they do not, amount mismatch, status mismatch. Idempotent differences are replayed automatically; large or suspicious ones go to a human. Diff rate and age go on a dashboard; the prerequisite is a unique business id on every operation and replayable processing.
 
-> **English answer（可直接背）**
+> **English reference（理解后用自己的话表达，不必逐字背）**
 >
 > I'd keep the transaction local where possible, then use an outbox and saga for cross-service consistency. Every step and compensation must be idempotent, the state machine must reject illegal transitions, and I'd add T+1 reconciliation. The tradeoff is eventual consistency and operational complexity versus strong consistency.
 
@@ -534,7 +549,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > **EN｜** Pre-shard — far more logical shards than nodes — and use consistent hashing so expansion moves only part of the data; or dual-write, backfill, catch up on the delta, verify row counts and checksums, then shift reads gradually with a rollback switch. Watch latency, error rate and replication lag throughout, and ramp traffic by percentage instead of cutting over at once.
 
-> **English answer（可直接背）**
+> **English reference（理解后用自己的话表达，不必逐字背）**
 >
 > I'd find the bottleneck first, then scale stateless services horizontally, add read replicas and cache for read-heavy paths, and shard by a high-cardinality key that matches the query pattern. I'd plan resharding and rollback. The tradeoff is cross-shard queries and transactions versus scale.
 
@@ -590,7 +605,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > **EN｜** Honour the 429 and `Retry-After`, back off exponentially with jitter instead of retrying at the same rate. The request needs an idempotency key for retries to be safe, and the client should separate retryable errors (429/5xx/timeout) from non-retryable ones (4xx business errors). Queue and smooth on the client side, and alert on the 429 ratio so retries do not turn into a storm.
 
-> **English answer（可直接背）**
+> **English reference（理解后用自己的话表达，不必逐字背）**
 >
 > I'd clarify the dimension and burst tolerance, then use a token bucket for burst tolerance, implemented atomically in Redis with Lua, with local plus centralized limits. I'd return 429 with Retry-After and monitor reject rate per tenant. The tradeoff is accuracy and latency versus protection.
 
@@ -646,7 +661,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > **EN｜** TLS in transit; for PII at rest, application-level field encryption with keys in KMS and AES-GCM, storing a key version for rotation, or column-level TDE. Logs and responses are masked by default (`138****0000`, last four digits of a card), and plaintext is shown only to roles that need it. Rotate keys, audit access, and keep PII out of logs and test data.
 
-> **English answer（可直接背）**
+> **English reference（理解后用自己的话表达，不必逐字背）**
 >
 > I'd separate authentication from authorization, use short-lived tokens with refresh and revocation, enforce resource-level RBAC and tenant isolation, encrypt PII, and keep tokens out of logs. I'd add audit logs and least privilege. The tradeoff is security versus user friction and complexity.
 
@@ -702,7 +717,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > **EN｜** Create a traceId at the edge and propagate it through HTTP headers and message attributes; each hop emits a span with parent id, timing and tags. Pass context manually across thread pools and async boundaries, sample with head plus tail sampling to keep slow and failed requests, and put the traceId in every log line so logs and traces link both ways.
 
-> **English answer（可直接背）**
+> **English reference（理解后用自己的话表达，不必逐字背）**
 >
 > I'd start from SLOs, then use structured logs with traceId, RED metrics, and distributed tracing. I'd alert on symptoms with a runbook and tie business metrics to user impact. The tradeoff is observability cost and sampling versus visibility.
 
@@ -758,7 +773,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > **EN｜** Rank degradations by business impact: cached or default values, then read-only mode, then queue-and-process-later, then a static fallback page. Choose based on user-visible impact, consistency needs and whether the action is compensable; rehearse behind a feature flag and define the recovery condition.
 
-> **English answer（可直接背）**
+> **English reference（理解后用自己的话表达，不必逐字背）**
 >
 > I'd set timeouts below upstream, retry only idempotent calls with exponential backoff and jitter, add circuit breakers, bulkheads and graceful degradation. I'd test with failure injection. The tradeoff is resilience versus latency and complexity.
 
@@ -814,7 +829,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > **EN｜** The estimate decides whether to shard, how many cache tiers, whether writes must be async or batched, and the datastore choice. Stay simple while QPS is far below a single node's capacity; shard only when a specific dimension is about to hit its ceiling, and design for that first bottleneck.
 
-> **English answer（可直接背）**
+> **English reference（理解后用自己的话表达，不必逐字背）**
 >
 > I'd estimate QPS from DAU and peak factor, storage from daily growth times retention times replicas, and bandwidth from QPS times response size, then leave 2–3x headroom. The estimate tells me whether I need cache, replicas or sharding.
 
@@ -870,7 +885,7 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 >
 > **EN｜** Dual-write and keep the old path before migrating; shadow-read and compare during backfill; flip traffic with a flag, not a code change; define rollback triggers (error rate, diff rate) up front. Rolling back means switching reads and writes back with the new data kept aligned, and for money flows a T+1 reconciliation as the backstop.
 
-> **English answer（可直接背）**
+> **English reference（理解后用自己的话表达，不必逐字背）**
 >
 > I'd use expand-contract for schema changes, canary or blue-green for deployment, feature flags for fast rollback, and verify with metrics and reconciliation. I'd keep backward compatibility and a rollback plan. The tradeoff is speed versus safety.
 
@@ -897,9 +912,11 @@ System Design 是 breadth：20 分钟里可能问 4–5 个孤立主题，每个
 - **录音回听**：有没有“嗯、然后”、有没有跑题、有没有 tradeoff。
 - 把不会的点记回对应 S 小节，第二天只补那一个点。
 
-## 1.15  端到端单场景：保单报价 / 投保服务
+## 1.15  端到端单场景：保单报价 / 投保服务（GCB4 / Senior 选练）
 
-单场景深挖会用一个业务场景连续追问。下面这个场景贴你简历里的保单平台，适合 20 分钟白板练习。
+> **GCB5 备考提示**：当前截图把“用单个场景连续深挖多个系统设计领域”归为 **GCB4（Senior）**；GCB5（Mid-level）主要考一组相对独立的主题。本节保留作进阶加练或同时准备 GCB4 时使用，不计入 GCB5 的 S1–S12 主线，也不假设你的简历里有保单平台经历。
+
+单场景深挖会用一个业务场景连续追问。下面以保单报价 / 投保服务为例，展示如何在一个场景里串联 API、一致性、幂等、状态机与可观测性。
 
 **需求**
 
@@ -972,7 +989,7 @@ GET  /policies/{id}
 - **状态机**：DRAFT → SUBMITTED → UNDERWRITING → APPROVED/REJECTED → ISSUED；非法流转返回 409。
 - **审计**：谁、何时、从什么状态到什么状态；不可篡改。
 
-> **English summary（可直接背）**
+> **English reference（GCB4 选练；理解后用自己的话表达）**
 >
 > “The core is a policy quote and application service built around a state machine: quote → application → underwriting → policy. I'd use idempotency keys for quote and submit, an outbox for application-to-policy consistency, and T+1 reconciliation for money and policy records. I'd validate it with failure injection and a rollback path.”
 
@@ -994,18 +1011,17 @@ GET  /policies/{id}
 
 # 第 2 章  R 类 · Real-World Backend Coding（30 min / 60%）
 
-这是整场评估权重最高的部分，也是最容易“会写算法但不会改代码”的人翻车的地方。题目通常是一个小仓库：有现有接口、业务规则、测试；你要读代码、复现问题、做最小修改、补测试。
+当前截图确认：Real-World Backend Coding 占 **60%**，是权重最高的部分；GCB5 与 GCB4 共用，要求在**已有代码库上 debug，并添加功能**，使用自己偏好的编程语言。截图没有规定具体框架、测试框架或题目形式；本仓库的 `problems/` 用可运行的小项目来训练这些能力。
 
-## 2.1  考什么 / 不考什么
+## 2.1  截图口径与训练重点
 
-*清单 2-1  Real-World Coding 的考察边界*
+*清单 2-1  从截图到训练动作*
 
-- **考**：读懂现有代码和数据流；**不考**：从零写一个复杂算法
-- **考**：用测试/日志复现问题；**不考**：背 LeetCode 模板
-- **考**：最小、安全地修改；**不考**：重写整个模块
-- **考**：边界、权限、幂等、并发；**不考**：炫技式设计模式
-- **考**：补测试与回归；**不考**：只改到“这个样例过了”
-- **考**：边做边讲清楚；**不考**：静默写 20 分钟
+- **截图明确 · Debugging**：读现有代码、用测试/日志/边界用例复现问题，定位根因后做最小修复；R1–R7、R9–R11 主要练这一类。
+- **截图明确 · Adding functionality**：在保持既有行为的前提下扩展已有代码；R8 需要补齐软删除与审计，F1 则从测试全绿的健康基线开始添加“部分退款”。
+- **截图明确 · Existing codebase**：先理解接口契约、数据模型和已有测试，避免重写整个模块或破坏调用方。
+- **截图明确 · Preferred language**：语言无关；优先用自己最熟练且允许使用的语言。Java 项目是示例，不是指定语言。
+- **训练建议（非截图评分表）**：练习时主动覆盖边界、权限、幂等、并发，补回归测试，并边做边讲清取舍；这些是提高工程质量的训练手段，不代表官方逐项计分。
 
 ## 2.2  30 分钟工作流
 
@@ -1062,7 +1078,7 @@ GET  /policies/{id}
 - **测试**：正常、空、重复、越权、并发。
 - **兼容**：老客户端/老数据是否受影响；需要迁移就 expand-contract。
 
-## 2.6  R1  重复扣款 / 幂等（Duplicate charge / idempotency）
+## 2.6  R1  重复扣款 / 幂等（Duplicate charge / idempotency）· 修 bug
 
 支付接口被客户端/网关重试时，同一笔订单生成了两条支付记录。你要先复现，再加幂等，最后补并发测试。
 
@@ -1213,7 +1229,7 @@ void concurrentRetriesCreateOnePayment() throws Exception {
 >
 > **EN**：The failing test retries the same key and expects one row but gets two — there is no idempotency guard. I add a unique index on (tenant, key), insert in its own transaction, and re-read on a duplicate-key conflict; a different amount returns 409. Verified with an 8-thread test. The trade-off is one extra lookup plus a TTL table.
 
-## 2.7  R2  交易 API：均值（Transaction API: average）
+## 2.7  R2  交易 API：均值（Transaction API: average）· 修 bug
 
 平均交易额用错了分母：接口把全表交易都算了进去。适合练“先写测试复现、再改查询”。
 
@@ -1313,7 +1329,7 @@ public BigDecimal averagePerCustomer(String customerId) {
 >
 > **EN**：The test expects 15.00 for customer A but gets 12.50 — customerId never reaches the query. I filter by customer, return zero for an empty result and round HALF_UP to two decimals. Whether FAILED counts is a business decision to pin with a test.
 
-## 2.8  R3  N+1 查询 / 缺索引（N+1 query / missing index）
+## 2.8  R3  N+1 查询 / 缺索引（N+1 query / missing index）· 修 bug
 
 保单列表在测试环境很快，生产租户数据一多就超时。你要找出 N+1，并用批量查询修掉。
 
@@ -1412,7 +1428,7 @@ public List<PolicyView> getPolicies(String tenantId) {
 >
 > **EN**：The test asserts at most two queries but we see 1+N — the loop loads the customer per policy. I collect the ids, batch-load with findAllById, index them by id and assemble in memory: two queries, at the cost of holding one page of customers.
 
-## 2.9  R4  刷卡跨午夜 / 时间窗口（Badge swipes across midnight）
+## 2.9  R4  刷卡跨午夜 / 时间窗口（Badge swipes across midnight）· 修 bug
 
 同一员工 60 分钟内刷卡 3 次判为可疑；输入未排序，且允许跨午夜。现有实现只处理了普通三连。
 
@@ -1528,7 +1544,7 @@ public class SwipeAnalyzer {
 >
 > **EN**：The test expects a triple across midnight but gets nothing — the code compares raw minutes. I duplicate the sorted times with +1440 to unroll the day, slide a three-element window, and map back with modulo.
 
-## 2.10  R5  进出记录器并发（Entry/exit concurrency）
+## 2.10  R5  进出记录器并发（Entry/exit concurrency）· 修 bug
 
 Entry/Exit Tracker 在并发刷卡时出现重复 IN 被接受、状态被覆盖。现有实现是 check-then-act。
 
@@ -1635,7 +1651,7 @@ public class EntryExitTracker {
 >
 > **EN**：Two concurrent entries both succeed — that is check-then-act. I make enter a putIfAbsent and exit a remove(key, value), so the check and the write are one atomic operation.
 
-## 2.11  R6  城市补全缓存失效（City autocomplete cache invalidation）
+## 2.11  R6  城市补全缓存失效（City autocomplete cache invalidation）· 修 bug
 
 城市自动补全加了本地缓存，但新增城市后搜索结果仍旧；缓存也没有上限和 TTL。
 
@@ -1731,7 +1747,7 @@ public class CityAutocomplete {
 >
 > **EN**：A new city is hidden by a stale cache entry — the write path never invalidates. I clear the cache on addCity and populate it with computeIfAbsent; invalidation is coarse, per-prefix is the refinement.
 
-## 2.12  R7  下游重试 / 熔断（Downstream retry / circuit breaker）
+## 2.12  R7  下游重试 / 熔断（Downstream retry / circuit breaker）· 修 bug
 
 报价服务依赖下游定价接口，网络抖动时现有代码立即重试 3 次，反而把下游打挂。
 
@@ -1841,7 +1857,7 @@ public class QuoteService {
 >
 > **EN**：The test shows a business error retried three times — BusinessException is treated as retryable. I retry only TransientException and rethrow business errors immediately; timeouts, backoff and a breaker come next.
 
-## 2.13  R8  审计日志 / 软删除（Audit log / soft delete）
+## 2.13  R8  审计日志 / 软删除（Audit log / soft delete）· 功能补齐
 
 保单删除是物理删除，审计和监管要求保留记录；同时列表/报表不能把已删除数据算进去。
 
@@ -1934,7 +1950,7 @@ public List<Policy> list(String tenantId) {
 >
 > **EN**：The test expects the row to survive with one audit entry — the delete is physical. I soft-delete via deletedAt, write an AuditEntry in the same transaction, filter list by deletedAt is null, and check for a repeat delete first.
 
-## 2.14  R9  课程先修 / 拓扑排序（Course prerequisites / topological sort）
+## 2.14  R9  课程先修 / 拓扑排序（Course prerequisites / topological sort）· 修 bug
 
 课程先修关系是一张有向图；“能不能修完”等价于“图里有没有环”。
 
@@ -2046,7 +2062,7 @@ The traversal does not distinguish a node on the current stack from a finished o
 >
 > **EN**：A cyclic plan returns true but should return false — the traversal does not track nodes on the stack. I switch to Kahn: indegrees, a queue, and check that every course is completed.
 
-## 2.15  R10  门禁峰值 / 最大同时在场（Peak occupancy）
+## 2.15  R10  门禁峰值 / 最大同时在场（Peak occupancy）· 修 bug
 
 门禁事件到达顺序不保证，要求算出同一时刻最多有多少人在楼里。
 
@@ -2131,7 +2147,7 @@ It scans input order directly, with no sort and no rule for equal minutes. I sor
 >
 > **EN**：Out-of-order events give peak 0 instead of 1 — no sort, and OUT runs first. I sort by minute with IN before OUT at the same minute and clamp the count at zero.
 
-## 2.16  R11  文件去重 / 软链接（File dedup / symlink）
+## 2.16  R11  文件去重 / 软链接（File dedup / symlink）· 修 bug
 
 存储层想按文件大小分组，把“同样的文件”替换成指向一份内容的软链接。
 
@@ -2252,11 +2268,20 @@ The root cause is treating size as identity, but size is only necessary, not suf
 - 22–27 min：补边界测试，跑全量。
 - 27–30 min：口述 diff、tradeoff、如果上线怎么灰度。
 
+## 2.19  功能扩展练习：F1 支付账本部分退款
+
+当前截图把 **adding functionality to an existing codebase** 与 debugging 放在同等重要的位置。R1–R11 大多从一个已经有缺陷的实现出发；为了专门练“旧功能全绿，在此基础上加新功能”，仓库新增了自编练习 [F1 支付账本部分退款](problems/f1-payment-refunds/README.md)。它不属于原始面经编号，也不代表正式考题。
+
+- **起点**：`problems/f1-payment-refunds/` 的支付记录、商户汇总和查询都能工作，已有 JUnit 测试全绿；只有新功能入口 `PaymentLedger.refund(...)` 尚未实现。
+- **任务**：实现部分/全额退款，支持重试幂等、拒绝同一退款 ID 的冲突复用、禁止超额退款，并让净收款金额反映已退款金额；旧接口和旧行为不能回归。
+- **怎么练**：先跑 `mvn test` 确认基线全绿，读 README 的验收规则，先补会失败的新功能测试，再用最小改动实现，最后跑全量并口述幂等、边界和兼容性取舍。
+- **建议时限**：30 分钟；若只练设计，可用 5 分钟先说出数据模型、幂等键作用域和异常策略，再动手。
+
 ---
 
 # 第 3 章  基础题库：算法手感与追问弹药
 
-按 Backend 评估说明，算法不是主线；但这些结构仍会出现在 Real-World Coding 和 System Design 的追问里。本章只做两件事：**保温**和**查漏**，不再逐题展开。
+当前截图列出的评估环节是 System Design 与 Real-World Backend Coding，没有把算法列为独立环节；这些基础结构仍可能用于实作编码、读码或设计追问。本章只做两件事：**保温**和**查漏**，不再逐题展开。
 
 ## 3.1  怎么用
 
@@ -2446,9 +2471,9 @@ int lowerBound(String key) {
 
 ---
 
-## 3.9  代码审查 & 复杂度小题（Karat quiz 型）
+## 3.9  代码审查 & 复杂度小题（读码/追问练习）
 
-这类题不写新算法，只问“这段代码会 work 吗 / 复杂度是多少”，出现在开场的 CS fundamentals 环节。
+这类题不写新算法，只问“这段代码会 work 吗 / 复杂度是多少”。旧笔记称可能出现在开场的基础知识环节；当前截图未列出独立环节，因此作为读陌生代码与复杂度追问的补充练习即可。
 
 **① 城市计数：这段代码能 work 吗？**
 
@@ -2477,7 +2502,9 @@ int lowerBound(String key) {
 
 ## 4.1  自我介绍：60 秒讲清三件事
 
-自我介绍不是复述简历，而是给面试官一个“继续追问的钩子”。60 秒只讲三件事：**你是谁、你做成过什么、你为什么适合这个岗位**。模板按你的简历写成（Java 后端、10 年、银行保险、保单平台、单体迁移），岗位名替换即可；公司名不必在开场报。
+自我介绍不是复述简历，而是给面试官一个“继续追问的钩子”。60 秒只讲三件事：**你是谁、你做成过什么、你为什么适合这个岗位**。
+
+> **使用前提**：以下均为可填写的结构与模板，不是可直接照背的范文。请把 `[...]` 替换为你的真实经历、职责和结果；当前截图的目标是 GCB5（Mid-level），建议突出独立交付、代码质量、debug 与持续改进，不必包装成 Senior 或“端到端负责人”。不要虚构年限、头衔、项目或数字。公司名、学校名不必在开场逐一报出。
 
 ### 4.1.1  60 秒结构
 
@@ -2485,71 +2512,72 @@ int lowerBound(String key) {
 
 - **0–10s**
   - 要讲什么：身份 + 年限 + 领域
-  - 你的素材：Java backend，10 年，银行 / 保险
+  - 填入你的事实：`[Backend engineer / Java backend engineer]，[X] 年经验，主要做 [领域/系统类型]`
 - **10–30s**
   - 要讲什么：最近项目 + 职责
-  - 你的素材：大型保险公司保单平台（报价 / 投保 / 核保 / 出单）：Spring Boot 服务 + JSON-Schema 组件，靠配置上线
+  - 填入你的事实：`[系统/服务为谁解决什么问题]`；你具体负责 `[API / 数据模型 / 某个模块 / 排障与交付]`
 - **30–45s**
-  - 要讲什么：一个体现深度的转型
-  - 你的素材：Java Web + Oracle 单体 → Spring Boot + DynamoDB；数据迁移 + 混合存储
+  - 要讲什么：一个能体现你能力的代表性成果或改进
+  - 填入你的事实：`[背景与难点]` → 你采取了 `[行动]` → 结果为 `[可核实的指标或变化]`
 - **45–55s**
-  - 要讲什么：优势 + 工程习惯
-  - 你的素材：API 契约、幂等、状态机、对账；线上排障（日志 / dump）
+  - 要讲什么：2 个与岗位相关的优势 + 证据
+  - 填入你的事实：例如 `[接口设计/测试/排障/性能优化]`，各配一个你真正做过的例子
 - **55–65s**
   - 要讲什么：动机 + 钩子
-  - 你的素材：senior 后端、端到端负责；结尾 hook：policy platform / migration
+  - 填入你的事实：为什么这个岗位、这个阶段适合你；结尾 hook 指向你希望被追问的真实项目
 
-**英文 60 秒（可直接背）**
+**英文 60 秒模板（替换全部方括号内容后再练）**
 
-> **60-second version（约 130 词 / 60–70 秒）**
+> **60-second version（填完约 110–140 词 / 60–70 秒）**
 >
-> “Hi, I'm Zehui Chen, a Java backend engineer with about ten years in banking and insurance. For the last few years I've been on a policy platform for a large insurer — quote, application, underwriting, issuance. I build the Spring Boot services behind it and design the JSON-Schema components that let us onboard products by configuration instead of code. Before that I was part of a monolith-to-cloud migration: Java Web and Oracle to Spring Boot and DynamoDB, with data migration and a hybrid store. What I like most is API contracts, idempotency and state machines, and reconciliation when things break — I'm usually the one reading the logs. I'm looking for a senior backend role owning a service end to end, and I'm happy to go deeper into the platform or the migration.”
+> “Hi, I'm [name], a backend engineer with [X] years of experience in [domain]. Currently I work on [system or service], which [what it does and for whom]. I'm responsible for [your concrete scope, e.g. designing APIs, maintaining data models, debugging production issues and delivering changes safely]. One example I'm proud of is [short project or problem]: [what you did, in first person], which led to [verifiable result]. I enjoy [two strengths with evidence, e.g. debugging complex issues and keeping legacy behavior stable while adding features]. I'm interested in this backend role because [honest motivation connected to the team's work], and I'd be happy to go deeper into [one real project or technical decision].”
 
 ### 4.1.2  30 秒 / 15 秒版
 
-> **30-second version（约 75 词）**
+> **30-second version（模板，约 50–75 词；优先保留最近项目和一个结果）**
 >
-> “Hi, I'm Zehui Chen, a Java backend engineer with ten years in banking and insurance. On a policy platform for a large insurer I build Spring Boot services and the JSON-Schema components that let us onboard products by configuration; earlier I helped migrate a Java Web and Oracle monolith to Spring Boot and DynamoDB. I'm strong in API design, idempotency and production troubleshooting, and I'm looking for a senior backend role with end-to-end ownership.”
+> “Hi, I'm [name], a backend engineer with [X] years in [domain]. I currently work on [system], where I focus on [scope and strengths]. Recently I [action + verifiable result]. I'm interested in this role because [short motivation].”
 
-> **15-second elevator version（约 35 词）**
+> **15-second elevator version（模板，约 30–40 词）**
 >
-> “Java backend engineer, ten years in banking and insurance. I build Spring Boot services for an insurance policy platform, and I've been through a monolith-to-cloud migration. I'm looking for a senior role with end-to-end ownership.”
+> “[Role], [X] years in [domain]. I build [type of systems] with [two core skills]. Recently I [one concrete result]. I'm interested in this role because [short motivation].”
 
-**中文 60 秒**
+**中文 60 秒模板**
 
-> **中文版（约 180 字）**
+> **中文版（替换方括号后约 160–200 字）**
 >
-> “面试官您好，我是陈泽辉，Java 后端，十年，主要做银行和保险。这几年在一个大型保险公司的保单平台上，覆盖报价、投保、核保、出单；我负责背后的 Spring Boot 服务，也设计基于 JSON Schema 的表单和规则组件，让新产品靠配置上线而不是改代码。再之前参与核心系统上云迁移：Java Web + Oracle 迁到 Spring Boot + DynamoDB，涉及数据迁移和混合存储。我最感兴趣的是 API 契约、幂等和状态机，以及出问题时怎么对账——线上排查通常是我看日志。我想找一个能端到端负责服务的 senior 后端岗位，保单平台和迁移这块可以展开聊。”
+> “面试官您好，我是 `[姓名/英文名]`，做后端开发 `[X]` 年，主要领域是 `[领域]`。我目前在 `[项目/团队]` 负责 `[具体系统或模块]`，它主要服务于 `[用户/业务]`。我具体负责 `[职责范围，例如接口设计、数据模型、线上排障和交付]`。让我比较有成就感的一件事是 `[真实项目或问题]`：当时 `[难点]`，我 `[具体行动]`，最终 `[可核实的结果]`。我的优势是 `[优势一]` 和 `[优势二]`，都有实际例子可以展开。我对这个岗位感兴趣，是因为 `[与岗位相关的真实动机]`，也愿意深入聊聊 `[真实项目或技术决策]`。”
 
 ### 4.1.3  素材库：从简历里挑什么
 
-- **身份**：10 年 Java 后端，银行 / 保险；Spring Boot、Spring Cloud、MyBatis、Oracle、DynamoDB、Redis、RabbitMQ。
-- **低代码平台**：JSON-Schema 驱动的表单 / 规则 / 申请旅程；三维配置模型（产品线 × 渠道 × 区域）；多条产品线复用。
-- **核心迁移**：Java Web + Oracle 单体 → Spring Boot + AWS DynamoDB；Oracle 存储过程重构为应用层 Java；事务关键路径 DynamoDB、财务合规数据 Oracle 的混合架构。
-- **工程习惯**：单测 / 集成测试；RBAC、敏感数据、银行审计合规；日志 / 线程 dump / DynamoDB 访问模式排障；AI 编码 guardrails。
-- **协作**：API 契约、数据模型、前后端/测试/业务联调；设计文档、runbook。
+- **身份与技术栈**：`[实际年限]`、`[主攻语言/框架]`、`[数据库/中间件]`；只列真正写过、经得起追问的技术。
+- **当前项目**：业务背景、用户规模、你负责的服务或模块、接口/数据模型/事务边界；分清 team scope 与 personal ownership。
+- **代表成果（准备 2–3 个）**：每个写成“问题/目标 → 我的行动 → 可核实结果”。可来自修 bug、性能优化、新功能交付、迁移、自动化或测试补齐。
+- **Debug 与协作证据**：如何复现、定位根因、评估回归风险；如何与产品、测试、上下游或资深同事对齐 API 与上线方案。GCB5 重点看能否可靠完成交付并主动沟通。
+- **工程习惯**：单元测试、code review、日志/指标、文档、灰度与回滚；只说自己真实做过并愿意展开的部分。
+- **动机素材**：为什么这个岗位的职责（服务端逻辑、数据库、API、性能、安全、可扩展性、可靠性）与你的下一步匹配；不要用空泛的“想学更多”代替具体理由。
 
 > **一句话定位（开场第一句）**
 >
-> “Java backend engineer with ten years in banking and insurance; I build Spring Boot microservices and have taken a core system from monolith to cloud.”
+> “[Role] with [X] years in [domain]; I build [type of backend systems] with [core skills], and I care about [one evidence-backed strength].”
 
 ### 4.1.4  自我介绍后的高频追问
 
-- **Walk me through your most recent project.** → 2 分钟 STAR：S 保单平台/多产品线；T 可配置组件/迁移；A JSON Schema + Spring Boot + API 契约 + 测试；R 缩短上线时间/稳定发布。讲“我做了什么”。
-- **Why are you looking for a new role?** → 三个正向理由：银行核心系统端到端负责、深入云原生/数据迁移、更长期平台；不要抱怨现公司。
-- **Why HSBC / why this role?** → 银行保险背景 + 合规 + 迁移/低代码 + 英语沟通；想在更大规模平台复用。
-- **Biggest technical challenge?** → 迁移中的数据一致性与混合存储：拆分、对账、灰度/回滚、测试；最后给结果。
-- **How do you use AI coding assistants?** → 测试生成、重构、日志分析；不外发敏感数据；逐行 review；单测/集成测试兜底。
-- **Strengths and weaknesses?** → 优势选“迁移、排障、测试”；弱项选真实但可控的（如“容易过度文档化”），说明改进方法。
+- **Walk me through your most recent project.** → 用 2 分钟 STAR 讲真实项目：S `[业务背景与规模]`；T `[你要解决的问题或交付目标]`；A `[你个人的设计、编码、调试或协作动作]`；R `[上线效果或可核实指标]`。重点说“我做了什么”，团队成果如实说“我们”。
+- **Why are you looking for a new role?** → 说 1–2 个正向、具体的理由：想承担更完整的服务交付、深入某类后端问题、在新平台解决更大规模的问题；不要抱怨现公司或同事。
+- **Why this role / why this company?** → 从正式岗位描述中选 2 点（例如 API/数据库质量、可靠性、性能与安全），分别对应你真实做过的一件事；公司层面只谈你核实过的信息。不要假设或照搬笔记里的公司/行业背景。
+- **Biggest technical challenge?** → 选一个真实的复杂问题：`[约束]` → `[你如何拆解和权衡]` → `[如何验证]` → `[结果与复盘]`。可以是线上事故、性能问题、数据迁移或高风险功能交付。
+- **How do you use AI coding assistants?** → 如实际使用，可讲测试生成、重构、日志分析等；说明不输入机密数据、不盲信生成代码、逐行 review 并用测试验证。没有使用就如实回答。
+- **Strengths and weaknesses?** → 优势选与岗位相关的 2 项并配证据；弱项选真实、可控且正在改进的一项，说明具体改进动作和进展。
 
 ### 4.1.5  表达细节与自检
 
 - 控制在 **60–90 秒**，不超过 2 分钟；面试官说“briefly”时直接用 30 秒版。
 - 先给一句话定位，再展开一个项目；不要从大学或第一份工作讲起。
 - 只放 1–2 个数字/结果；技术栈不要报菜名。
-- **结尾留钩子**：“Happy to go deeper into the policy platform or the migration.”
+- **结尾留钩子**：“Happy to go deeper into [a real project or technical decision].”
 - **开场别放的两样**：AI 编码（留给追问）、现雇主/外包公司名（问再答，不要自我标签化）。
-- **录音回听**；把 DynamoDB、JSON Schema、idempotency 读顺，语速慢半拍。
+- **录音回听**；把自选技术栈里的关键词、项目名和指标说顺，语速慢半拍，不抢快。
 - 中文面试同理：不要背简历，讲“我做成了什么、为什么适合”。
 
 > **30 秒自检清单**
@@ -2573,7 +2601,7 @@ int lowerBound(String key) {
   - 你要做的事：60 秒定位；把话题引向最近项目
 - **System Design**
   - 时长：20 min
-  - 你要做的事：4–5 个 breadth 题；每题 3–4 分钟，留一个 tradeoff
+  - 你要做的事：回答一组相互独立的 breadth 主题（题量以现场为准）；每题控制在约 3–4 分钟，留一个 tradeoff
 - **Real-World Coding**
   - 时长：30 min
   - 你要做的事：读码 3–5 min；复现 5 min；改 10–15 min；测试 5 min；口述 3 min
@@ -2585,7 +2613,7 @@ int lowerBound(String key) {
 - Coding 先跑测试，再改代码；每 2–3 分钟同步一次思路。
 - 最后一定留 1 分钟说“我还会加什么测试/监控”。
 
-> **注**：2–4 + 20 + 30 + 3–5 = 55–59 分钟；Karat 常见是 60 分钟场次。若邀约写明 50 分钟，开场与反问会压进 20/30 两段里，按 recruiter 说明为准。
+> **注**：当前截图只给出 20 min System Design + 30 min Real-World Coding 这两段及其权重。上表的开场、反问时长来自旧笔记的推测；整场可能是 60 分钟或 50 分钟、是否单独计时，均以正式邀约为准，不能按本表反推。
 
 ## 4.3  英文模板：设计、调试、加功能
 
@@ -2608,13 +2636,13 @@ int lowerBound(String key) {
 *清单 4-4  考前清单*
 
 - **考前 7 天**
-  - 任务：S1–S8 + R1–R4 各过一遍
-  - 完成标准：每题能 3 分钟说清；每个案例能写出最小 diff
+  - 任务：S1–S8 + R1–R4 各过一遍 + F1 至少完整做 1 遍
+  - 完成标准：每题能 3 分钟说清；每个案例能写出最小 diff；F1 能在旧测试全绿的前提下实现新功能
 - **考前 3 天**
-  - 任务：S9–S12 + R5–R8 速记；1 次 30 分钟模拟
-  - 完成标准：模拟中不静默、主动测试、能答追问
+  - 任务：S9–S12 + R5–R8 速记；回看 F1 的幂等与边界取舍；1 次 30 分钟模拟
+  - 完成标准：模拟中不静默、主动测试、能答追问；能区别“修 bug”和“加功能”的验证思路
 - **考前一天**
-  - 任务：自我介绍录音；看边界清单；确认设备/网络
+  - 任务：用真实履历填好自我介绍并录音；看边界清单；确认设备/网络
   - 完成标准：60 秒内讲完；网络/摄像头正常
 - **当天**
   - 任务：只看自我介绍、英文短句、易错点
@@ -2628,37 +2656,38 @@ int lowerBound(String key) {
 >
 > 每个回答留一句 tradeoff；每个案例留一句“我会加什么测试/监控”。
 
-## 4.5  行为面 STAR 故事库（Behavioral）
+## 4.5  行为面 STAR 故事准备：真实经历模板（Behavioral）
 
-开场 10 分钟不只自我介绍：面试官会按 rubric 追问冲突、deadline、线上事故、跨团队推动。每题准备一个 30 秒 STAR，故事从 HSBC 保单项目里挖，数字要具体。
+当前截图只描述两个评估环节，未列出独立的行为面；以下作为简历追问、协作沟通与反问环节的准备，不假设一定单独计分。**只用你真实经历过的案例**：可以先写下事实，再压缩成 STAR；不要套用别人的项目、职责或业绩数字，也不要披露前雇主的机密信息。
 
-**五类高频问题 + 30 秒答法（中文）**
+**五类高频问题 + 30 秒填写框架（中文）**
 
-- **“讲一次你和同事有分歧的经历。”** 情境：保单查询改造，DBA 要加索引、后端想先在应用层过滤。任务：两周内降低 P99。行动：拿 trace 数据对比两种方案的 P99 和写入放大，提出“先加覆盖索引、应用层只做兜底”的折中，拉 DBA 一起 review 执行计划。结果：P99 从 1.2s 降到 180ms，写入放大 <5%。
-- **“讲一次 deadline 很紧的项目。”** 情境：监管要求 3 周内上线软删除 + 审计。任务：不能停业务。行动：砍范围——先做软删除和最小审计字段，报表过滤放第二迭代；用 expand-contract 迁移，双写一周。结果：按时上线，零数据丢失，第二迭代补齐报表。
-- **“讲一次线上事故。”** 情境：重试导致重复扣款。任务：止血并定位。行动：先按 request id 找出重复记录、手动冲正；查日志发现缺幂等键；加唯一索引 + 409，补并发测试。结果：同类事故归零，复盘文档进团队 wiki。
-- **“讲一次跨团队推动。”** 情境：支付团队要改接口，风控团队依赖旧字段。任务：不破坏对方。行动：先加新字段双写、给风控留 4 周迁移窗口、按 header 版本灰度；每周同步调用量。结果：零故障切换，旧版本按计划下线。
-- **“讲一次技术取舍。”** 情境：缓存用本地 HashMap 还是 Redis。任务：低延迟 + 多实例一致。行动：列出一致性、成本、故障域三项，选本地缓存 + 短 TTL + 失效广播，Redis 只做兜底。结果：P99 降 40%，缓存不一致窗口 <1s。
+- **“讲一次你和同事有分歧的经历。”** S `[真实背景与分歧点]`；T `[共同目标与约束]`；A `[你如何用数据、文档或小实验对齐，做了什么妥协]`；R `[最终方案、结果，以及你从对方身上学到什么]`。
+- **“讲一次 deadline 很紧的项目。”** S `[真实项目与截止时间]`；T `[必须交付的范围与不能牺牲的质量]`；A `[你如何排优先级、沟通风险、分阶段交付]`；R `[实际按时交付了什么、哪些延后、如何验证]`。
+- **“讲一次线上事故/复杂 bug。”** S `[用户影响与现象]`；T `[止血与定位目标]`；A `[你如何复现、查日志/指标、缩小范围、修复并防回归]`；R `[恢复时间、根因、后续改进与你的具体贡献]`。
+- **“讲一次跨团队推动。”** S `[涉及哪些团队及为何需要协作]`；T `[需要对齐的接口/数据/时间窗口]`；A `[你如何明确契约、同步进度、灰度与回滚]`；R `[实际切换结果或里程碑]`。
+- **“讲一次技术取舍。”** S `[当时要选的两个或多个方案]`；T `[延迟、一致性、成本、风险等真实约束]`；A `[你比较了哪些证据、最终选择及原因]`；R `[真实结果、代价与如果重来会怎么改]`。
 
-**English one-liners**
+**English STAR fill-in framework（替换方括号，不要照搬别人的故事）**
 
-> “Situation: …, Task: …, Action: …, Result: …” — 30 秒讲完，留一个数字给面试官追问；被追问时再展开细节，不要一次讲完。
+- **Conflict** — "S: [real disagreement and context]. T: [shared goal and constraint]. A: [how I used evidence or a small experiment to align, and the trade-off]. R: [decision, measurable outcome, what I learned]."
+- **Deadline** — "S: [real deadline and scope]. T: [what had to ship and what quality could not be compromised]. A: [how I prioritized, raised risks, and staged the delivery]. R: [what shipped on time, what followed later, how it was verified]."
+- **Incident** — "S: [real incident or bug and user impact]. T: [stop the impact and find the cause]. A: [how I reproduced, investigated and fixed it, and what regression test or guardrail I added]. R: [recovery time, root cause, follow-up, and my specific contribution]."
+- **Cross-team** — "S: [real cross-team dependency]. T: [contract or migration that had to be aligned]. A: [how I clarified the contract, communicated progress, and planned rollout or rollback]. R: [actual outcome and what I would improve]."
+- **Trade-off** — "S: [real options we compared]. T: [actual latency, consistency, cost or risk constraints]. A: [what evidence I compared and why we chose the option]. R: [real result, remaining cost, and what I would do differently]."
 
-**English 30 秒版（先一句 S/T/A/R，再展开细节）**
+**准备与追问检查**
 
-- **Conflict** — "S: a query redesign split the DBA and the backend team. T: cut P99 in two weeks. A: I compared traces, proposed a covering index plus an application-level fallback, and reviewed the plan with the DBA. R: P99 went from 1.2s to 180ms with under 5% write amplification."
-- **Deadline** — "S: a regulator required soft delete plus audit in three weeks. T: ship without stopping the business. A: I cut scope to soft delete and the minimal audit fields, used expand-contract with a one-week dual write. R: shipped on time, zero data loss, reporting followed in the next iteration."
-- **Incident** — "S: a retry storm created duplicate charges. T: stop the bleeding and find the cause. A: I reconciled duplicates by request id, traced the missing idempotency key, added the unique index and a 409, and wrote the concurrency test. R: the same incident has not recurred."
-- **Cross-team** — "S: payments needed an API change; risk depended on the old fields. T: migrate without breaking them. A: I dual-wrote new fields, gave risk a four-week window, versioned by header, and tracked per-version traffic. R: zero-downtime cutover."
-- **Trade-off** — "S: local cache or Redis. T: low latency and multi-instance consistency. A: I compared consistency, cost and failure domain, and chose a local cache with a short TTL plus invalidation broadcast, Redis as fallback. R: P99 down 40%, inconsistency window under one second."
-
-**追问预案**：`What would you do differently?` / `What was your specific contribution?` / `How did you measure it?`——每题留一个数字（1.2s→180ms、4 周窗口），细节等追问再展开。
+- 每个故事先写事实卡（时间、你的角色、行动、证据），再压到约 30–45 秒；没有可靠数字就诚实描述范围或定性结果，不编造提升百分比。
+- 诚实区分个人与团队：用 “I did…” 讲自己的动作，用 “we” 讲团队成果，能回答 *What was your specific contribution?*。
+- 预想追问：`What would you do differently?` / `How did you measure it?` / `What was the hardest trade-off?` / `What would you do if the constraint changed?`——提前核对每个细节，确保能自洽。
+- 结果不理想的故事也可以准备：重点讲你如何发现问题、止损、复盘和防止复发；不要把它包装成完美成功。
 
 ## 4.6  补测试练习（Regression test）
 
-Karat 的评分包含“补测试”，而 `problems/` 里每个项目已经带 JUnit：练习时不要只修到绿，要**再加一条回归测试**。固定流程：
+当前截图的编码口径是 **debug + adding functionality**；“补测试是否单独计分”并未在截图中说明。不过 `problems/` 的 R1–R11 已经带 JUnit，练习时不要只修到绿，要**再加一条回归测试**来证明旧实现确实会失败、你的修复覆盖了风险。固定流程：
 
-- 先跑 `mvn test`，确认红的是哪条、断言什么；
+- 先跑 `mvn test`，确认红的是哪条、断言什么；F1 的基线则是全绿，先新增一个表达新功能的 failing test；
 - 修到绿后，为这个修复补一条新测试（不改原测试）：覆盖边界或并发，而不是重复原用例；
 - 测试名写清行为（如 `concurrentRetriesCreateOnePayment`），断言具体值和条数；
 - 再跑一遍全绿，最后 `git diff` 自查：只改必要文件。
@@ -2686,7 +2715,7 @@ Karat 的评分包含“补测试”，而 `problems/` 里每个项目已经带 
 
 ## 4.7  出声演练（Think aloud，录音）
 
-沟通是贯穿全程的计分项。每周至少一次：开录音，全程英文，按下面脚本各讲 2 分钟。
+沟通是面试中很重要的表现维度（当前截图未给出具体评分细则）。每周至少一次：开录音，全程英文，按下面脚本各讲 2 分钟。
 
 - **读陌生代码**：“I start from the failing test → find the entry point → trace the data flow → note the suspicious branch.”
 - **Debug 叙述**：“The test expects X but gets Y; the gap is Z; I’ll verify by adding a log/assert before changing anything.”

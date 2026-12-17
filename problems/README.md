@@ -1,35 +1,44 @@
 # Practice Problems
 
 Real-world coding exercises. Each folder is a self-contained project with a small
-service, some tests and a README. Pick one folder and work inside it.
+service or library, tests and a README. Pick one folder and work inside it.
 
-The notes in the repository root (Chinese) cover the same cases with a longer
-walkthrough; the code there is illustrative and does not always match the runnable
-projects here. Where they differ, the project is the source of truth.
+These are practice projects reconstructed from notes and the target role's
+assessment description, **not official or confirmed exam questions**. The root
+notes (Chinese) cover R1–R11 with longer walkthroughs; the runnable projects here
+are the source of truth when code and prose differ.
 
-| # | Project | Time | Stack | Notes section |
-|---|---|---|---|---|
-| 1 | [r1-payments](r1-idempotency/README.md) | 30 min | Spring Boot · JPA · H2 | §2.6 |
-| 2 | [r2-transactions](r2-transactions-average/README.md) | 30 min | Spring Boot · JPA · H2 | §2.7 |
-| 3 | [r3-policies](r3-policy-list/README.md) | 30 min | Spring Boot · JPA · H2 | §2.8 |
-| 4 | [r4-swipes](r4-badge-swipes/README.md) | 30 min | Java · JUnit | §2.9 |
-| 5 | [r5-access](r5-entry-exit/README.md) | 30 min | Java · JUnit | §2.10 |
-| 6 | [r6-cities](r6-city-autocomplete/README.md) | 30 min | Java · JUnit | §2.11 |
-| 7 | [r7-pricing](r7-pricing-retries/README.md) | 30 min | Java · JUnit | §2.12 |
-| 8 | [r8-policy-admin](r8-policy-admin/README.md) | 30 min | Spring Boot · JPA · H2 | §2.13 |
-| 9 | [r9-courses](r9-course-prerequisites/README.md) | 30 min | Java · JUnit | §2.14 |
-| 10 | [r10-occupancy](r10-max-occupancy/README.md) | 30 min | Java · JUnit | §2.15 |
-| 11 | [r11-file-dedup](r11-file-dedup/README.md) | 30 min | Java · JUnit | §2.16 |
+R1–R11 are debugging/feature-gap exercises that usually start with a failing test.
+**F1 is a self-authored feature-extension exercise that starts from a fully green
+baseline**, so you can practise adding functionality without breaking existing
+behaviour.
 
-Run one with `mvn test` inside its folder.
+| # | Project | Type | Time | Stack | Notes |
+|---|---|---|---|---|---|
+| R1 | [r1-payments](r1-idempotency/README.md) | 修 bug · 幂等 | 30 min | Spring Boot · JPA · H2 | §2.6 |
+| R2 | [r2-transactions](r2-transactions-average/README.md) | 修 bug · 聚合范围 | 30 min | Spring Boot · JPA · H2 | §2.7 |
+| R3 | [r3-policies](r3-policy-list/README.md) | 修 bug · N+1 查询 | 30 min | Spring Boot · JPA · H2 | §2.8 |
+| R4 | [r4-swipes](r4-badge-swipes/README.md) | 修 bug · 时间边界 | 30 min | Java · JUnit | §2.9 |
+| R5 | [r5-access](r5-entry-exit/README.md) | 修 bug · 并发 | 30 min | Java · JUnit | §2.10 |
+| R6 | [r6-cities](r6-city-autocomplete/README.md) | 修 bug · 缓存一致性 | 30 min | Java · JUnit | §2.11 |
+| R7 | [r7-pricing](r7-pricing-retries/README.md) | 修 bug · 重试分类 | 30 min | Java · JUnit | §2.12 |
+| R8 | [r8-policy-admin](r8-policy-admin/README.md) | 功能补齐 · 软删除/审计 | 30 min | Spring Boot · JPA · H2 | §2.13 |
+| R9 | [r9-courses](r9-course-prerequisites/README.md) | 修 bug · 环检测 | 30 min | Java · JUnit | §2.14 |
+| R10 | [r10-occupancy](r10-max-occupancy/README.md) | 修 bug · 排序/边界 | 30 min | Java · JUnit | §2.15 |
+| R11 | [r11-file-dedup](r11-file-dedup/README.md) | 修 bug · 误判/哈希 | 30 min | Java · JUnit | §2.16 |
+| F1 | [f1-payment-refunds](f1-payment-refunds/README.md) | **加功能 · 基线全绿** | 30 min | Java 17 · JUnit · AssertJ | §2.19 |
+
+Run one with `mvn test` inside its folder. Java/Maven are the example stack, not
+a requirement from the assessment; use the language you are strongest in when
+practising for the real interview.
 
 ## Notes
 
-The walkthroughs in the repository root now match the code in these projects: the
-"before" snippets are the files you start with, and the "after" snippets are the
-changes the tests expect. If a note and a project ever disagree, the project wins.
+The R1–R11 walkthroughs in the repository root follow the code in these projects:
+the "before" snippets are the files you start with, and the "after" snippets are
+the changes the tests expect. F1 is covered by §2.19 and by its own README. If a
+note and a project ever disagree, the project wins.
 
 ## 中文说明
 
-每个目录是一道独立的练习题：先 `mvn test` 看红的那条测试，再读代码定位、修改、跑绿。
-题目背景与更长的解析见仓库根目录的笔记（对应的 §2.x 小节）；两者冲突时以目录里的代码和测试为准。
+每个目录是一道独立的练习：R1–R11 通常先 `mvn test` 看到失败的测试，再读代码定位、修改、跑绿；其中 R8 更接近补齐缺失功能。F1 是自编的功能扩展题，起点测试全绿，先为新功能写 failing test，再在保持旧行为的前提下实现。所有项目均为练习，不代表正式考题；背景与解析见根目录 §2.x，冲突时以目录里的代码和测试为准。语言不限于 Java，选自己最熟练且允许的语言。
