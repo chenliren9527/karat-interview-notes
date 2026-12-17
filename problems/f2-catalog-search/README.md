@@ -105,3 +105,27 @@ The baseline suite covers existing behaviour only and passes on the starter code
 - `items` 不可修改；不能改变 `listActive()` 的结果或目录内容。游标故意直接使用 SKU，不需要实现 Base64 编解码。
 
 **不在范围**：数据库/HTTP、持久化、多线程并发；但应能口述在真实数据库中如何用复合索引与键集分页支撑该接口。建议先写 failing tests，再实现并跑全量回归。
+
+## Variant exercise V5 — price ascending with composite cursor (stretch)
+
+Self-authored GCB5 stretch variant, to attempt after the original F2 implementation. Full reference code, acceptance tests and oral answers: root README §2.20, **V5**.
+
+Keep `search(...)` unchanged and add a second keyset query on `ProductCatalog`:
+
+```java
+public CatalogPage searchByPrice(String category, Long minPriceCents, Long maxPriceCents,
+                                 String afterCursor, int limit)
+```
+
+Rules:
+
+- Same validation and filtering as F2: only active products, optional category ignoring case, optional inclusive price bounds, `limit` from 1 through 100; invalid inputs throw `IllegalArgumentException`.
+- Order by `priceCents` ascending, then by `sku` ascending as a deterministic tie-breaker (do not replace this with price only).
+- `afterCursor == null` starts at the first match. A non-null cursor must be an opaque value previously returned as `nextCursor`; clients pass it back unchanged. Malformed, blank, negative-price or missing-SKU cursors are rejected with `IllegalArgumentException`.
+- Continue strictly after the last returned `(priceCents, sku)` pair. Equal-price products may be split across pages, but no item may be duplicated or skipped.
+- Return the same `CatalogPage` shape. `nextCursor` is non-null only when another match exists; return it as a composite value carrying both price and SKU. A page that exactly consumes the remainder returns `null`.
+- Do not change existing `search(...)` or `listActive()` behaviour.
+
+## 变体练习 V5（价格升序 + SKU 复合游标，选练）
+
+保留 F2 原有 `search` 不变，新增 `searchByPrice(...)`，按 `priceCents` 升序、同价再按 `sku` 升序；过滤、校验和 active 规则同 F2。游标必须是包含 `(priceCents, sku)` 的不透明复合值，下一页严格从上一页最后的 `(price, sku)` 之后继续；同价商品跨页不能重复或遗漏，最后一页 `nextCursor == null`。完整参考实现、验收测试与口述见根 README §2.20 的 **V5**。本题是选练，时间不足只口述复合游标与数据库行值比较思路。

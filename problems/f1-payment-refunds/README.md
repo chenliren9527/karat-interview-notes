@@ -93,3 +93,18 @@ Baseline does not test refunds yet and passes on the starter code. Your own new 
 - `refundsFor` 仅返回该支付的退款、按受理顺序、不可修改；`refundedCentsFor` 与 `netCapturedCentsFor` 必须准确反映成功退款；不得影响其他支付或商户，也不得破坏已有接口与测试。
 
 **不在范围**：数据库持久化、REST 接口、币种转换、利息/拒付、多币种；本练习只要求单线程功能正确，并发幂等可作为进阶追问。建议先写 failing tests，再实现并跑全量回归。
+
+## Variant exercise V4 — concurrent refunds
+
+Self-authored GCB5 variant, to attempt after the single-threaded F1 reference is green. Full reference change, concurrent acceptance tests and oral answers: root README §2.19, **V4**.
+
+Make the ledger safe for concurrent refunds:
+
+- For one 10,000-cent payment, eight threads each try to refund 6,000 cents with distinct refund IDs, released at the same instant → exactly one succeeds, the other seven fail with `IllegalArgumentException`, total refunded is 6,000 and net captured for the merchant is 4,000.
+- Eight concurrent retries with the same `refundId`, payment and amount → all return the same original refund, only one refund is stored and the amount is deducted once.
+- Conflict reuse, validation and over-refund rules from F1 still hold; no failed call changes state.
+- Existing single-threaded tests remain green, including unmodifiable ordered `refundsFor`, and reads after concurrent writes observe the committed totals.
+
+## 变体练习 V4（并发退款不超退）
+
+在 F1 单线程参考实现全绿后，把退款写路径做成线程安全：同一笔 10,000 分支付上，8 个线程各用不同退款 ID 同时退 6,000 分，只能 1 个成功、其余抛 `IllegalArgumentException`、总退款 6,000、商户净额 4,000；8 个线程用同一退款 ID 并发重试，全部返回同一笔退款且只记一次。原有参数校验、冲突、超额、有序不可变查询与旧测试全部保持。完整参考改动、并发验收测试和中英文口述见根 README §2.19 的 **V4**。

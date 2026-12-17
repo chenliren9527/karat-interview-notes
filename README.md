@@ -9,9 +9,9 @@
 > 练“读现有代码、debug、在已有代码库上加功能、讲清取舍”。
 
 - **适用场景**：仅 Backend GCB5（Mid-level）
-- **内容构成**：S1–S12 广度主题 12 个 · R1–R11 修 bug/补功能案例 11 个 · F1–F2 从正常基线出发的功能扩展练习 2 个
+- **内容构成**：S1–S12 广度主题 12 个 · S-V1–S-V8 设计变形追问 8 道 · R1–R11 修 bug/补功能案例 11 个 · F1–F2 从正常基线出发的功能扩展练习 2 个 · V1–V5 Coding 变形题 5 道
 - **参考语言**：Java 示例为主，少量 Python 对照。截图强调 *preferred programming language* 且评估 *language-agnostic*，请使用自己最熟练且被允许的语言
-- **版本 / 日期**：v3.4 · 2026 年 12 月
+- **版本 / 日期**：v3.5 · 2026 年 12 月
 
 > **当前口径（来自本次截图）**：岗位行为 Engineering / Backend / GCB5（Mid-level）。评估由 20 分钟 System Design – Breadth（40%）和 30 分钟 Real-World Backend Coding（60%）组成。GCB5 的系统设计聚焦**一组相对独立的主题**；编码环节要求在已有代码库上 **debug + 添加功能**，语言无关。本仓库仅覆盖 GCB5，不包含其他岗位级别的内容。
 >
@@ -22,10 +22,10 @@
 # 使用说明
 
 - **系统版（GCB5 主线）**
-  - 内容：S1–S12 全量 + R1–R11 全量 + F1–F2 功能扩展 + 基础速查 + 可填写自我介绍模板 + 附录截图
+  - 内容：S1–S12 全量 + S-V1–S-V8 变形追问 + R1–R11 全量 + F1–F2 功能扩展 + V1–V5 Coding 变形题 + 基础速查 + 可填写自我介绍模板 + 附录截图
   - 适合：还有 1–2 周，想系统准备
 - **冲刺版（时间不足时的优先级建议）**
-  - 内容：S1–S8 + R1–R4 + F1、F2（时间不足先保 F1）；有富余再补 S9–S12、R5–R11
+  - 内容：S1–S8 + R1–R4 + F1、F2（时间不足先保 F1）+ V1–V4；S-V1–S-V8 只做口头抽查；有富余再补 S9–S12、R5–R11、V5
   - 适合：3–5 天内面试，先保高频
   - 注意：这是复习排序，**不是截图确认的题目范围**
 
@@ -33,10 +33,10 @@
   - 内容：20/30、40/60、常见观察点、备考计划
   - 解决什么：先知道考什么
 - **第 1 章 S 类**
-  - 内容：System Design Breadth：12 个独立主题 + 4 套 5 分钟模拟
+  - 内容：System Design Breadth：12 个独立主题 + 4 套 5 分钟模拟 + S-V1–S-V8 变形追问
   - 解决什么：40% 的广度题，3–4 分钟一题
 - **第 2 章 R 类**
-  - 内容：Real-World Coding：5 步流程 + R1–R11 修 bug/补功能案例 + F1–F2 正常基线加功能
+  - 内容：Real-World Coding：5 步流程 + R1–R11 修 bug/补功能案例 + F1–F2 正常基线加功能 + V1–V5 变形题
   - 解决什么：60% 的读码、调试、加功能
 - **第 3 章**
   - 内容：A/B/C 算法题速查 + 复杂度表
@@ -54,13 +54,15 @@
 
 - 第 0 章：确认 GCB5、20/30 与 40/60，区分截图事实和待确认信息，再定每天练什么。
 - S 类（第 1 章）：每题记 5 个关键词 + 1 个 tradeoff，能讲 3–4 分钟；不要背长答案。
+- S 类变形（§1.15）：每天随机抽 1–2 道 S-V1–S-V8，先 3 分钟口述再看中文要点和中英文口述；练的是条件变化后的推理，不是背新答案。
 - R 类（第 2 章）：先遮住“最小修改/参考实现”自己改，再对照 diff；`problems/` 有 11 个先红后绿的修 bug/补功能项目，以及 2 个基线全绿、等你加功能的 F1、F2。**所有 Coding 题的参考答案都已同步在本章对应小节**：R1–R11 见 §2.6–§2.16，含根因、修复代码/代码片段、测试建议与中英文口述；F1–F2 见 §2.19–§2.20，含完整参考方法、完整验收测试文件与中英文口述。
+- Coding 变形（V1–V5）：完成父题后再做同节变形题——V1 附在 §2.7，V2 附在 §2.11，V3 附在 §2.12，V4 附在 §2.19，V5 附在 §2.20。它们均为自编迁移练习，不是原始面经题；答案同样包含参考实现、完整验收测试和中英文口述。
 - 第 3 章：算法每天 20 分钟保温，不刷 hard DP。
 - 第 4 章：用真实经历填写自我介绍与 STAR 模板、补测试、出声演练。
 
-**结构**：0 考试形式与口径 · 1 S 类 12 题 · 2 R 类 11 例 + F1–F2 功能扩展 · 3 算法速查 · 4 实战与行为面 · 附录截图。
+**结构**：0 考试形式与口径 · 1 S 类 12 题 + S-V1–S-V8 变形追问 · 2 R 类 11 例 + F1–F2 功能扩展 + V1–V5 变形题 · 3 算法速查 · 4 实战与行为面 · 附录截图。
 
-注：非官方资料，仅供个人备考；正文代码为节选，完整可运行版本见 `problems/`。R1–R11 与 F1–F2 是据此整理的练习，不代表正式考试原题。
+注：非官方资料，仅供个人备考；正文代码为节选，完整可运行版本见 `problems/`。R1–R11、F1–F2、V1–V5 与 S-V1–S-V8 都是据此整理或自编的练习，不代表正式考试原题。
 
 ---
 
@@ -130,21 +132,21 @@
 
 - **14 天**
   - 路线：GCB5 系统版
-  - 每天做什么：S1–S12 每天 2 题 + R1–R11 每天 1 例 + 完成 F1、F2 功能扩展 + 30 分钟算法保温
+  - 每天做什么：S1–S12 每天 2 题 + R1–R11 每天 1 例 + 完成 F1、F2 功能扩展 + V1–V5 隔天 1 道变形 + S-V1–S-V8 每天口述 2 道 + 30 分钟算法保温
 - **7 天**
   - 路线：GCB5 压缩版
-  - 每天做什么：S1–S8 每天 2 题 + R1–R4 每天 1 例 + F1、F2 至少各限时完成 1 遍 + 2 次模拟
+  - 每天做什么：S1–S8 每天 2 题 + R1–R4 每天 1 例 + F1、F2 至少各限时完成 1 遍 + V1–V4 各完成 1 遍 + S-V1–S-V8 每天口述 2 道 + 2 次模拟
 - **3 天**
   - 路线：冲刺版
-  - 每天做什么：S1–S8 速记 + R1–R4 手写 + F1、F2 口述设计并各实现核心规则 + 用真实经历演练自我介绍 + 1 次模拟
+  - 每天做什么：S1–S8 速记 + R1–R4 手写 + F1、F2 口述设计并各实现核心规则 + S-V1–S-V8 与 V1–V4 只口述思路不新开项目 + 用真实经历演练自我介绍 + 1 次模拟
 
 > 上表的取舍只是按剩余时间排优先级；当前截图并未限定只考 S1–S8 或 R1–R4。
 
 ## 0.4  内容索引
 
-S = System Design，R = Real-World Coding，F = 自编功能扩展；A/B/C 是原有算法题，已降为第 3 章速查。R1–R11、F1、F2 都是练习，不是官方公布的原题。
+S = System Design，R = Real-World Coding，F = 自编功能扩展，V = 自编变形题；A/B/C 是原有算法题，已降为第 3 章速查。R1–R11、F1–F2、V1–V5、S-V1–S-V8 都是练习，不是官方公布的原题。
 
-*清单 0-4  v3.1 内容索引*
+*清单 0-4  v3.5 内容索引*
 
 - **S1** — 题目：API design & idempotency · 类型：设计 · 核心考点：REST、分页、幂等键、错误模型 · 小节：1.2
 - **S2** — 题目：DB schema & index · 类型：设计 · 核心考点：复合索引、N+1、EXPLAIN · 小节：1.3
@@ -158,6 +160,14 @@ S = System Design，R = Real-World Coding，F = 自编功能扩展；A/B/C 是�
 - **S10** — 题目：Resilience · 类型：设计 · 核心考点：timeout、retry、熔断、降级 · 小节：1.11
 - **S11** — 题目：Capacity estimation · 类型：设计 · 核心考点：QPS、存储、延迟预算 · 小节：1.12
 - **S12** — 题目：Deployment & migration · 类型：设计 · 核心考点：蓝绿/金丝雀、expand-contract · 小节：1.13
+- **S-V1** — 题目：幂等重试的金额冲突与缺失 key · 类型：设计变形 · 核心考点：指纹、409、400、原子落库、TTL · 小节：1.15
+- **S-V2** — 题目：租户 + 状态筛选并按下单时间排序的复合索引 · 类型：设计变形 · 核心考点：等值列与排序列、覆盖索引、写入成本 · 小节：1.15
+- **S-V3** — 题目：数据库提交成功但删除缓存失败 · 类型：设计变形 · 核心考点：TTL 兜底、重试/outbox、binlog、回填竞态 · 小节：1.15
+- **S-V4** — 题目：消费者已处理但未 ack 就崩溃 · 类型：设计变形 · 核心考点：幂等消费、outbox、至少一次、分区顺序 · 小节：1.15
+- **S-V5** — 题目：大租户占 80% 流量造成分片热点 · 类型：设计变形 · 核心考点：专属分片、子分片键、路由与再平衡 · 小节：1.15
+- **S-V6** — 题目：多网关实例共享每用户限流配额 · 类型：设计变形 · 核心考点：Redis 原子脚本、时钟、滑窗、失败策略 · 小节：1.15
+- **S-V7** — 题目：JWT 未过期但用户登出或令牌被盗 · 类型：设计变形 · 核心考点：短 TTL、refresh 轮换、jti/version 撤销取舍 · 小节：1.15
+- **S-V8** — 题目：老版本仍在运行时安全改名并改类型 · 类型：设计变形 · 核心考点：expand-contract、双写、批量回填、切读与回滚 · 小节：1.15
 - **R1** — 题目：重复扣款 / 幂等 · 类型：编码 · **修 bug（幂等）** · 核心考点：唯一键、重试、并发 · 小节：2.6
 - **R2** — 题目：交易 API：均值 · 类型：编码 · **修 bug（聚合范围）** · 核心考点：聚合、边界 · 小节：2.7
 - **R3** — 题目：N+1 / 索引 · 类型：编码 · **修 bug（查询性能）** · 核心考点：批量查询、EXPLAIN · 小节：2.8
@@ -171,6 +181,11 @@ S = System Design，R = Real-World Coding，F = 自编功能扩展；A/B/C 是�
 - **R11** — 题目：文件去重 / 软链接（File dedup / symlink） · 类型：编码 · **修 bug（误判/哈希）** · 核心考点：内容哈希、误判、TOCTOU · 小节：2.16
 - **F1** — 题目：支付账本部分退款（Payment refunds） · 类型：**功能扩展（自编，基线全绿）** · 核心考点：兼容旧接口、幂等、金额边界 · 目录 `problems/f1-payment-refunds/` · 小节：2.19
 - **F2** — 题目：商品目录过滤与键集分页（Catalog filtered search） · 类型：**功能扩展（自编，基线全绿）** · 核心考点：API 过滤语义、稳定排序、游标边界、参数校验 · 目录 `problems/f2-catalog-search/` · 小节：2.20
+- **V1** — 题目：R2 变形 · 仅统计成功交易 · 类型：**Coding 变形（自编）** · 核心考点：状态口径、分母、空结果、业务定口径 · 父题 §2.7 的 V1 小节
+- **V2** — 题目：R6 变形 · 删除城市与幂等新增 · 类型：**Coding 变形（自编）** · 核心考点：多写入口失效缓存、重复写、参数校验、不可变返回 · 父题 §2.11 的 V2 小节
+- **V3** — 题目：R7 变形 · 异常分类矩阵 · 类型：**Coding 验证变形（自编）** · 核心考点：瞬态/业务/未知异常、总尝试次数、原异常传播 · 父题 §2.12 的 V3 小节
+- **V4** — 题目：F1 变形 · 并发退款不超退 · 类型：**Coding 变形（自编）** · 核心考点：临界区、并发幂等、不超退、可见性 · 父题 §2.19 的 V4 小节
+- **V5** — 题目：F2 选练变形 · 价格升序 + SKU 复合游标 · 类型：**Coding 变形（自编，选练）** · 核心考点：多键排序、复合游标、同价跨页、过滤/校验复用 · 父题 §2.20 的 V5 小节
 
 ---
 
@@ -911,6 +926,133 @@ System Design 是 breadth：当前截图只说明 GCB5 会问**一组相对独�
 - **录音回听**：有没有“嗯、然后”、有没有跑题、有没有 tradeoff。
 - 把不会的点记回对应 S 小节，第二天只补那一个点。
 
+## 1.15  GCB5 变形追问：S-V1–S-V8（口述题库）
+
+这 8 题是自编的条件变形，不是原始面经题；仍是 GCB5 的独立 breadth 题。练法：只看题目，计时 **2–3 分钟**口述，再看要点和中英文口述。每题都尽量带上“适用条件 + 主要代价”。
+
+### S-V1  幂等重试：金额冲突与缺失 key
+
+**题目**：支付已经成功但响应超时。客户端重试时：① 同一 `Idempotency-Key` 却带了不同金额；② 没带 key；③ 同一 key 同一请求并发到达。服务端分别怎么处理？
+
+**答题要点**
+
+- 幂等键只在同一租户、同一操作内有效；除 key 外还要保存请求指纹（金额、币种、关键参数）和最终结果/状态，不能只存 key。
+- 同 key、同指纹：直接返回第一次成功的结果或资源 ID，不重复扣款。不同金额/指纹：返回 `409 Conflict`，不能覆盖第一次请求，也不能执行第二笔。
+- 缺失或空白 key：在进入业务前返回 `400 Bad Request`（或项目约定的客户端错误），不能自动生成新 key，否则重试会变成新请求。
+- 原子性：业务写入与幂等记录放在同一数据库事务，并用 `(tenant_id, idempotency_key)` 唯一约束兜住并发。撞键的输家回查赢家，再比较指纹；不要让失败事务处于 rollback-only。
+- TTL：幂等记录至少覆盖客户端/网关可能重试的窗口，过期清理不能早于业务上仍允许重试的时间。
+
+> **中**：我会把 key、请求指纹和结果一起持久化。同 key 同指纹返回原结果；同 key 不同金额返回 409；缺 key 返回 400，不能临时生成。业务写入和幂等记录同事务加唯一约束，并发输家回查赢家；记录保留到重试窗口结束。取舍是额外存储和查询，换来重试安全。
+>
+> **EN**: Persist the idempotency key with a request fingerprint and final result. The same key and payload returns the original response; the same key with a different amount returns 409; a missing key is rejected with 400, never generated silently. The business write and idempotency record commit in one transaction with a unique constraint, and the loser of a race re-reads the winner. Keep records for the retry window. The trade-off is extra storage and a lookup for retry safety.
+
+### S-V2  复合索引：租户 + 状态过滤，按时间倒序取前 20
+
+**题目**：`SELECT ... FROM policy WHERE tenant_id=? AND status=? ORDER BY created_at DESC LIMIT 20` 很慢。索引怎么设计？为什么不能只看“选择性”？
+
+**答题要点**
+
+- 典型 B-tree 复合索引：`(tenant_id, status, created_at DESC)`；若数据库不支持降序键或优化器可反向扫描，`created_at` 升序索引也可用于倒序扫描。前两列是等值条件，排序列放其后可利用索引有序性，避免对大结果集 filesort 后再取 20 条。
+- 等值列先后要考虑查询族：`tenant_id` 放最前通常选择性高，也能服务只按租户的查询；`status` 单独基数低，不适合作为独立索引或无条件放最前。若所有查询必须同时带两列，等值列的可交换性可以结合现有查询再评估。
+- 若查询还需要几个小字段，可做覆盖索引（把字段放索引或 `INCLUDE`）减少回表；但索引越宽，写放大、存储和缓冲池占用越大。
+- `LIMIT 20` 不等于只读 20 个索引项：若该租户下指定状态很稀少，可能要扫很多不匹配项。上线前看 `EXPLAIN ANALYZE`、扫描行数、回表次数和慢查询分布。
+
+> **中**：我会建 `(tenant_id, status, created_at DESC)`，让等值过滤后用索引顺序直接取最近 20 条，避免全量排序；租户和状态的具体先后要结合全部查询，status 单独选择性太低。必要时做覆盖索引，但写放大和存储要付代价。还会用执行计划确认不是只看了 LIMIT。
+>
+> **EN**: I would add a composite index on `(tenant_id, status, created_at DESC)` so equality predicates are followed by index-ordered retrieval of the latest 20 rows without a big sort. Column order depends on the query family; a low-cardinality status column is a poor standalone index. A covering index can avoid table lookups but increases write and storage cost. I would verify with an execution plan rather than assuming LIMIT 20 means reading 20 entries.
+
+### S-V3  缓存：数据库更新成功，但删除缓存失败
+
+**题目**：cache-aside 写路径先更新数据库再删除缓存，但删除缓存这次失败了，下一次读会拿到旧值。怎么降低不一致时间？
+
+**答题要点**
+
+- 先承认这是可接受的短暂不一致还是必须强一致。强一致查询应绕过缓存或使用带版本/事务校验的方案；大多数场景接受最终一致并用 TTL 限制陈旧窗口。
+- 简单方案：数据库提交后删除缓存失败要重试；设合理 TTL 兜底；写路径不要把已经提交的数据库回滚，响应可如实说明或记录指标。下次读回填前仍可能读到旧值，因此 TTL 是边界。
+- 更可靠方案：更新数据库时同事务写 outbox 失效事件，提交后消费者/中继重试删除；或用 binlog/CDC 捕获变更再驱逐。删除操作应幂等，失败重试直到成功或告警。
+- 经典竞态：读请求在写提交前读到旧值，写删缓存后读又把旧值回填。可用延迟双删降低概率，或缓存带数据库版本/更新时间，回填前校验；也可用互斥或版本化 value。没有银弹，都是延迟与复杂度换一致性。
+
+> **中**：先把目标定成短暂最终一致：删除失败要重试，TTL 限制最坏陈旧时间；更稳的是同事务 outbox 或 binlog 驱动失效，消费端幂等重试。还要防旧读回填：用版本校验或延迟二次删除。代价是延迟和组件复杂度，强一致就读库或版本校验。
+>
+> **EN**: First decide whether brief eventual consistency is acceptable. On delete failure, retry and rely on a bounded TTL; a transactional outbox or binlog/CDC invalidation is more reliable, with idempotent retries. A stale read can refill after invalidation, so use delayed double delete or version checks. The trade-off is added latency and infrastructure; strong consistency means bypassing the cache or validating versions.
+
+### S-V4  消息：消费者已处理但还没 ack 就崩溃
+
+**题目**：消费者完成扣款后、提交 offset/ack 前崩溃，消息会被重投。怎么保证不重复处理？为什么不能直接在数据库事务里发消息？
+
+**答题要点**
+
+- 主流语义是 at-least-once：消息可能重复，所以效果必须是 effectively-once / 幂等处理，而不是假设 broker 绝不重投。
+- 消费事务内用唯一约束记录 `messageId`/业务幂等键，并在同一本地事务完成业务更新和去重标记；重复消息撞唯一键就跳过并 ack。提交成功后再 ack；提交前崩溃则业务和去重一起回滚，重投后可正常处理一次。
+- 顺序只保证到分区/队列：以 `paymentId` 等业务键做分区键，同一实体进同一分区；全局顺序要付很大代价。
+- 不能在数据库事务内直接发消息：数据库与 broker 没有共同事务，可能出现“消息发出但 DB 回滚”（消费者处理了不存在的事）或“DB 提交但发送失败”（丢事件）。还可能拉长事务持锁。
+- 用 transactional outbox：业务更新和待发事件同库同事务，提交后中继至少一次投递到 broker；消费端再接幂等去重。
+
+> **中**：消息系统通常至少一次，所以消费者在同一个本地事务里写业务变更和消息去重记录，靠唯一约束保证重复消息只生效一次，提交后再 ack；崩溃重投会看到已处理。事务里直接发消息是双写，两边无法同时成功或回滚，容易丢事件或发幽灵事件，应用 outbox 解决。
+>
+> **EN**: Messaging is usually at-least-once, so the consumer records the processed message ID with its business update in one local transaction, using a unique constraint to make redelivery a no-op, then acks after commit. Directly publishing inside the database transaction is a dual write: one side can succeed while the other fails, producing lost or phantom events. I would use a transactional outbox and drive delivery from committed data.
+
+### S-V5  分片：一个大租户占 80% 流量
+
+**题目**：按 `tenant_id` 分片后，大租户的数据和流量仍集中在单个分片，怎么处理？
+
+**答题要点**
+
+- 先确认瓶颈是写、读、存储还是热点键；读多可先考虑读副本/缓存，但缓存不能解决所有写热点。
+- 方案 A：大租户独立库/专属分片，小租户共享资源池。优点是保留租户内事务和聚合，隔离噪声邻居；缺点是要大租户承担专属成本、路由和迁移。
+- 方案 B：大租户再按子键（如 `policy_id`/`customer_id`，或按时间/号段）拆到多个分片。写入和存储可扩展，但跨子片查询、事务、分页、全局唯一 ID、对账都更复杂，需要路由表或聚合层；子键选择要避免新热点。
+- 用一致性哈希/槽位迁移和数据双写回填做再平衡，监控每租户 QPS、存储与 P99。
+
+> **中**：先定位是读还是写热点。读多先加副本缓存；写和存储热点可为大租户做专属分片，保留本地事务，或按租户内业务键再拆成多个子分片，但这会带来跨片查询、事务和热点键难题。还要有路由、迁移和按租户监控。取舍是隔离与扩展性对复杂度的交换。
+>
+> **EN**: First identify whether the bottleneck is reads, writes or storage. Read replicas help reads. For write or storage hotspots, isolate the large tenant on dedicated shards to preserve local transactions, or split it by an internal key such as customer or policy ID. Sub-sharding adds cross-shard queries, weaker transactions, global ID issues and a routing layer. I would monitor per-tenant load and plan slot-based rebalancing; the trade-off is scalability versus operational complexity.
+
+### S-V6  分布式限流：多实例共享每用户 100 次/分钟
+
+**题目**：四个网关实例，每用户每分钟最多 100 次请求。每台机器各放一个本地令牌桶可以吗？共享配额怎么实现？
+
+**答题要点**
+
+- 不行：每实例各放行 100，总放行可能到 400，配额被放大；流量倾斜时也不准。
+- 用集中式原子计数：Redis 中按 `userId + scope + 时间窗/令牌桶键` 保存状态，用 Lua 脚本或原子命令一次完成取令牌、时间计算、更新和 TTL 设置，避免 GET 后 SET 的竞态。或用集中限流服务。
+- 时间：用 Redis 服务端时间或可信统一时钟，避免网关时钟漂移；固定窗口有边界双倍突发，滑动窗口计数近似，滑动日志精确但内存大，令牌桶允许可控突发。
+- 返回 `429` 和 `Retry-After`；Redis 故障时按业务选择 fail-closed（安全优先）或 fail-open（可用性优先）/本地保守兜底，并监控误限。
+
+> **中**：不能用四个独立本地桶，那样总配额会变成 400。应把状态放 Redis，用 Lua 原子完成令牌补充、扣减、过期，键按用户和接口/窗口区分，并用服务端时间避免漂移。超限返回 429 和 Retry-After；Redis 故障时明确选择拒绝保护还是本地保守放行，这是可用性和严格限流的取舍。
+>
+> **EN**: Independent local buckets would allow up to 400 requests. I would keep the quota in Redis and use an atomic Lua script to refill, consume and expire tokens per user and scope, using Redis time to avoid clock skew. Reject with 429 and Retry-After. On Redis failure, decide explicitly between fail-closed protection and a conservative local fallback, trading availability against strict enforcement.
+
+### S-V7  JWT：未过期但用户登出或令牌被盗
+
+**题目**：JWT 无状态，访问令牌一小时后过期。用户登出或令牌泄露后，在过期前如何让令牌失效？
+
+**答题要点**
+
+- 纯无状态 JWT 一旦签发，在 `exp` 前无法靠“删除客户端 token”让被盗副本失效；必须引入状态或缩短窗口。
+- 常见做法：短 TTL access token（如 5–15 分钟）+ 服务端可撤销的 refresh token（存哈希、轮换、检测重用）；登出撤销 refresh 会话，访问令牌最多再存活一个短窗口。
+- 需要立即撤销时维护拒绝名单（`jti`）或用户 `tokenVersion`/session epoch，缓存/数据库校验；denylist 条目只需保留到原 token 过期，规模随短 TTL 受控。每次请求查状态会牺牲部分无状态性和延迟。
+- 密码重置、改角色、发现异常时提升用户版本或撤销全部会话；HTTPS、密钥保护、audience/issuer 校验是基础。已泄露并使用的 token 还要审计、限权、轮换凭证。
+
+> **中**：无状态 JWT 在过期前本身撤不掉，所以我用短寿命 access token 加可撤销的 refresh token 轮换。登出撤销 refresh；要立即踢掉 access token，就查 jti 黑名单或用户 token 版本，只保留到过期。代价是部分有状态查询和延迟，换来及时撤销；密码重置或角色变化会提升版本撤销全部会话。
+>
+> **EN**: A stateless JWT cannot be revoked before expiry by itself. I would issue short-lived access tokens plus rotating, server-revocable refresh tokens. Logout revokes the refresh session; when immediate access-token revocation is required, check a `jti` denylist or per-user token version with an expiry equal to the token lifetime. That adds state and latency in exchange for timely revocation. Password reset or role changes bump the version to invalidate all sessions.
+
+### S-V8  迁移：老版本仍在读写时改名并改类型
+
+**题目**：要把 `amount` 列重命名并改为另一种数值类型，滚动发布期间新旧服务都还在运行。如何做到不停机、可回滚？
+
+**答题要点**
+
+- 不直接 rename/alter 后同时切代码：旧实例仍按旧列名/类型访问会立刻失败。用 expand-contract 分阶段兼容。
+- **Expand**：新增目标列（可空或安全默认），旧列暂不动；先发应用版本同时写新旧两列、读仍以旧列为准。新列写入包含类型转换并处理精度/溢出。
+- **Migrate**：后台分批回填旧数据到新列，限速观察锁/复制延迟，可断点续跑并校验行数、校验和、边界值。触发器或 CDC 处理回填期间旧实例仍写入的数据。
+- **Switch reads**：回填并校验完成后部署读新列、双写继续保留一段回滚窗口；观察错误与指标再停写旧列。
+- **Contract**：确认所有旧实例下线、数据备份/回滚方案就绪后再删除或重命名旧列。每一步都可回退：切读后仍可切回旧列，最终删列前保留备份。
+
+> **中**：我会用 expand-contract：先加新列，应用双写但先读旧列；再后台分批回填、校验并处理旧实例新增数据；然后切读新列，继续双写留回滚窗口；确认旧版本全下线后再删旧列。不能直接 rename，因为老实例会立刻报错。代价是短期双写、回填资源和更长迁移周期，换来不停机与可回滚。
+>
+> **EN**: I would use expand-contract: add the new column, deploy dual writes while still reading the old one, backfill in throttled batches with validation and handling concurrent old-version writes, then switch reads to the new column while keeping dual writes for rollback. Only after all old instances are gone and backups are ready would I drop the old column. Renaming in place would immediately break old instances. The cost is temporary double writes, backfill load and a longer migration, buying zero-downtime and rollback safety.
+
 ---
 
 # 第 2 章  R 类 · Real-World Backend Coding（30 min / 60%）
@@ -1272,6 +1414,143 @@ public BigDecimal averagePerCustomer(String customerId) {
 > **中**：测试期望 A 的均值 15.00，实际 12.50；根因是 customerId 没进查询，分子分母都是全表。修法是按客户查询、空值返回 0、HALF_UP 两位；取舍是 FAILED 是否计入需要业务定，并用测试固定。
 >
 > **EN**：The test expects 15.00 for customer A but gets 12.50 — customerId never reaches the query. I filter by customer, return zero for an empty result and round HALF_UP to two decimals. Whether FAILED counts is a business decision to pin with a test.
+
+### V1 变形题：只统计 `COMPLETED` 的交易（自编）
+
+**题目（在 R2 修复之后）**：业务确认平均交易额只统计该客户 `COMPLETED` 的交易，`FAILED` 不计入分子，也不计入分母。客户没有成功交易时返回 `0`；`list()` 和其他成功交易的计算保持不变。先定口径、先写测试，再改实现。
+
+**相对 R2 的改动**
+
+- 仓储增加按客户和状态查询；服务不再先查该客户全部交易再手动过滤。
+- `TransactionRepository.java`：
+
+```java
+package com.example.transactions.repo;
+
+import com.example.transactions.domain.Transaction;
+import com.example.transactions.domain.TransactionStatus;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+
+    List<Transaction> findByCustomerId(String customerId);
+
+    List<Transaction> findByCustomerIdAndStatus(String customerId, TransactionStatus status);
+}
+```
+
+- `TransactionService.java` 的参考实现（保留 `list()` 与构造器不变）：
+
+```java
+package com.example.transactions.service;
+
+import com.example.transactions.domain.Transaction;
+import com.example.transactions.domain.TransactionStatus;
+import com.example.transactions.repo.TransactionRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+
+@Service
+public class TransactionService {
+
+    private final TransactionRepository repo;
+
+    public TransactionService(TransactionRepository repo) {
+        this.repo = repo;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Transaction> list() {
+        return repo.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public BigDecimal averagePerCustomer(String customerId) {
+        List<Transaction> completed =
+                repo.findByCustomerIdAndStatus(customerId, TransactionStatus.COMPLETED);
+        if (completed.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal sum = completed.stream()
+                .map(Transaction::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return sum.divide(BigDecimal.valueOf(completed.size()), 2, RoundingMode.HALF_UP);
+    }
+}
+```
+
+**完整验收测试**（`src/test/java/com/example/transactions/R2VariantAcceptanceTest.java`；原 `TransactionServiceTest` 继续保留）：
+
+```java
+package com.example.transactions;
+
+import com.example.transactions.domain.Transaction;
+import com.example.transactions.domain.TransactionStatus;
+import com.example.transactions.repo.TransactionRepository;
+import com.example.transactions.service.TransactionService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest
+class R2VariantAcceptanceTest {
+
+    @Autowired
+    TransactionService service;
+
+    @Autowired
+    TransactionRepository repo;
+
+    @BeforeEach
+    void seed() {
+        repo.deleteAll();
+        repo.saveAll(List.of(
+                new Transaction("A", new BigDecimal("10.00"), TransactionStatus.COMPLETED),
+                new Transaction("A", new BigDecimal("20.00"), TransactionStatus.COMPLETED),
+                new Transaction("A", new BigDecimal("91.00"), TransactionStatus.FAILED),
+                new Transaction("B", new BigDecimal("7.00"), TransactionStatus.FAILED),
+                new Transaction("C", new BigDecimal("5.00"), TransactionStatus.COMPLETED)));
+    }
+
+    @Test
+    void failedTransactionsAreExcludedFromNumeratorAndDenominator() {
+        // (10 + 20) / 2 = 15.00, not (10 + 20 + 91) / 3 = 40.33.
+        assertThat(service.averagePerCustomer("A")).isEqualByComparingTo("15.00");
+    }
+
+    @Test
+    void customerWithOnlyFailedTransactionsGetsZeroNotGlobalAverage() {
+        assertThat(service.averagePerCustomer("B")).isEqualByComparingTo("0");
+    }
+
+    @Test
+    void completedCustomerIsUnaffectedByOtherCustomersFailures() {
+        assertThat(service.averagePerCustomer("C")).isEqualByComparingTo("5.00");
+        assertThat(service.averagePerCustomer("Z")).isEqualByComparingTo("0");
+        assertThat(service.list()).hasSize(5);
+    }
+}
+```
+
+**边界与取舍**：状态过滤先由业务确认并写入测试；数据库层按 `(customer_id, status)` 查询比取全量再过滤更稳，数据量大时可考虑相应复合索引。若以后要统计多种状态，应把允许的状态集合显式参数化，不能靠调用方记忆默认口径。
+
+**口述（60 秒）**
+
+> **中**：R2 修好后我先把“只统计成功交易”写进测试。A 有 10、20 两笔成功和 91 的失败，均值应是 15.00 而不是 40.33；B 只有失败交易时应返回 0，不能借用全表均值。实现改成 `findByCustomerIdAndStatus(..., COMPLETED)`，分子分母都只来自返回列表，空列表返回 0，仍两位 HALF_UP；`list()` 不变。取舍是状态口径必须由业务确认并测试固定，查询可借助客户和状态复合索引。
+>
+> **EN**: After fixing R2, I first pin the rule in tests: only completed transactions count. Customer A has completed amounts 10 and 20 plus a failed 91, so the average is 15.00, not 40.33; customer B with only failed rows must get zero, not a global average. I query by customer and `COMPLETED`, derive both numerator and count from that list, return zero for an empty result and keep two-decimal HALF_UP rounding. `list()` is unchanged. The business must confirm the status rule, and a customer/status composite index can support it.
 
 ## 2.8  R3  N+1 查询 / 缺索引（N+1 query / missing index）· 修 bug
 
@@ -1753,6 +2032,145 @@ public class CityAutocomplete {
 >
 > **EN**：A new city is hidden by a stale cache entry — the write path never invalidates. I clear the cache on addCity and populate it with computeIfAbsent; invalidation is coarse, per-prefix is the refinement.
 
+### V2 变形题：删除城市与幂等新增（自编）
+
+**题目（在 R6 修复之后）**：继续扩展现有 `CityAutocomplete`，保留 `search`、`addCity` 原签名：重复新增同一城市不能产生重复结果；新增 `public boolean removeCity(String city)`，存在并删除返回 `true`，不存在返回 `false`；新增、删除、删后重加后相关前缀立即正确；`addCity`/`removeCity` 收到 `null` 或空白字符串抛 `IllegalArgumentException` 且不改变状态；返回列表仍不可修改。功能正确性按单线程验收，并口述并发下还需要什么保护。
+
+**参考实现（完整 `CityAutocomplete.java`）**
+
+```java
+package com.example.cities;
+
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public class CityAutocomplete {
+
+    // 源数据去重同时保留首次插入顺序；缓存仍可整体失效。
+    private final Set<String> cities = new LinkedHashSet<>();
+    private final Map<String, List<String>> cache = new HashMap<>();
+
+    public List<String> search(String prefix) {
+        return cache.computeIfAbsent(prefix, p -> cities.stream()
+                .filter(city -> city.startsWith(p))
+                .toList());
+    }
+
+    public void addCity(String city) {
+        if (cities.add(requireCity(city))) {
+            cache.clear();
+        }
+    }
+
+    public boolean removeCity(String city) {
+        boolean removed = cities.remove(requireCity(city));
+        if (removed) {
+            cache.clear();
+        }
+        return removed;
+    }
+
+    private static String requireCity(String city) {
+        if (city == null || city.isBlank()) {
+            throw new IllegalArgumentException("city is required");
+        }
+        return city;
+    }
+}
+```
+
+**完整验收测试**（`src/test/java/com/example/cities/R6VariantAcceptanceTest.java`，原 `CityAutocompleteTest` 保留）：
+
+```java
+package com.example.cities;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class R6VariantAcceptanceTest {
+
+    private CityAutocomplete autocomplete;
+
+    @BeforeEach
+    void setUp() {
+        autocomplete = new CityAutocomplete();
+    }
+
+    @Test
+    void duplicateAddDoesNotDuplicateSearchResults() {
+        autocomplete.addCity("Berlin");
+        autocomplete.addCity("Berlin");
+
+        assertThat(autocomplete.search("Ber")).containsExactly("Berlin");
+    }
+
+    @Test
+    void removeCityInvalidatesWarmPrefixesAndOtherPrefixesStillWork() {
+        autocomplete.addCity("Paris");
+        autocomplete.addCity("Palermo");
+        autocomplete.addCity("Berlin");
+        assertThat(autocomplete.search("Pa")).containsExactly("Paris", "Palermo");
+        assertThat(autocomplete.search("B")).containsExactly("Berlin");
+
+        assertThat(autocomplete.removeCity("Paris")).isTrue();
+
+        assertThat(autocomplete.search("Pa")).containsExactly("Palermo");
+        assertThat(autocomplete.search("B")).containsExactly("Berlin");
+        assertThat(autocomplete.removeCity("Paris")).isFalse();
+    }
+
+    @Test
+    void removingAbsentCityReturnsFalseWithoutChangingState() {
+        autocomplete.addCity("Bern");
+        assertThat(autocomplete.search("Be")).containsExactly("Bern");
+
+        assertThat(autocomplete.removeCity("Berlin")).isFalse();
+
+        assertThat(autocomplete.search("Be")).containsExactly("Bern");
+        assertThat(autocomplete.removeCity("Bern")).isTrue();
+        assertThat(autocomplete.search("Be")).isEmpty();
+    }
+
+    @Test
+    void removedCityCanBeAddedAgainImmediately() {
+        autocomplete.addCity("Rome");
+        assertThat(autocomplete.search("Ro")).containsExactly("Rome");
+        assertThat(autocomplete.removeCity("Rome")).isTrue();
+        assertThat(autocomplete.search("Ro")).isEmpty();
+
+        autocomplete.addCity("Rome");
+
+        assertThat(autocomplete.search("Ro")).containsExactly("Rome");
+    }
+
+    @Test
+    void invalidWriteInputsAreRejectedWithoutMutation() {
+        autocomplete.addCity("Paris");
+
+        assertThatThrownBy(() -> autocomplete.addCity(null)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> autocomplete.addCity("  ")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> autocomplete.removeCity(null)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> autocomplete.removeCity("\t")).isInstanceOf(IllegalArgumentException.class);
+
+        assertThat(autocomplete.search("P")).containsExactly("Paris");
+    }
+}
+```
+
+**为什么这样做 / 取舍**：`LinkedHashSet` 同时解决去重和稳定遍历顺序，`add`/`remove` 改变源数据时才清缓存，未改变的重复新增或删除不存在城市不制造无谓失效。整体清空最简单正确，写少读多时合适；写频繁时可按受影响前缀精细失效，但更易漏清。`Set` 与 `cache` 仍是单线程结构，生产多线程需要同步、`ConcurrentHashMap` 或封装锁，并考虑回源并发与缓存上限/TTL。
+
+**口述（60 秒）**
+
+> **中**：V2 在原缓存失效上扩写路径。我用 `LinkedHashSet` 保存城市，重复 `addCity` 不产生重复结果，新增成功才清缓存；`removeCity` 先校验非空，删除成功清缓存并返回 true，不存在返回 false，也不会破坏其他前缀。删后重加能立即搜到，非法写输入抛 `IllegalArgumentException` 不改状态。取舍是整体失效简单但写多时可细化；当前是单线程实现，多线程还需锁或并发结构。
+>
+> **EN**: V2 extends the cache-invalidation fix on the write path. I keep cities in a `LinkedHashSet`, so duplicate adds do not duplicate results and the cache is cleared only when the source changes. `removeCity` validates non-null/non-blank input, removes the city, clears the cache and returns true only when it existed; absent cities return false without affecting other prefixes. Re-adding after removal is visible immediately, and invalid writes throw `IllegalArgumentException` without mutation. Clearing everything is simple and correct; per-prefix invalidation may suit write-heavy workloads better but is harder to keep complete. This is single-threaded; concurrency needs a lock or concurrent structure.
+
 ## 2.12  R7  下游重试 / 熔断（Downstream retry / circuit breaker）· 修 bug
 
 报价服务依赖下游定价接口。现有代码在失败后不区分异常类型，最多连续尝试 3 次（含首次），且没有退避，反而会把下游打得更重。
@@ -1865,6 +2283,95 @@ public class QuoteService {
 > **中**：测试里业务错误被调用了三次；根因是 BusinessException 被吞掉后继续循环，泛化的 catch(Exception) 也会重试。修法是只让 TransientException 重试，业务异常原样立即抛，其他异常立即包装抛出；最多三次尝试。取舍是只修正异常分类，超时、退避和熔断下一步再做。
 >
 > **EN**：The test shows a business error invoked three times because it is swallowed and the loop continues; the generic catch retries other failures too. I retry only TransientException, rethrow BusinessException immediately, and wrap-and-throw anything else, keeping a cap of three attempts. Timeouts, backoff and a breaker are follow-up work.
+
+### V3 变形题：异常分类矩阵（自编验证变形）
+
+**题目（在 R7 修复之后）**：不新增生产 API，用一组测试证明重试逻辑严格满足：最多尝试 3 次（含首次）；只有 `TransientException` 可以重试；持续瞬态失败最终保留原异常类型；瞬态失败后恢复可成功；`BusinessException` 原样立即抛出；其他受检异常只调用一次并立即包装为带原始 cause 的 `IllegalStateException`。
+
+**参考实现**：直接使用上面已纠正的 **R7After**（`MAX_ATTEMPTS = 3`；`BusinessException` 直接 `throw e`；非瞬态的 `Exception` 用 `throw new IllegalStateException("Non-retryable failure", e)` 立即抛出；循环只因 `TransientException` 继续）。如果把 `catch (Exception)` 写回 `last = new IllegalStateException(e)`，下面的非瞬态测试会失败并显示调用次数为 3。
+
+**完整验收测试**（`src/test/java/com/example/pricing/R7VariantAcceptanceTest.java`，原 `QuoteServiceTest` 保留）：
+
+```java
+package com.example.pricing;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class R7VariantAcceptanceTest {
+
+    @Test
+    void persistentTransientFailureMakesThreeAttemptsAndPreservesType() {
+        AtomicInteger calls = new AtomicInteger();
+        QuoteService service = new QuoteService(id -> {
+            calls.incrementAndGet();
+            throw new TransientException("timeout");
+        });
+
+        assertThatThrownBy(() -> service.fetchQuote("q1"))
+                .isInstanceOf(TransientException.class)
+                .hasMessage("timeout");
+        assertThat(calls.get()).isEqualTo(3);
+    }
+
+    @Test
+    void transientFailuresOnFirstTwoAttemptsThenSuccessReturnsQuote() {
+        AtomicInteger calls = new AtomicInteger();
+        QuoteService service = new QuoteService(id -> {
+            if (calls.incrementAndGet() <= 2) {
+                throw new TransientException("temporary timeout");
+            }
+            return new Quote(id, new BigDecimal("42.00"));
+        });
+
+        Quote quote = service.fetchQuote("q1");
+
+        assertThat(quote.price()).isEqualByComparingTo("42.00");
+        assertThat(calls.get()).isEqualTo(3);
+    }
+
+    @Test
+    void businessFailureIsRethrownImmediatelyWithOneCall() {
+        AtomicInteger calls = new AtomicInteger();
+        BusinessException original = new BusinessException("unknown product");
+        QuoteService service = new QuoteService(id -> {
+            calls.incrementAndGet();
+            throw original;
+        });
+
+        assertThatThrownBy(() -> service.fetchQuote("q1")).isSameAs(original);
+        assertThat(calls.get()).isEqualTo(1);
+    }
+
+    @Test
+    void nonTransientCheckedExceptionIsWrappedAndNotRetried() {
+        AtomicInteger calls = new AtomicInteger();
+        QuoteService service = new QuoteService(id -> {
+            calls.incrementAndGet();
+            throw new IOException("bad payload");
+        });
+
+        assertThatThrownBy(() -> service.fetchQuote("q1"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Non-retryable failure")
+                .hasCauseInstanceOf(IOException.class)
+                .hasRootCauseMessage("bad payload");
+        assertThat(calls.get()).isEqualTo(1);
+    }
+}
+```
+
+**口述（60 秒）**
+
+> **中**：V3 用异常矩阵验证重试边界。持续瞬态失败最多调用 3 次，最终仍抛原 `TransientException`；前两次瞬态失败第三次成功就返回报价。业务异常必须原样立即抛出；`IOException` 等其他受检异常也只调用一次，立即包装成带 cause 的 `IllegalStateException`。关键是总共三次尝试而不是三次重试，而且不能再用过宽的 catch 把未知异常带进下一轮；补充这些测试不是给生产逻辑增加熔断。
+>
+> **EN**: V3 verifies the retry boundary with an exception matrix. A persistent transient failure is attempted exactly three times and still propagates as `TransientException`; transient failures on attempts one and two followed by success return the quote. A business failure is rethrown as the same instance immediately, and another checked exception such as `IOException` is wrapped in `IllegalStateException` with its cause after one call. The cap is three total attempts, and the broad catch must not send unknown failures into another iteration. These tests do not claim that a circuit breaker is implemented.
 
 ## 2.13  R8  审计日志 / 软删除（Audit log / soft delete）· 功能补齐
 
@@ -2551,6 +3058,154 @@ class RefundAcceptanceTest {
 >
 > **EN**: The ledger already records payments and answers read queries; all baseline tests are green. I implement only `refund`. I validate inputs first, then look up the global refund ID: the same payment and amount returns the original refund, making retries idempotent without double counting; reusing the ID with a different payload throws a conflict. For a new ID I check that the payment exists and that the amount does not exceed the remaining refundable balance; over-refunds throw without writing state or reserving the ID. One write updates all existing queries and merchant net totals, and old behaviour stays unchanged. The in-memory version scans refunds; production would use a unique constraint and a transaction.
 
+### V4 变形题：并发退款不超退（自编）
+
+**题目（在 F1 单线程参考实现全绿之后）**：把同一个 `PaymentLedger` 做成线程安全的。对一笔 10,000 分支付，8 个线程各用不同 `refundId` 同时退 6,000 分 → 只能 1 个成功，另外 7 个抛 `IllegalArgumentException`，最终已退 6,000、商户净额 4,000。8 个线程用同一个 `refundId`、同支付、同金额并发重试 → 全部返回同一笔退款，只记录一次、只扣一次。F1 的全部单线程规则和旧测试保持。
+
+**参考改动**：F1 的内存账本用 `LinkedHashMap`/`ArrayList` 保存状态，做法是让**同一把监视器锁**保护所有读写。基于 F1 参考实现，将访问 `payments`/`refunds` 的 public 实例方法统一加 `synchronized`：`record(...)`、`getPayment(...)`、`refundsFor(...)`、`refundedCentsFor(...)`、`capturedCentsFor(...)`、`netCapturedCentsFor(...)` 和 `refund(...)`。内部调用重入同一把锁是允许的；关键是“检查已有退款 ID → 检查剩余额度 → 写入 `refunds`”不可被另一个线程穿插。改动后的核心签名与实现如下（其余方法只加 `synchronized`，方法体不变）：
+
+```java
+public synchronized Refund refund(String refundId, String paymentId, long amountCents) {
+    if (refundId == null || refundId.isBlank()) {
+        throw new IllegalArgumentException("refundId is required");
+    }
+    if (paymentId == null || paymentId.isBlank()) {
+        throw new IllegalArgumentException("paymentId is required");
+    }
+    if (amountCents <= 0) {
+        throw new IllegalArgumentException("amountCents must be positive");
+    }
+
+    Refund existing = refunds.get(refundId);
+    if (existing != null) {
+        if (existing.paymentId().equals(paymentId) && existing.amountCents() == amountCents) {
+            return existing;
+        }
+        throw new IllegalStateException("Refund ID already used with a different payload: " + refundId);
+    }
+
+    Payment payment = getPayment(paymentId);
+    long alreadyRefunded = refundedCentsFor(paymentId);
+    long remaining = Math.subtractExact(payment.capturedCents(), alreadyRefunded);
+    if (amountCents > remaining) {
+        throw new IllegalArgumentException("Refund exceeds remaining refundable amount");
+    }
+
+    Refund refund = new Refund(refundId, paymentId, amountCents);
+    refunds.put(refundId, refund);
+    return refund;
+}
+```
+
+> 也可以用 `ReentrantLock` 或读写锁实现同样语义；不能只给 `payments`/`refunds` 换成 `ConcurrentHashMap` 就结束，因为“查余额再插入”的复合操作仍需原子化。生产多实例场景应依赖数据库事务、行锁/乐观版本和唯一约束，而不是 JVM 的 `synchronized`。
+
+**完整并发验收测试**（`src/test/java/com/example/refunds/RefundConcurrencyAcceptanceTest.java`，原 `PaymentLedgerTest` 与 `RefundAcceptanceTest` 继续保留）：
+
+```java
+package com.example.refunds;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class RefundConcurrencyAcceptanceTest {
+
+    private PaymentLedger ledger;
+
+    @BeforeEach
+    void setUp() {
+        ledger = new PaymentLedger();
+        ledger.record(new Payment("pay-concurrent", "merchant-a", 10_000));
+        ledger.record(new Payment("pay-retry", "merchant-b", 10_000));
+    }
+
+    @Test
+    void distinctRefundIdsCannotOverRefundUnderConcurrency() throws Exception {
+        int threads = 8;
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Refund>> futures = new ArrayList<>();
+        try {
+            for (int i = 0; i < threads; i++) {
+                final String refundId = "bulk-" + i;
+                futures.add(pool.submit(() -> {
+                    start.await();
+                    return ledger.refund(refundId, "pay-concurrent", 6_000);
+                }));
+            }
+            start.countDown();
+
+            int succeeded = 0;
+            int overRefunded = 0;
+            for (Future<Refund> future : futures) {
+                try {
+                    Refund refund = future.get(15, TimeUnit.SECONDS);
+                    assertThat(refund.amountCents()).isEqualTo(6_000);
+                    succeeded++;
+                } catch (ExecutionException e) {
+                    assertThat(e.getCause()).isInstanceOf(IllegalArgumentException.class);
+                    overRefunded++;
+                }
+            }
+
+            assertThat(succeeded).isEqualTo(1);
+            assertThat(overRefunded).isEqualTo(7);
+            assertThat(ledger.refundsFor("pay-concurrent")).hasSize(1);
+            assertThat(ledger.refundedCentsFor("pay-concurrent")).isEqualTo(6_000);
+            assertThat(ledger.netCapturedCentsFor("merchant-a")).isEqualTo(4_000);
+            assertThat(ledger.netCapturedCentsFor("merchant-b")).isEqualTo(10_000);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void sameRefundIdConcurrentRetryIsIdempotent() throws Exception {
+        int threads = 8;
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Refund>> futures = new ArrayList<>();
+        try {
+            for (int i = 0; i < threads; i++) {
+                futures.add(pool.submit(() -> {
+                    start.await();
+                    return ledger.refund("same-id", "pay-retry", 4_000);
+                }));
+            }
+            start.countDown();
+
+            List<Refund> returned = new ArrayList<>();
+            for (Future<Refund> future : futures) {
+                returned.add(future.get(15, TimeUnit.SECONDS));
+            }
+            assertThat(returned).allMatch(new Refund("same-id", "pay-retry", 4_000)::equals);
+            assertThat(ledger.refundsFor("pay-retry")).containsExactly(new Refund("same-id", "pay-retry", 4_000));
+            assertThat(ledger.refundedCentsFor("pay-retry")).isEqualTo(4_000);
+            assertThat(ledger.netCapturedCentsFor("merchant-b")).isEqualTo(6_000);
+            assertThat(ledger.netCapturedCentsFor("merchant-a")).isEqualTo(10_000);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+}
+```
+
+**口述（60 秒）**
+
+> **中**：V4 把 F1 的账本变成线程安全。只换成并发 Map 不够，因为检查幂等、计算剩余额度和写入退款是复合操作；我用同一把锁保护所有访问状态的方法，让这三个步骤在一个临界区完成。8 个不同退款 ID 同时各退 6000 时，第一个成功后余额只剩 4000，其余都因超额抛异常；8 个相同 ID 的重试被串行化，第一个记账，其余返回原记录，最终只扣一次。生产多实例要靠数据库事务、行锁或乐观版本和唯一约束，不能只靠本地锁。
+>
+> **EN**: V4 makes F1's ledger thread-safe. Concurrent maps alone are insufficient because checking idempotency, computing the remaining balance and recording a refund form a compound operation. I guard all state access with one monitor so those steps happen in one critical section. With eight distinct refund IDs each requesting 6,000 cents, the first succeeds, only 4,000 remains, and the rest fail as over-refunds. Eight concurrent retries with the same ID are serialized: one records the refund and the others return the original, so it is deducted only once. Multiple production instances need database transactions, row locks or optimistic versions and unique constraints, not only an in-process lock.
+
 ## 2.20  功能扩展练习：F2 商品目录过滤与键集分页
 
 第二道自编功能扩展题是 [F2 商品目录过滤与键集分页](problems/f2-catalog-search/README.md)，同样从测试全绿的健康基线出发，不属于原始面经编号，也不代表正式考题。
@@ -2784,6 +3439,207 @@ class SearchAcceptanceTest {
 > **中**：F2 的旧 `listActive` 和新商品/查询都能用，旧测试全绿；我只实现 `search`。先校验可选参数：空白分类或游标、负价格、min 大于 max、limit 不在 1–100 都抛 `IllegalArgumentException`。然后对 active 商品按分类忽略大小写、价格上下界包含、`sku > afterSku` 排他过滤，按 SKU 升序排序。为了判断下一页，我最多取 `limit + 1` 条：多出一条才截断并返回本页最后 SKU 作为 `nextCursor`，否则返回全部且 cursor 为 null，所以不会出现指向空页的假游标。结果不可变且不改目录。内存版排序 O(N log N)；生产用合适的复合索引和键集分页。
 >
 > **EN**: Existing add/find/listActive behaviour and baseline tests are already green; I implement only `search`. First I validate optional inputs: blank category or cursor, negative bounds, min greater than max, and limits outside 1–100 throw `IllegalArgumentException`. Then I keep active products matching category case-insensitively, inclusive price bounds, and the exclusive `sku > afterSku` boundary, sorted by SKU ascending. I fetch at most `limit + 1` matches as lookahead: only if an extra match exists do I trim to `limit` and return the last returned SKU as `nextCursor`; otherwise I return everything with a null cursor, so a full exact-fit last page never yields a fake cursor. Results are immutable and the catalog is unchanged. The in-memory version sorts in O(N log N); production would use a suitable composite index with keyset pagination.
+
+### V5 选练变形：价格升序 + SKU 复合游标（自编）
+
+**题目（在 F2 原实现全绿之后）**：保留 `search(...)` 不变，在 `ProductCatalog` 新增：
+
+```java
+public CatalogPage searchByPrice(String category, Long minPriceCents, Long maxPriceCents,
+                                 String afterCursor, int limit)
+```
+
+过滤、参数校验和不可变结果同 F2：只返回 active；分类忽略大小写；价格上下界包含；`limit` 为 1–100；非法输入抛 `IllegalArgumentException`。区别是排序改为 `priceCents` 升序，同价再按 `sku` 自然升序；游标是不透明值，客户端只把上次返回的 `nextCursor` 原样传回。它必须同时保存上次最后一个 `(priceCents, sku)`，下一页严格从该键对之后继续：同价商品可以跨页，但不能重复或遗漏；没有更多匹配时 `nextCursor == null`。本实现约定游标载体为 `"<priceCents>:<sku>"`，解析时只按第一个冒号拆价格与 SKU，所以 SKU 自身含冒号也能往返；调用方仍应视为不透明字符串。
+
+**参考实现**（加入 F2 参考 `ProductCatalog`，不改原 `search` 与 `listActive`；现有 `BY_SKU`、`MAX_PAGE_SIZE`、`productsBySku` 可复用，不需要新增 import）：
+
+```java
+public CatalogPage searchByPrice(String category, Long minPriceCents, Long maxPriceCents,
+                                 String afterCursor, int limit) {
+    if (category != null && category.isBlank()) {
+        throw new IllegalArgumentException("category must not be blank");
+    }
+    if (minPriceCents != null && minPriceCents < 0) {
+        throw new IllegalArgumentException("minPriceCents must not be negative");
+    }
+    if (maxPriceCents != null && maxPriceCents < 0) {
+        throw new IllegalArgumentException("maxPriceCents must not be negative");
+    }
+    if (minPriceCents != null && maxPriceCents != null && minPriceCents > maxPriceCents) {
+        throw new IllegalArgumentException("minPriceCents must not exceed maxPriceCents");
+    }
+    if (limit < 1 || limit > MAX_PAGE_SIZE) {
+        throw new IllegalArgumentException("limit must be between 1 and " + MAX_PAGE_SIZE);
+    }
+
+    Long boundPrice = null;
+    String boundSku = null;
+    if (afterCursor != null) {
+        if (afterCursor.isBlank()) {
+            throw new IllegalArgumentException("afterCursor must not be blank");
+        }
+        int separator = afterCursor.indexOf(':');
+        if (separator <= 0 || separator == afterCursor.length() - 1) {
+            throw new IllegalArgumentException("Malformed afterCursor");
+        }
+        try {
+            boundPrice = Long.parseLong(afterCursor.substring(0, separator));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Malformed price in afterCursor", e);
+        }
+        if (boundPrice < 0) {
+            throw new IllegalArgumentException("Cursor price must not be negative");
+        }
+        boundSku = afterCursor.substring(separator + 1);
+        if (boundSku.isBlank()) {
+            throw new IllegalArgumentException("Cursor SKU is required");
+        }
+    }
+
+    final Long priceBound = boundPrice;
+    final String skuBound = boundSku;
+    Comparator<Product> byPriceThenSku = Comparator.comparingLong(Product::priceCents)
+            .thenComparing(Product::sku);
+    List<Product> candidates = productsBySku.values().stream()
+            .filter(Product::active)
+            .filter(product -> category == null || product.category().equalsIgnoreCase(category))
+            .filter(product -> minPriceCents == null || product.priceCents() >= minPriceCents)
+            .filter(product -> maxPriceCents == null || product.priceCents() <= maxPriceCents)
+            .filter(product -> priceBound == null
+                    || product.priceCents() > priceBound
+                    || (product.priceCents() == priceBound && product.sku().compareTo(skuBound) > 0))
+            .sorted(byPriceThenSku)
+            .limit((long) limit + 1)
+            .toList();
+
+    boolean hasMore = candidates.size() > limit;
+    List<Product> items = hasMore ? candidates.subList(0, limit) : candidates;
+    String nextCursor = hasMore ? cursorOf(items.get(items.size() - 1)) : null;
+    return new CatalogPage(items, nextCursor);
+}
+
+private static String cursorOf(Product product) {
+    return product.priceCents() + ":" + product.sku();
+}
+```
+
+**完整验收测试**（`src/test/java/com/example/catalog/SearchByPriceAcceptanceTest.java`，原 `ProductCatalogTest` 保留；它只测新增方法，不依赖原始 `search` 是否已实现）：
+
+```java
+package com.example.catalog;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class SearchByPriceAcceptanceTest {
+
+    private ProductCatalog catalog;
+
+    @BeforeEach
+    void setUp() {
+        catalog = new ProductCatalog();
+        // Insertion order is deliberately unrelated to (price, SKU) order.
+        catalog.add(new Product("SKU-105", "Lamp", "office", 500, true));
+        catalog.add(new Product("SKU-103", "Pen", "office", 250, true));
+        catalog.add(new Product("SKU-000", "Retired", "office", 1, false));
+        catalog.add(new Product("SKU-106", "Sticker", "office", 250, true));
+        catalog.add(new Product("SKU-102", "Mouse", "electronics", 500, true));
+        catalog.add(new Product("SKU-104", "Monitor", "electronics", 900, true));
+        catalog.add(new Product("SKU-101", "Notebook", "office", 500, true));
+    }
+
+    private static List<String> skus(CatalogPage page) {
+        return page.items().stream().map(Product::sku).toList();
+    }
+
+    @Test
+    void walksAllPagesByPriceThenSkuWithoutDuplicatesOrGaps() {
+        List<String> visited = new ArrayList<>();
+        String cursor = null;
+        do {
+            CatalogPage page = catalog.searchByPrice(null, null, null, cursor, 2);
+            page.items().forEach(product -> visited.add(product.sku()));
+            cursor = page.nextCursor();
+        } while (cursor != null);
+
+        assertThat(visited).containsExactly(
+                "SKU-103", "SKU-106",   // 250 cents, SKU ascending
+                "SKU-101", "SKU-102",   // 500 cents: split across pages below too
+                "SKU-105", "SKU-104");  // SKU-105 shares 500 with the previous page
+    }
+
+    @Test
+    void equalPriceTieContinuesAcrossPageBoundary() {
+        CatalogPage first = catalog.searchByPrice(null, 500L, 500L, null, 2);
+        assertThat(skus(first)).containsExactly("SKU-101", "SKU-102");
+        assertThat(first.nextCursor()).isNotBlank();
+
+        CatalogPage second = catalog.searchByPrice(null, 500L, 500L, first.nextCursor(), 2);
+        assertThat(skus(second)).containsExactly("SKU-105");
+        assertThat(second.nextCursor()).isNull();
+    }
+
+    @Test
+    void filtersAndActiveFlagApplyBeforeCompositePagination() {
+        CatalogPage page = catalog.searchByPrice("OFFICE", 250L, 500L, null, 10);
+        assertThat(skus(page)).containsExactly("SKU-103", "SKU-106", "SKU-101", "SKU-105");
+        assertThat(page.nextCursor()).isNull();
+
+        CatalogPage exactFit = catalog.searchByPrice("office", 500L, 500L, null, 2);
+        assertThat(skus(exactFit)).containsExactly("SKU-101", "SKU-105");
+        assertThat(exactFit.nextCursor()).isNull();
+
+        CatalogPage electronics = catalog.searchByPrice("ELECTRONICS", null, null, null, 10);
+        assertThat(skus(electronics)).containsExactly("SKU-102", "SKU-104");
+    }
+
+    @Test
+    void compositeCursorRoundTripsWhenSkuContainsColon() {
+        ProductCatalog local = new ProductCatalog();
+        local.add(new Product("A:2", "Alpha two", "special", 100, true));
+        local.add(new Product("A:3", "Alpha three", "special", 100, true));
+        local.add(new Product("A:1", "Alpha one", "special", 100, true));
+
+        CatalogPage first = local.searchByPrice("SPECIAL", null, null, null, 2);
+        assertThat(skus(first)).containsExactly("A:1", "A:2");
+        assertThat(first.nextCursor()).isNotBlank();
+
+        CatalogPage second = local.searchByPrice("special", null, null, first.nextCursor(), 2);
+        assertThat(skus(second)).containsExactly("A:3");
+        assertThat(second.nextCursor()).isNull();
+    }
+
+    @Test
+    void rejectsMalformedCursorsAndInvalidParameters() {
+        for (String cursor : List.of(" ", "500", ":SKU-101", "500:", "500: ", "abc:SKU-101", "-1:SKU-101", " 500:SKU-101")) {
+            assertThatThrownBy(() -> catalog.searchByPrice(null, null, null, cursor, 10))
+                    .as("cursor=%s", cursor)
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+        assertThatThrownBy(() -> catalog.searchByPrice(" ", null, null, null, 10)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> catalog.searchByPrice(null, -1L, null, null, 10)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> catalog.searchByPrice(null, null, -1L, null, 10)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> catalog.searchByPrice(null, 101L, 100L, null, 10)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> catalog.searchByPrice(null, null, null, null, 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> catalog.searchByPrice(null, null, null, null, 101)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(catalog.listActive()).hasSize(6);
+    }
+}
+```
+
+**为什么这样写 / 取舍**：单列 SKU 或单列价格游标都不够——若只记价格，会跳过或重复同价商品；只记 SKU 又无法按价格排序。复合键对的严格后继条件是 `price > cursor.price OR (price = cursor.price AND sku > cursor.sku)`，与 SQL 中 `(price_cents, sku) > (?, ?)` 的键集分页同构，适合已有 `(active, price_cents, sku)` 类复合索引的场景。内存实现仍在截断前排序，时间 `O(N log N)`、空间 `O(N)`；生产大目录应按过滤与排序形态设计复合索引，避免 offset 的分页漂移与深翻页成本。游标实际可用 Base64/签名编码，本题直接明文便于观察但客户端应视为不透明。
+
+**口述（60 秒）**
+
+> **中**：V5 的坑是排序键变成价格后还允许同价，所以游标必须包含上一页最后的 `(priceCents, sku)`。我只返回键对严格大于它的商品：价格更大，或价格相同但 SKU 更大。这样同价商品跨页也不会重或漏。实现上先做和 F2 相同的 active、分类、包含式价格和 limit 校验，再按价格、SKU 双键排序，取 limit+1 前瞻，只有还有更多才返回 `"price:sku"` 游标；解析按第一个冒号拆，SKU 含冒号也能用。最后一页 cursor 为 null，旧 search 不变。权衡是复合游标略长，但比 offset 稳定；数据库可配 `(active, price_cents, sku)` 复合索引。
+>
+> **EN**: The trap in V5 is that sorting by price allows ties, so the cursor must carry the last returned `(priceCents, sku)` pair. I include products whose pair is strictly greater: higher price, or equal price with a lexicographically greater SKU. That prevents duplicates and gaps when equal-price products cross a page boundary. I apply the same active, category, inclusive price and limit validation as F2, sort by price then SKU, take `limit + 1` for lookahead, and return a `"price:sku"` cursor only when more matches exist. Parsing splits at the first colon, so colons inside SKUs still round-trip. The last page has a null cursor and the original search is unchanged. The trade-off is a slightly larger composite cursor for stable keyset pagination; a database index such as `(active, price_cents, sku)` supports the equivalent row-value comparison.
 
 ---
 
@@ -3144,11 +4000,11 @@ int lowerBound(String key) {
 *清单 4-4  考前清单*
 
 - **考前 7 天**
-  - 任务：S1–S8 + R1–R4 各过一遍 + F1、F2 至少各完整做 1 遍（时间紧先保 F1）
-  - 完成标准：每题能 3 分钟说清；每个案例能写出最小 diff；F1、F2 能在旧测试全绿的前提下实现新功能
+  - 任务：S1–S8 + R1–R4 各过一遍 + F1、F2 至少各完整做 1 遍（时间紧先保 F1）+ V1–V4 各限时变形 1 遍 + S-V1–S-V8 每天口述 2 道
+  - 完成标准：每题能 3 分钟说清；每个案例能写出最小 diff；F1、F2 能在旧测试全绿的前提下实现新功能；V1–V4 能口述相对父题的改动与验证
 - **考前 3 天**
-  - 任务：S9–S12 + R5–R8 速记；回看 F1 的幂等/金额边界与 F2 的游标/过滤边界；1 次 30 分钟模拟
-  - 完成标准：模拟中不静默、主动测试、能答追问；能区别“修 bug”和“加功能”的验证思路
+  - 任务：S9–S12 + R5–R8 速记；回看 F1 的幂等/金额边界、F2 的游标/过滤边界、V4 的并发临界区与 V5 的复合游标（V5 只口述）；抽 S-V1–S-V8；1 次 30 分钟模拟
+  - 完成标准：模拟中不静默、主动测试、能答追问；能区别“修 bug”和“加功能”的验证思路；条件变化后能重新推理而不是照背原题
 - **考前一天**
   - 任务：用真实履历填好自我介绍并录音；看边界清单；确认设备/网络
   - 完成标准：60 秒内讲完；网络/摄像头正常
