@@ -1,5 +1,7 @@
 # Quote Service
 
+> **练习类型：修 bug · 重试分类。** 对应当前 GCB5 口径中的 *debugging*：修复已有报价客户端对业务异常错误重试的问题。起始测试有预期失败项。
+
 Fetches quotes from the pricing dependency. Network hiccups are common, so the
 client call is retried.
 

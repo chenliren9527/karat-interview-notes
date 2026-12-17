@@ -1,5 +1,7 @@
 # Policies Service
 
+> **练习类型：修 bug · N+1 查询。** 对应当前 GCB5 口径中的 *debugging*：定位并消除已有保单列表接口的逐行查询，同时保持返回行为。起始测试有预期失败项。
+
 Read API behind the policy list page. The page shows, for one tenant, each policy
 with its customer's name.
 

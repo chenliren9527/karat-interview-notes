@@ -1,5 +1,7 @@
 # Badge Swipe Analyzer
 
+> **练习类型：修 bug · 时间边界。** 对应当前 GCB5 口径中的 *debugging*：修复已有滑窗统计对跨午夜场景的遗漏。起始测试有预期失败项。
+
 Detects suspicious badge activity from turnstile readers.
 
 A swipe is an employee id and a minute of day (`0`–`1439`). The analyzer reports

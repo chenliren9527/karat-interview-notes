@@ -1,5 +1,7 @@
 # Office Occupancy
 
+> **练习类型：修 bug · 排序/边界。** 对应当前 GCB5 口径中的 *debugging*：修复已有门禁峰值统计对乱序事件及边界顺序处理错误的问题。起始测试有预期失败项。
+
 Computes the maximum number of employees inside the office from badge events.
 
 A `BadgeEvent` is an employee id, a type (`IN` / `OUT`) and a minute of day.

@@ -1,5 +1,7 @@
 # Policy Admin Service
 
+> **练习类型：功能补齐 · 软删除 + 审计。** 对应当前 GCB5 口径中的 *adding functionality to an existing codebase*：在已有管理服务上补齐可审计删除。它从 failing tests 出发，不属于全绿基线；从健康基线开始的功能扩展见 F1、F2。
+
 Administrative operations for policies, used by the internal back office.
 
 Spring Boot 3.3 · Java 17 · Spring Data JPA · H2 (in-memory, per run)

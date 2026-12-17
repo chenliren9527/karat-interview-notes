@@ -1,5 +1,7 @@
 # Transactions Service
 
+> **练习类型：修 bug · 聚合范围。** 对应当前 GCB5 口径中的 *debugging*：修复已有读接口按客户计算均值时的错误。起始测试有预期失败项。
+
 Read API for customer transactions, used by the account overview page.
 
 Spring Boot 3.3 · Java 17 · Spring Data JPA · H2 (in-memory, per run)

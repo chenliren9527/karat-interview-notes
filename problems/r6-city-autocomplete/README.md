@@ -1,5 +1,7 @@
 # City Autocomplete
 
+> **练习类型：修 bug · 缓存一致性。** 对应当前 GCB5 口径中的 *debugging*：修复已有城市前缀搜索在数据变更后的缓存失效问题。起始测试有预期失败项。
+
 Prefix search over the list of supported cities, with an in-memory cache in
 front of the source list. Used by the address form.
 

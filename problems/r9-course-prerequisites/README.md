@@ -1,5 +1,7 @@
 # Course Planner
 
+> **练习类型：修 bug · 环检测。** 对应当前 GCB5 口径中的 *debugging*：修复已有先修关系判断无法识别循环依赖的问题。起始测试有预期失败项。
+
 Decides whether a set of courses can be finished given prerequisite pairs.
 
 `prerequisites[i] = {a, b}` means course `b` must be taken before course `a`.

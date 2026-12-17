@@ -1,5 +1,7 @@
 # File Deduplication
 
+> **练习类型：修 bug · 误判/哈希。** 对应当前 GCB5 口径中的 *debugging*：修复已有去重逻辑仅按文件大小分组导致的误判。起始测试有预期失败项。
+
 Finds groups of duplicate files so the storage layer can replace them with a
 symlink to one copy.
 

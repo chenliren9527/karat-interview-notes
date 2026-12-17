@@ -1,5 +1,7 @@
 # Entry / Exit Tracker
 
+> **练习类型：修 bug · 并发。** 对应当前 GCB5 口径中的 *debugging*：修复已有进出记录器在并发进入时的原子性问题。起始测试有预期失败项。
+
 Tracks who is currently in the office, based on turnstile events.
 
 `enter` is accepted only when the employee is outside; `exit` only when inside.

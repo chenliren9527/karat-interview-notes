@@ -1,5 +1,7 @@
 # Payments Service
 
+> **练习类型：修 bug · 幂等/重复扣款。** 对应当前 GCB5 口径中的 *debugging*：在已有支付服务上定位并修复重复入账。起始测试有预期失败项；纯新增功能练习见 F1。
+
 Internal service that records card payments for partner-facing APIs.
 
 Spring Boot 3.3 · Java 17 · Spring Data JPA · H2 (in-memory, per run)

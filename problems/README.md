@@ -8,10 +8,10 @@ assessment description, **not official or confirmed exam questions**. The root
 notes (Chinese) cover R1–R11 with longer walkthroughs; the runnable projects here
 are the source of truth when code and prose differ.
 
-R1–R11 are debugging/feature-gap exercises that usually start with a failing test.
-**F1 is a self-authored feature-extension exercise that starts from a fully green
-baseline**, so you can practise adding functionality without breaking existing
-behaviour.
+R1–R11 are debugging/feature-gap exercises that start with a failing test.
+**F1 and F2 are self-authored feature-extension exercises that start from a fully
+green baseline**, so you can practise adding functionality without breaking
+existing behaviour. Each project README states its task type.
 
 | # | Project | Type | Time | Stack | Notes |
 |---|---|---|---|---|---|
@@ -27,6 +27,9 @@ behaviour.
 | R10 | [r10-occupancy](r10-max-occupancy/README.md) | 修 bug · 排序/边界 | 30 min | Java · JUnit | §2.15 |
 | R11 | [r11-file-dedup](r11-file-dedup/README.md) | 修 bug · 误判/哈希 | 30 min | Java · JUnit | §2.16 |
 | F1 | [f1-payment-refunds](f1-payment-refunds/README.md) | **加功能 · 基线全绿** | 30 min | Java 17 · JUnit · AssertJ | §2.19 |
+| F2 | [f2-catalog-search](f2-catalog-search/README.md) | **加功能 · 基线全绿** | 30 min | Java 17 · JUnit · AssertJ | §2.20 |
+
+## Run and verify
 
 Run one with `mvn test` inside its folder. Java/Maven are the example stack, not
 a requirement from the assessment; use the language you are strongest in when
@@ -36,9 +39,9 @@ practising for the real interview.
 
 The R1–R11 walkthroughs in the repository root follow the code in these projects:
 the "before" snippets are the files you start with, and the "after" snippets are
-the changes the tests expect. F1 is covered by §2.19 and by its own README. If a
-note and a project ever disagree, the project wins.
+the changes the tests expect. F1 and F2 are covered by §2.19–§2.20 and by their
+own READMEs. If a note and a project ever disagree, the project wins.
 
 ## 中文说明
 
-每个目录是一道独立的练习：R1–R11 通常先 `mvn test` 看到失败的测试，再读代码定位、修改、跑绿；其中 R8 更接近补齐缺失功能。F1 是自编的功能扩展题，起点测试全绿，先为新功能写 failing test，再在保持旧行为的前提下实现。所有项目均为练习，不代表正式考题；背景与解析见根目录 §2.x，冲突时以目录里的代码和测试为准。语言不限于 Java，选自己最熟练且允许的语言。
+每个目录是一道独立的练习：R1–R11 先 `mvn test` 看到失败的测试，再读代码定位、修改、跑绿；其中 R1–R7、R9–R11 为修 bug，R8 为在已有服务上补齐软删除与审计功能。F1（支付账本部分退款）与 F2（商品目录过滤与键集分页）是自编的功能扩展题，起点测试全绿，先为新功能写 failing test，再在保持旧行为的前提下实现。各项目 README 开头都标注了任务类型。所有项目均为练习，不代表正式考题；背景与解析见根目录 §2.x，冲突时以目录里的代码和测试为准。语言不限于 Java，选自己最熟练且允许的语言。
