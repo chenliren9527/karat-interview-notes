@@ -3,6 +3,8 @@
 > **Self-authored feature-extension exercise (not an original interview question).**
 > The starter code is healthy: adding products, looking them up and listing active products already work, and `mvn test` is green. Your job is to add a real API-shaped feature — filtered keyset pagination — without breaking existing behaviour.
 
+> **参考答案（Reference answer）**：完整参考实现、实现要点、可直接运行的验收测试和 60 秒口述已同步到仓库根 README 的 [§2.20 功能扩展练习：F2](../../README.md#220--功能扩展练习f2-商品目录过滤与键集分页)。建议先独立完成并写出自己的测试，再对照答案。
+
 Java 17 · JUnit 5 · AssertJ · integer cents (`long`)
 
 ## Why this exercise exists

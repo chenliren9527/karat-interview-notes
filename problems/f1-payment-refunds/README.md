@@ -3,6 +3,8 @@
 > **Self-authored feature-extension exercise (not an original interview question).**
 > The starter code is healthy: recording payments and read-side queries already work, and `mvn test` is green. Your job is to add functionality to an existing codebase without breaking current behaviour.
 
+> **参考答案（Reference answer）**：完整参考实现、实现要点、可直接运行的验收测试和 60 秒口述已同步到仓库根 README 的 [§2.19 功能扩展练习：F1](../../README.md#219--功能扩展练习f1-支付账本部分退款)。建议先独立完成并写出自己的测试，再对照答案。
+
 Java 17 · JUnit 5 · AssertJ · integer cents (`long`)
 
 ## Why this exercise exists

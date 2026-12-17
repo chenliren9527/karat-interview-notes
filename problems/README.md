@@ -39,9 +39,11 @@ practising for the real interview.
 
 The R1–R11 walkthroughs in the repository root follow the code in these projects:
 the "before" snippets are the files you start with, and the "after" snippets are
-the changes the tests expect. F1 and F2 are covered by §2.19–§2.20 and by their
-own READMEs. If a note and a project ever disagree, the project wins.
+the changes the tests expect. Complete reference implementations, acceptance tests
+and explanations for F1 and F2 are embedded in root README §2.19–§2.20. Every
+R and F project README links to its answer section. If a note and a project ever
+disagree, the project wins.
 
 ## 中文说明
 
-每个目录是一道独立的练习：R1–R11 先 `mvn test` 看到失败的测试，再读代码定位、修改、跑绿；其中 R1–R7、R9–R11 为修 bug，R8 为在已有服务上补齐软删除与审计功能。F1（支付账本部分退款）与 F2（商品目录过滤与键集分页）是自编的功能扩展题，起点测试全绿，先为新功能写 failing test，再在保持旧行为的前提下实现。各项目 README 开头都标注了任务类型。所有项目均为练习，不代表正式考题；背景与解析见根目录 §2.x，冲突时以目录里的代码和测试为准。语言不限于 Java，选自己最熟练且允许的语言。
+每个目录是一道独立的练习：R1–R11 先 `mvn test` 看到失败的测试，再读代码定位、修改、跑绿；其中 R1–R7、R9–R11 为修 bug，R8 为在已有服务上补齐软删除与审计功能。F1（支付账本部分退款）与 F2（商品目录过滤与键集分页）是自编的功能扩展题，起点测试全绿，先为新功能写 failing test，再在保持旧行为的前提下实现。各项目 README 开头都标注了任务类型。**全部 Coding 题的参考答案已同步到根 README：R1–R11 见 §2.6–§2.16，F1/F2 的完整参考实现、验收测试与口述见 §2.19–§2.20。** 所有项目均为练习，不代表正式考题；背景与解析见根目录 §2.x，冲突时以目录里的代码和测试为准。语言不限于 Java，选自己最熟练且允许的语言。

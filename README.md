@@ -11,7 +11,7 @@
 - **适用场景**：仅 Backend GCB5（Mid-level）
 - **内容构成**：S1–S12 广度主题 12 个 · R1–R11 修 bug/补功能案例 11 个 · F1–F2 从正常基线出发的功能扩展练习 2 个
 - **参考语言**：Java 示例为主，少量 Python 对照。截图强调 *preferred programming language* 且评估 *language-agnostic*，请使用自己最熟练且被允许的语言
-- **版本 / 日期**：v3.2 · 2026 年 12 月
+- **版本 / 日期**：v3.3 · 2026 年 12 月
 
 > **当前口径（来自本次截图）**：岗位行为 Engineering / Backend / GCB5（Mid-level）。评估由 20 分钟 System Design – Breadth（40%）和 30 分钟 Real-World Backend Coding（60%）组成。GCB5 的系统设计聚焦**一组相对独立的主题**；编码环节要求在已有代码库上 **debug + 添加功能**，语言无关。本仓库仅覆盖 GCB5，不包含其他岗位级别的内容。
 >
@@ -54,7 +54,7 @@
 
 - 第 0 章：确认 GCB5、20/30 与 40/60，区分截图事实和待确认信息，再定每天练什么。
 - S 类（第 1 章）：每题记 5 个关键词 + 1 个 tradeoff，能讲 3–4 分钟；不要背长答案。
-- R 类（第 2 章）：先遮住“最小修改”自己改，再对照 diff；`problems/` 有 11 个先红后绿的修 bug/补功能项目，以及 2 个基线全绿、等你加功能的 F1、F2。
+- R 类（第 2 章）：先遮住“最小修改/参考实现”自己改，再对照 diff；`problems/` 有 11 个先红后绿的修 bug/补功能项目，以及 2 个基线全绿、等你加功能的 F1、F2。**所有 Coding 题的参考答案、完整实现与测试都同步在本章对应小节**（R1–R11 见 §2.6–§2.16，F1–F2 见 §2.19–§2.20）。
 - 第 3 章：算法每天 20 分钟保温，不刷 hard DP。
 - 第 4 章：用真实经历填写自我介绍与 STAR 模板、补测试、出声演练。
 
@@ -2181,6 +2181,188 @@ The root cause is treating size as identity, but size is only necessary, not suf
 - **怎么练**：先跑 `mvn test` 确认基线全绿，读 README 的验收规则，先补会失败的新功能测试，再用最小改动实现，最后跑全量并口述幂等、边界和兼容性取舍。
 - **建议时限**：30 分钟；若只练设计，可用 5 分钟先说出数据模型、幂等键作用域和异常策略，再动手。
 
+**现有代码（节选）**
+
+`PaymentLedger` 已有 `payments` / `refunds` 两个 `LinkedHashMap`，以及 `record`、`getPayment`、`refundsFor`、`refundedCentsFor`、`capturedCentsFor`、`netCapturedCentsFor`。起始代码只缺写路径：
+
+```java
+public Refund refund(String refundId, String paymentId, long amountCents) {
+    throw new UnsupportedOperationException("Partial refunds are not implemented yet");
+}
+```
+
+**实现思路**
+
+1. **先校验基本输入**：`refundId`、`paymentId` 非 null 且非空白，`amountCents > 0`，否则 `IllegalArgumentException`。
+2. **先查幂等键，再判断额度**：`refundId` 在整个账本内唯一。已经成功处理过的同 `refundId`、同 `paymentId`、同金额，直接返回原 `Refund`；即使该支付已经退完，重试仍成功且不重复记账。同 ID 但不同支付或不同金额，抛 `IllegalStateException`。
+3. **新退款校验支付存在**：用已有 `getPayment(paymentId)`，不存在抛 `NoSuchElementException`。
+4. **禁止超额**：剩余可退额度 = `payment.capturedCents() - refundedCentsFor(paymentId)`。新金额大于余额时抛 `IllegalArgumentException`，不写入 `refunds`，也不占用该 `refundId`。
+5. **成功后只写一次**：把 `new Refund(refundId, paymentId, amountCents)` 放进已有 `refunds` Map。查询和净额方法会自动反映这笔退款，不需要改旧方法和旧测试。
+
+**参考实现（替换起始 stub 及其上方已不适用的 `UnsupportedOperationException` 注释；其余代码保持不变）**
+
+```java
+public Refund refund(String refundId, String paymentId, long amountCents) {
+    if (refundId == null || refundId.isBlank()) {
+        throw new IllegalArgumentException("refundId is required");
+    }
+    if (paymentId == null || paymentId.isBlank()) {
+        throw new IllegalArgumentException("paymentId is required");
+    }
+    if (amountCents <= 0) {
+        throw new IllegalArgumentException("amountCents must be positive");
+    }
+
+    Refund existing = refunds.get(refundId);
+    if (existing != null) {
+        if (existing.paymentId().equals(paymentId) && existing.amountCents() == amountCents) {
+            return existing;
+        }
+        throw new IllegalStateException("Refund ID already used with a different payload: " + refundId);
+    }
+
+    Payment payment = getPayment(paymentId);
+    long alreadyRefunded = refundedCentsFor(paymentId);
+    long remaining = Math.subtractExact(payment.capturedCents(), alreadyRefunded);
+    if (amountCents > remaining) {
+        throw new IllegalArgumentException("Refund exceeds remaining refundable amount");
+    }
+
+    Refund refund = new Refund(refundId, paymentId, amountCents);
+    refunds.put(refundId, refund);
+    return refund;
+}
+```
+
+**为什么这样写**
+
+- **幂等检查必须在超额检查之前**：全额退款成功后再次重试同一笔退款，剩余额度已经是 0；如果先检查余额会把合法重试误判为超额。
+- **冲突检查必须先于新退款额度判断**：同一 `refundId` 换了金额或支付，是 ID 重用冲突（`IllegalStateException`），不是普通的超额或参数错误。
+- **异常前不产生副作用**：参数校验、查重、查支付、校验余额都在 `refunds.put` 之前，所以失败请求不会留下半成品，也不会消耗失败的 ID。之后用同一 ID 发起合法请求可以成功。
+- **退款 ID 的作用域是整个账本**：不是每个支付各有一套 `refundId`；全局 `refunds` Map 正好承载这个约束。
+- **金额用 `long` 分**：不用 `double`；`Math.subtractExact` 让异常溢出尽早暴露。
+- **复杂度**：命中幂等重试平均 `O(1)`（HashMap 查找）；新退款因起始代码的 `refundedCentsFor` 会遍历已有退款，所以最坏 `O(R)`，`R` 为账本累计退款条数，额外空间 `O(1)`。生产环境可用数据库唯一约束、按支付的已退累计字段/索引和事务锁，避免扫描和并发超退。
+
+**补测试（完整验收测试）**
+
+把下面的完整文件放到 `problems/f1-payment-refunds/src/test/java/com/example/refunds/RefundAcceptanceTest.java`，保留原 `PaymentLedgerTest` 不改。参考实现下应有 **12 个测试全绿**（原有 6 + 新增 6）。
+
+```java
+package com.example.refunds;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.NoSuchElementException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class RefundAcceptanceTest {
+
+    private PaymentLedger ledger;
+
+    @BeforeEach
+    void setUp() {
+        ledger = new PaymentLedger();
+        ledger.record(new Payment("pay-1", "merchant-a", 10_000));
+        ledger.record(new Payment("pay-2", "merchant-a", 5_000));
+        ledger.record(new Payment("pay-3", "merchant-b", 8_000));
+    }
+
+    @Test
+    void acceptsPartialRefundsUntilFullyRefunded() {
+        Refund first = ledger.refund("r-1", "pay-1", 3_000);
+        Refund second = ledger.refund("r-2", "pay-1", 7_000);
+
+        assertThat(first).isEqualTo(new Refund("r-1", "pay-1", 3_000));
+        assertThat(ledger.refundsFor("pay-1")).containsExactly(first, second);
+        assertThat(ledger.refundedCentsFor("pay-1")).isEqualTo(10_000);
+        assertThat(ledger.capturedCentsFor("merchant-a")).isEqualTo(15_000);
+        assertThat(ledger.netCapturedCentsFor("merchant-a")).isEqualTo(5_000);
+        assertThat(ledger.refundedCentsFor("pay-2")).isZero();
+        assertThat(ledger.netCapturedCentsFor("merchant-b")).isEqualTo(8_000);
+    }
+
+    @Test
+    void retryReturnsOriginalWithoutDuplicatingEvenWhenFullyRefunded() {
+        Refund original = ledger.refund("r-1", "pay-1", 10_000);
+
+        Refund retried = ledger.refund("r-1", "pay-1", 10_000);
+
+        assertThat(retried).isEqualTo(original);
+        assertThat(ledger.refundsFor("pay-1")).containsExactly(original);
+        assertThat(ledger.refundedCentsFor("pay-1")).isEqualTo(10_000);
+        assertThat(ledger.netCapturedCentsFor("merchant-a")).isEqualTo(5_000);
+    }
+
+    @Test
+    void rejectsReusingRefundIdWithDifferentPayload() {
+        Refund original = ledger.refund("r-1", "pay-1", 3_000);
+
+        assertThatThrownBy(() -> ledger.refund("r-1", "pay-1", 2_000))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> ledger.refund("r-1", "pay-2", 3_000))
+                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(ledger.refundsFor("pay-1")).containsExactly(original);
+        assertThat(ledger.refundsFor("pay-2")).isEmpty();
+        assertThat(ledger.netCapturedCentsFor("merchant-a")).isEqualTo(12_000);
+    }
+
+    @Test
+    void rejectsOverRefundAndDoesNotReserveId() {
+        ledger.refund("r-1", "pay-1", 7_000);
+
+        assertThatThrownBy(() -> ledger.refund("r-2", "pay-1", 3_001))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(ledger.refundsFor("pay-1")).hasSize(1);
+        assertThat(ledger.refundedCentsFor("pay-1")).isEqualTo(7_000);
+        assertThat(ledger.netCapturedCentsFor("merchant-a")).isEqualTo(8_000);
+
+        Refund accepted = ledger.refund("r-2", "pay-1", 3_000);
+        assertThat(accepted.amountCents()).isEqualTo(3_000);
+        assertThat(ledger.netCapturedCentsFor("merchant-a")).isEqualTo(5_000);
+    }
+
+    @Test
+    void validatesInputsAndUnknownPaymentWithoutMutation() {
+        assertThatThrownBy(() -> ledger.refund(null, "pay-1", 100)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ledger.refund(" ", "pay-1", 100)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ledger.refund("r-1", null, 100)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ledger.refund("r-1", "", 100)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ledger.refund("r-1", "pay-1", 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ledger.refund("r-1", "pay-1", -5)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ledger.refund("r-1", "missing", 100)).isInstanceOf(NoSuchElementException.class);
+
+        assertThat(ledger.refundedCentsFor("pay-1")).isZero();
+        assertThat(ledger.netCapturedCentsFor("merchant-a")).isEqualTo(15_000);
+        assertThat(ledger.refundsFor("pay-1")).isEmpty();
+        assertThat(ledger.refund("r-1", "pay-1", 100)).isNotNull();
+    }
+
+    @Test
+    void refundsForIsUnmodifiableAndOrdered() {
+        ledger.refund("r-2", "pay-1", 200);
+        ledger.refund("r-1", "pay-1", 100);
+        ledger.refund("r-3", "pay-1", 300);
+
+        List<Refund> refunds = ledger.refundsFor("pay-1");
+        assertThat(refunds).extracting(Refund::refundId).containsExactly("r-2", "r-1", "r-3");
+        assertThatThrownBy(() -> refunds.add(new Refund("r-4", "pay-1", 1)))
+                .isInstanceOf(UnsupportedOperationException.class);
+        assertThat(ledger.refundedCentsFor("pay-1")).isEqualTo(600);
+    }
+}
+```
+
+**口述（60 秒）**
+
+> **中**：F1 的起点支付记录和查询都正常，旧测试全绿，我要加的是 `refund`。我先校验参数，再按全局 `refundId` 查重：同支付同金额直接返回原记录，保证重试幂等且不重复扣减；ID 被换成不同支付或金额就抛冲突异常。新请求才检查支付存在和剩余可退额度，超额抛参数异常且不写状态、不占用 ID。成功后只写一次退款，所以查询和商户净额自动反映；旧接口和旧测试不变。取舍是内存版靠扫描退款列表，生产要靠唯一约束和事务。
+>
+> **EN**: The ledger already records payments and answers read queries; all baseline tests are green. I implement only `refund`. I validate inputs first, then look up the global refund ID: the same payment and amount returns the original refund, making retries idempotent without double counting; reusing the ID with a different payload throws a conflict. For a new ID I check that the payment exists and that the amount does not exceed the remaining refundable balance; over-refunds throw without writing state or reserving the ID. One write updates all existing queries and merchant net totals, and old behaviour stays unchanged. The in-memory version scans refunds; production would use a unique constraint and a transaction.
+
 ## 2.20  功能扩展练习：F2 商品目录过滤与键集分页
 
 第二道自编功能扩展题是 [F2 商品目录过滤与键集分页](problems/f2-catalog-search/README.md)，同样从测试全绿的健康基线出发，不属于原始面经编号，也不代表正式考题。
@@ -2189,6 +2371,231 @@ The root cause is treating size as identity, but size is only necessary, not suf
 - **任务**：为已有目录读路径增加按分类、价格区间过滤和按 SKU 的键集分页；保持旧接口不变，并正确处理游标排他、稳定排序、最后一页 `nextCursor == null` 与非法参数。
 - **怎么练**：先跑 `mvn test` 确认基线全绿，列出查询语义与边界，先为新功能写 failing tests，再用最小改动实现；最后跑全量并口述为什么键集分页比 offset 分页更适合稳定翻页，以及数据库里如何设计索引。
 - **建议时限**：30 分钟；这道题更贴近真实后端 API 与数据访问，和 F1 的领域规则/幂等训练互补。
+
+**现有代码（节选）**
+
+`ProductCatalog` 已有 `productsBySku`、按 SKU 排序的 `BY_SKU`、`MAX_PAGE_SIZE = 100`，读路径 `find` / `listActive` 和不可变结果类型 `CatalogPage(items, nextCursor)` 都能工作。起始代码只缺查询入口：
+
+```java
+public CatalogPage search(String category, Long minPriceCents, Long maxPriceCents,
+                          String afterSku, int limit) {
+    throw new UnsupportedOperationException("Filtered catalog search is not implemented yet");
+}
+```
+
+**实现思路**
+
+1. **先校验全部参数**：非 null 的 `category` / `afterSku` 不能是空白；非 null 的价格边界不能为负；上下界同时存在时 `minPriceCents <= maxPriceCents`；`limit` 必须在 `1..100`。失败即 `IllegalArgumentException`，查询本身无副作用。
+2. **过滤**：从 `productsBySku.values()` 取数据，依次保留 `active`、分类匹配（`equalsIgnoreCase`）、`priceCents >= minPriceCents`、`priceCents <= maxPriceCents`、`sku.compareTo(afterSku) > 0` 的商品。null 的可选参数跳过对应过滤；所有条件取 AND。
+3. **排序**：按 `BY_SKU`（自然字符串顺序）升序排序，保证分页边界稳定。
+4. **多取一条判断是否还有下一页**：最多取 `limit + 1` 条。若实际拿到 `limit + 1` 条，说明还有更多：本页返回前 `limit` 条，`nextCursor` 是本页最后一条的 `sku`。否则本页就是最后一页，全部返回且 `nextCursor == null`。
+5. **返回不可变结果**：交给已有 `CatalogPage` 构造器复制 `items`；不修改原 Map 或 `listActive()`。
+
+**参考实现（替换起始 stub 及其上方已不适用的 `UnsupportedOperationException` 注释；其余代码保持不变）**
+
+```java
+public CatalogPage search(String category, Long minPriceCents, Long maxPriceCents,
+                          String afterSku, int limit) {
+    if (category != null && category.isBlank()) {
+        throw new IllegalArgumentException("category must not be blank");
+    }
+    if (minPriceCents != null && minPriceCents < 0) {
+        throw new IllegalArgumentException("minPriceCents must not be negative");
+    }
+    if (maxPriceCents != null && maxPriceCents < 0) {
+        throw new IllegalArgumentException("maxPriceCents must not be negative");
+    }
+    if (minPriceCents != null && maxPriceCents != null && minPriceCents > maxPriceCents) {
+        throw new IllegalArgumentException("minPriceCents must not exceed maxPriceCents");
+    }
+    if (afterSku != null && afterSku.isBlank()) {
+        throw new IllegalArgumentException("afterSku must not be blank");
+    }
+    if (limit < 1 || limit > MAX_PAGE_SIZE) {
+        throw new IllegalArgumentException("limit must be between 1 and " + MAX_PAGE_SIZE);
+    }
+
+    List<Product> candidates = productsBySku.values().stream()
+            .filter(Product::active)
+            .filter(product -> category == null || product.category().equalsIgnoreCase(category))
+            .filter(product -> minPriceCents == null || product.priceCents() >= minPriceCents)
+            .filter(product -> maxPriceCents == null || product.priceCents() <= maxPriceCents)
+            .filter(product -> afterSku == null || product.sku().compareTo(afterSku) > 0)
+            .sorted(BY_SKU)
+            .limit((long) limit + 1)
+            .toList();
+
+    boolean hasMore = candidates.size() > limit;
+    List<Product> items = hasMore ? candidates.subList(0, limit) : candidates;
+    String nextCursor = hasMore ? items.get(items.size() - 1).sku() : null;
+    return new CatalogPage(items, nextCursor);
+}
+```
+
+**为什么这样写**
+
+- **过滤条件用 AND 组合**：缺少 category 或价格边界时只跳过该条件；`Long` 用 null 表示无边界，不能用 0 代替（0 是合法的价格下界）。
+- **排他游标而非 offset**：`sku.compareTo(afterSku) > 0` 保证上一页最后一条不会重复；游标只是一个排序键边界，所以即使那条商品后来下架或不存在，也不会造成丢行或重复。若用 offset，前页新增/删除会让后续页偏移。
+- **`limit + 1` 的前瞻技巧**：判断有没有下一页不需要额外全量扫描或猜“本页满了就还有”；恰好取完最后一页时不会返回一个指向空页的假游标。
+- **不修改 `Product` 或原列表**：分类只做比较，不改变存储值；结果顺序确定，`CatalogPage` 构造器已做防御性复制。
+- **复杂度**：设商品数为 `N`，过滤并排序的时间 `O(N log N)`、额外空间 `O(N)`；`limit` 最多 100，但排序仍在截断前完成。生产数据库可建覆盖过滤和排序的复合索引（例如按 `(active, category, price_cents, sku)` 并针对查询形态调整），用 `WHERE ... AND sku > ? ORDER BY sku LIMIT ?` 的键集分页把访问降到约 `O(log N + limit)`；具体索引顺序取决于哪些过滤是必选、选择性如何。
+
+**补测试（完整验收测试）**
+
+把下面的完整文件放到 `problems/f2-catalog-search/src/test/java/com/example/catalog/SearchAcceptanceTest.java`，保留原 `ProductCatalogTest` 不改。参考实现下应有 **13 个测试全绿**（原有 6 + 新增 7）。
+
+```java
+package com.example.catalog;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class SearchAcceptanceTest {
+
+    private ProductCatalog catalog;
+    private Product sku1;
+    private Product sku2;
+    private Product sku4;
+    private Product sku5;
+
+    @BeforeEach
+    void setUp() {
+        catalog = new ProductCatalog();
+        sku1 = new Product("SKU-001", "Mouse", "Electronics", 2_500, true);
+        sku2 = new Product("SKU-002", "Laptop", "electronics", 129_900, true);
+        Product inactive = new Product("SKU-003", "Old mouse", "electronics", 1_000, false);
+        sku4 = new Product("SKU-004", "Desk", "office", 49_900, true);
+        sku5 = new Product("SKU-005", "Pen", "office", 500, true);
+        catalog.add(sku5);
+        catalog.add(sku2);
+        catalog.add(inactive);
+        catalog.add(sku1);
+        catalog.add(sku4);
+    }
+
+    @Test
+    void walksAllPagesWithoutDuplicatesOrGaps() {
+        CatalogPage first = catalog.search(null, null, null, null, 2);
+        assertThat(first.items()).containsExactly(sku1, sku2);
+        assertThat(first.nextCursor()).isEqualTo("SKU-002");
+
+        CatalogPage second = catalog.search(null, null, null, first.nextCursor(), 2);
+        assertThat(second.items()).containsExactly(sku4, sku5);
+        assertThat(second.nextCursor()).isNull();
+
+        List<String> visited = new ArrayList<>();
+        String cursor = null;
+        do {
+            CatalogPage page = catalog.search(null, null, null, cursor, 2);
+            page.items().forEach(product -> visited.add(product.sku()));
+            cursor = page.nextCursor();
+        } while (cursor != null);
+        assertThat(visited).containsExactly("SKU-001", "SKU-002", "SKU-004", "SKU-005");
+    }
+
+    @Test
+    void exactFitLastPageDoesNotReturnCursorAndEmptyResultIsEmpty() {
+        CatalogPage page = catalog.search("office", null, null, null, 2);
+        assertThat(page.items()).containsExactly(sku4, sku5);
+        assertThat(page.nextCursor()).isNull();
+
+        CatalogPage empty = catalog.search(null, null, null, "SKU-999", 10);
+        assertThat(empty.items()).isEmpty();
+        assertThat(empty.nextCursor()).isNull();
+
+        CatalogPage emptyFiltered = catalog.search("missing", null, null, null, 1);
+        assertThat(emptyFiltered.items()).isEmpty();
+        assertThat(emptyFiltered.nextCursor()).isNull();
+    }
+
+    @Test
+    void combinesCategoryAndInclusivePriceFiltersCaseInsensitively() {
+        CatalogPage electronics = catalog.search("ELECTRONICS", null, null, null, 10);
+        assertThat(electronics.items()).containsExactly(sku1, sku2);
+
+        CatalogPage officeUnderOrEqualDesk = catalog.search("OFFICE", 500L, 49_900L, null, 10);
+        assertThat(officeUnderOrEqualDesk.items()).containsExactly(sku4, sku5);
+
+        CatalogPage officeMiddle = catalog.search("office", 501L, 49_899L, null, 10);
+        assertThat(officeMiddle.items()).isEmpty();
+
+        CatalogPage exactElectronics = catalog.search("electronics", 2_500L, 2_500L, null, 10);
+        assertThat(exactElectronics.items()).containsExactly(sku1);
+    }
+
+    @Test
+    void afterSkuIsExclusiveAndNeedNotExist() {
+        assertThat(catalog.search(null, null, null, "SKU-002", 10).items()).containsExactly(sku4, sku5);
+        assertThat(catalog.search(null, null, null, "SKU-003", 10).items()).containsExactly(sku4, sku5);
+        assertThat(catalog.search(null, null, null, "SKU-003A", 10).items()).containsExactly(sku4, sku5);
+        assertThat(catalog.search(null, null, null, "SKU-0019", 10).items()).containsExactly(sku2, sku4, sku5);
+        assertThat(catalog.search(null, null, null, "SKU-000", 1).nextCursor()).isEqualTo("SKU-001");
+    }
+
+    @Test
+    void filtersAndCursorCombineWithLookaheadOnlyForMoreMatches() {
+        CatalogPage first = catalog.search("electronics", 1_000L, null, null, 1);
+        assertThat(first.items()).containsExactly(sku1);
+        assertThat(first.nextCursor()).isEqualTo("SKU-001");
+
+        CatalogPage second = catalog.search("electronics", 1_000L, null, first.nextCursor(), 1);
+        assertThat(second.items()).containsExactly(sku2);
+        assertThat(second.nextCursor()).isNull();
+
+        CatalogPage officeFirst = catalog.search("office", null, null, "SKU-004", 1);
+        assertThat(officeFirst.items()).containsExactly(sku5);
+        assertThat(officeFirst.nextCursor()).isNull();
+    }
+
+    @Test
+    void rejectsInvalidInputs() {
+        assertThatThrownBy(() -> catalog.search(" ", null, null, null, 1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> catalog.search(null, -1L, null, null, 1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> catalog.search(null, null, -1L, null, 1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> catalog.search(null, 100L, 99L, null, 1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> catalog.search(null, null, null, " ", 1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> catalog.search(null, null, null, null, 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> catalog.search(null, null, null, null, -1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> catalog.search(null, null, null, null, 101)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(catalog.listActive()).containsExactly(sku1, sku2, sku4, sku5);
+    }
+
+    @Test
+    void acceptsBoundaryLimitZeroPriceAndDefensiveCopies() {
+        Product free = new Product("SKU-000", "Free sample", "promo", 0, true);
+        Product next = new Product("SKU-006", "Demo", "promo", 100, true);
+        catalog.add(free);
+        catalog.add(next);
+
+        CatalogPage page = catalog.search(null, 0L, 0L, null, 100);
+        assertThat(page.items()).containsExactly(free);
+        assertThat(page.nextCursor()).isNull();
+        assertThatThrownBy(() -> page.items().add(free)).isInstanceOf(UnsupportedOperationException.class);
+
+        CatalogPage boundary = catalog.search(null, null, null, null, 100);
+        assertThat(boundary.items()).hasSize(6);
+        assertThat(boundary.nextCursor()).isNull();
+
+        CatalogPage afterBoundary = catalog.search(null, null, null, "SKU-001", 100);
+        assertThat(afterBoundary.items()).extracting(Product::sku)
+                .containsExactly("SKU-002", "SKU-004", "SKU-005", "SKU-006");
+        assertThat(catalog.listActive()).containsExactly(free, sku1, sku2, sku4, sku5, next);
+        assertThat(catalog.find("SKU-003")).isPresent();
+    }
+}
+```
+
+**口述（60 秒）**
+
+> **中**：F2 的旧 `listActive` 和新商品/查询都能用，旧测试全绿；我只实现 `search`。先校验可选参数：空白分类或游标、负价格、min 大于 max、limit 不在 1–100 都抛 `IllegalArgumentException`。然后对 active 商品按分类忽略大小写、价格上下界包含、`sku > afterSku` 排他过滤，按 SKU 升序排序。为了判断下一页，我最多取 `limit + 1` 条：多出一条才截断并返回本页最后 SKU 作为 `nextCursor`，否则返回全部且 cursor 为 null，所以不会出现指向空页的假游标。结果不可变且不改目录。内存版排序 O(N log N)；生产用合适的复合索引和键集分页。
+>
+> **EN**: Existing add/find/listActive behaviour and baseline tests are already green; I implement only `search`. First I validate optional inputs: blank category or cursor, negative bounds, min greater than max, and limits outside 1–100 throw `IllegalArgumentException`. Then I keep active products matching category case-insensitively, inclusive price bounds, and the exclusive `sku > afterSku` boundary, sorted by SKU ascending. I fetch at most `limit + 1` matches as lookahead: only if an extra match exists do I trim to `limit` and return the last returned SKU as `nextCursor`; otherwise I return everything with a null cursor, so a full exact-fit last page never yields a fake cursor. Results are immutable and the catalog is unchanged. The in-memory version sorts in O(N log N); production would use a suitable composite index with keyset pagination.
 
 ---
 
