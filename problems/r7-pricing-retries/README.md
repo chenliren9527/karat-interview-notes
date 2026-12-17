@@ -2,8 +2,9 @@
 
 > **练习类型：修 bug · 重试分类。** 对应当前 GCB5 口径中的 *debugging*：修复已有报价客户端对业务异常错误重试的问题。起始测试有预期失败项。
 
-Fetches quotes from the pricing dependency. Network hiccups are common, so the
-client call is retried.
+Fetches quotes from the pricing dependency. Network hiccups are common, so
+transient failures should be retried up to three attempts in total; non-transient
+failures should fail fast.
 
 ## Build and test
 
@@ -41,4 +42,4 @@ Background and a longer walkthrough: [main notes](../../README.md) §2.12.
 
 After the suite is green, add one test that would fail if the fix were removed:
 
-- a transient failure then success → retried; a business failure → exactly one call.
+- a non-transient checked `Exception` (for example `new IOException("bad payload")`) → wrapped in `IllegalStateException` and thrown immediately; only one client call. (Existing tests already cover `BusinessException` and transient retries; the starter also retries other exceptions, so this regression catches the overly broad retry.)

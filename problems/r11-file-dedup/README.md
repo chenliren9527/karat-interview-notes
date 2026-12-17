@@ -41,7 +41,6 @@ src/main/java/com/example/files/
 
 After the suite is green, add one test that would fail if the fix were removed:
 
-- two files with the same size but different content → no duplicates.
-- two empty files → skipped, not reported as a duplicate group.
+- two empty files with the same content → skipped, not reported as a duplicate group. (The starter groups them by size `0`; the existing same-size/different-content test is already red, so add this distinct boundary after fixing.)
 
 Background and a longer walkthrough: [main notes](../../README.md) §2.16.

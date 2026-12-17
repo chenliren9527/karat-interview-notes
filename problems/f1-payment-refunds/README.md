@@ -89,7 +89,7 @@ Baseline does not test refunds yet and passes on the starter code. Your own new 
 - 非法参数抛 `IllegalArgumentException`；支付不存在抛 `NoSuchElementException`；任何失败都不能留下部分修改。
 - 新退款金额不能超过“已支付金额 − 已成功退款金额”，否则抛 `IllegalArgumentException`，不占用该退款 ID；允许多次部分退款直到刚好退完。
 - 同一 `refundId` 已成功处理后，用相同参数重试必须返回原退款，不重复入账；即使该支付已经退完也要保持幂等。
-- 已存在的 `refundId` 被用于不同 `paymentId` 或不同金额时抛 `IllegalStateException`，状态不变。退款 ID 的作用域是整个账本，不是单个支付。
+- 通过基本输入校验后，已存在的 `refundId` 被用于不同 `paymentId` 或不同的正数金额时抛 `IllegalStateException`，状态不变。退款 ID 的作用域是整个账本，不是单个支付。
 - `refundsFor` 仅返回该支付的退款、按受理顺序、不可修改；`refundedCentsFor` 与 `netCapturedCentsFor` 必须准确反映成功退款；不得影响其他支付或商户，也不得破坏已有接口与测试。
 
 **不在范围**：数据库持久化、REST 接口、币种转换、利息/拒付、多币种；本练习只要求单线程功能正确，并发幂等可作为进阶追问。建议先写 failing tests，再实现并跑全量回归。

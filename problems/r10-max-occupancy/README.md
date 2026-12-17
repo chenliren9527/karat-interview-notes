@@ -37,6 +37,6 @@ src/main/java/com/example/occupancy/
 
 After the suite is green, add one test that would fail if the fix were removed:
 
-- input lists `OUT` before `IN` for the same minute → peak `1`, count never negative.
+- three unsorted events where an `OUT` arrives first, e.g. `(e1, OUT, 5)`, `(e2, IN, 5)`, `(e1, IN, 5)` → under the stated same-minute IN-before-OUT rule the two IN events are counted first, so peak is `2` (the starter returns `1`). The existing test only covers one OUT and one IN in the same minute.
 
 Background and a longer walkthrough: [main notes](../../README.md) §2.15.

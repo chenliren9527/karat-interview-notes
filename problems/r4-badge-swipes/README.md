@@ -43,4 +43,4 @@ Background and a longer walkthrough: [main notes](../../README.md) §2.9.
 
 After the suite is green, add one test that would fail if the fix were removed:
 
-- minutes `0, 30, 60` → exactly 60 counts as a hit.
+- a window that crosses midnight and is exactly 60 minutes wide, e.g. `1430, 10, 50` → `[10, 50, 1430]` is flagged; widening it to 61 minutes (e.g. `1430, 10, 51`) → no hit. (The existing tests cover ordinary triples and one easy cross-midnight example; this adds the crossing boundary.)

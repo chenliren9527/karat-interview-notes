@@ -41,8 +41,8 @@ The R1–R11 walkthroughs in the repository root follow the code in these projec
 the "before" snippets are the files you start with, and the "after" snippets are
 the changes the tests expect. Complete reference implementations, acceptance tests
 and explanations for F1 and F2 are embedded in root README §2.19–§2.20. Every
-R and F project README links to its answer section. If a note and a project ever
-disagree, the project wins.
+R and F project README points to its answer section in the root notes. If a note
+and a project ever disagree, the project wins.
 
 ## 中文说明
 

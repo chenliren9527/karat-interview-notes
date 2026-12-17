@@ -11,7 +11,7 @@
 - **适用场景**：仅 Backend GCB5（Mid-level）
 - **内容构成**：S1–S12 广度主题 12 个 · R1–R11 修 bug/补功能案例 11 个 · F1–F2 从正常基线出发的功能扩展练习 2 个
 - **参考语言**：Java 示例为主，少量 Python 对照。截图强调 *preferred programming language* 且评估 *language-agnostic*，请使用自己最熟练且被允许的语言
-- **版本 / 日期**：v3.3 · 2026 年 12 月
+- **版本 / 日期**：v3.4 · 2026 年 12 月
 
 > **当前口径（来自本次截图）**：岗位行为 Engineering / Backend / GCB5（Mid-level）。评估由 20 分钟 System Design – Breadth（40%）和 30 分钟 Real-World Backend Coding（60%）组成。GCB5 的系统设计聚焦**一组相对独立的主题**；编码环节要求在已有代码库上 **debug + 添加功能**，语言无关。本仓库仅覆盖 GCB5，不包含其他岗位级别的内容。
 >
@@ -54,7 +54,7 @@
 
 - 第 0 章：确认 GCB5、20/30 与 40/60，区分截图事实和待确认信息，再定每天练什么。
 - S 类（第 1 章）：每题记 5 个关键词 + 1 个 tradeoff，能讲 3–4 分钟；不要背长答案。
-- R 类（第 2 章）：先遮住“最小修改/参考实现”自己改，再对照 diff；`problems/` 有 11 个先红后绿的修 bug/补功能项目，以及 2 个基线全绿、等你加功能的 F1、F2。**所有 Coding 题的参考答案、完整实现与测试都同步在本章对应小节**（R1–R11 见 §2.6–§2.16，F1–F2 见 §2.19–§2.20）。
+- R 类（第 2 章）：先遮住“最小修改/参考实现”自己改，再对照 diff；`problems/` 有 11 个先红后绿的修 bug/补功能项目，以及 2 个基线全绿、等你加功能的 F1、F2。**所有 Coding 题的参考答案都已同步在本章对应小节**：R1–R11 见 §2.6–§2.16，含根因、修复代码/代码片段、测试建议与中英文口述；F1–F2 见 §2.19–§2.20，含完整参考方法、完整验收测试文件与中英文口述。
 - 第 3 章：算法每天 20 分钟保温，不刷 hard DP。
 - 第 4 章：用真实经历填写自我介绍与 STAR 模板、补测试、出声演练。
 
@@ -990,9 +990,9 @@ System Design 是 breadth：当前截图只说明 GCB5 会问**一组相对独�
 
 > “Here's a payment service. When clients retry after a timeout we get duplicate charges. Can you reproduce it and fix it?”
 >
-> **→** 先写一条失败测试：同 key 调两次应只有一条记录；修法是加 `Idempotency-Key` + `(tenant_id, idempotency_key)` 唯一索引，先查（省一次写），撞键后再开事务回查。
+> **→** 先写一条失败测试：同 tenant/key 调两次应只有一条记录。接口已经接收并保存 `Idempotency-Key`，问题在服务层没有拿它去重、表上也没有唯一约束。修法是给 `payment` 加 `(tenant_id, idempotency_key)` 唯一索引：先按 tenant+key 查，命中就返回原记录（金额不同返回 409）；未命中才在独立事务插入，撞唯一键后在新事务回查。
 >
-> **EN｜** First write a failing test: the same key twice must produce one record. Then add the idempotency key with a unique index on `(tenant_id, idempotency_key)`, pre-check to save a write, and re-read in a new transaction on the duplicate-key error.
+> **EN｜** First write a failing test: the same tenant and key used twice must produce one record. The API already accepts and stores `Idempotency-Key`; the service never uses it to deduplicate and the table has no unique constraint. I add a unique index on `(tenant_id, idempotency_key)`, pre-check by tenant and key, return the original record (409 if the amount differs), and only insert in a separate transaction on a miss; a unique-key conflict is re-read in a new transaction.
 
 **现有代码（节选）**
 
@@ -1033,15 +1033,49 @@ public class PaymentService {
 
 **问题**
 
-- 没有幂等键；客户端重试、网关重试、超时重试都会插新记录。
-- 没有唯一约束；并发时两个线程都查不到、都插入。
-- 状态直接写 `SUCCESS`，没有 `PENDING/CONFIRMED` 的中间态。
+- 幂等键已经通过 header 传入并写入 `payment.idempotency_key`，但服务层只校验非空，完全没拿它查旧记录；客户端、网关或超时后的重试都会再插一条。
+- `schema.sql` 没有 `(tenant_id, idempotency_key)` 唯一约束；即使先查后插，并发时两个线程仍可能都查不到并各插一条。
+- 同一 key 携带不同金额时没有 409 语义：当前实现根本不比较旧记录。
+- 现有实现直接把新记录写成 `SUCCESS`。本题没有确认/回调流程，参考实现保持 `SUCCESS` 以兼容公开 API；若要做异步两阶段，应另加 `PENDING → SUCCESS` 状态推进，不能只改初始状态。
 
 **最小修改**
 
-**R1After.java**
+先给仓储补查询方法（`PaymentRepository.java`）：
 
 ```java
+package com.example.payments.repo;
+
+import com.example.payments.domain.Payment;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface PaymentRepository extends JpaRepository<Payment, Long> {
+
+    Optional<Payment> findByTenantIdAndIdempotencyKey(String tenantId, String idempotencyKey);
+}
+```
+
+再给 `src/main/resources/schema.sql` 的建表语句后追加唯一索引：
+
+```sql
+CREATE UNIQUE INDEX uk_payment_idem ON payment (tenant_id, idempotency_key);
+```
+
+最后替换为完整的 `PaymentService.java`：
+
+```java
+package com.example.payments.service;
+
+import com.example.payments.domain.Payment;
+import com.example.payments.domain.PaymentStatus;
+import com.example.payments.repo.PaymentRepository;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.math.BigDecimal;
+
 @Service
 public class PaymentService {
 
@@ -1056,13 +1090,17 @@ public class PaymentService {
     // 不在事务里：唯一键冲突后要开新事务回查
     public Payment charge(String tenantId, String orderId,
                           String idempotencyKey, BigDecimal amount) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new IllegalArgumentException("Idempotency-Key is required");
+        }
+
         Payment existing = repo.findByTenantIdAndIdempotencyKey(tenantId, idempotencyKey)
                 .orElse(null);
         if (existing != null) return sameOrConflict(existing, amount);
 
         try {
             return tx.execute(s -> repo.saveAndFlush(new Payment(
-                    tenantId, orderId, idempotencyKey, amount, PaymentStatus.PENDING)));
+                    tenantId, orderId, idempotencyKey, amount, PaymentStatus.SUCCESS)));
         } catch (DataIntegrityViolationException e) {
             Payment raced = repo.findByTenantIdAndIdempotencyKey(tenantId, idempotencyKey)
                     .orElseThrow(() -> new IllegalStateException("conflict without a row", e));
@@ -1079,6 +1117,8 @@ public class PaymentService {
 }
 ```
 
+注意：`charge` 不再标 `@Transactional`。首次插入由 `TransactionTemplate` 开启并提交独立事务；如果把它放在一个外层事务里，唯一键冲突会把外层事务标记为 rollback-only，随后回查或返回都会失败。`PaymentService` 的单构造器由 Spring 自动注入 `PaymentRepository` 与 `TransactionTemplate`。
+
 **补测试**
 
 - 同一 key 调两次：只有一条记录，返回同一个 paymentId。
@@ -1086,9 +1126,9 @@ public class PaymentService {
 - 并发 8 线程同 key：`CountDownLatch` 同时放行、`Future.get(15s)` 兜底，断言只有一条记录且所有请求返回同一个 id；线程池在 `finally` 里 `shutdownNow()`。
 - 唯一索引：`uk_payment_idem (tenant_id, idempotency_key)`；并确认冲突回查发生在新事务里（否则 rollback-only）。
 
-> **→** 根因是接口没有幂等键，重试会插入新记录；表上也没有唯一约束。修法是加 `Idempotency-Key` 与 `(tenant_id, idempotency_key)` 唯一索引：先查命中就返回原记录，没有就新事务插入；撞唯一键后新事务回查，同 key 不同金额返回 409。
+> **→** 根因是接口虽然收了 `Idempotency-Key` 并写入数据库，却没有用它查重，表上也没有唯一约束，重试会再插新记录。修法是补 `(tenant_id, idempotency_key)` 唯一索引：先查命中就返回原记录，没有就开新事务插入并刷新；撞唯一键后回查赢家记录，同 key 不同金额返回 409。
 >
-> **EN｜** The endpoint has no idempotency handling and the table has no unique constraint, so retries insert new rows. I add the key with a unique index on `(tenant_id, idempotency_key)`: a retry returns the existing row, a new request inserts in its own transaction, and a duplicate-key conflict is re-read in a new transaction. A replayed key with a different amount returns 409.
+> **EN｜** The API already accepts and persists `Idempotency-Key`, but the service never uses it to detect duplicates and the table has no unique constraint, so retries insert new rows. I add a unique index on `(tenant_id, idempotency_key)`: a retry returns the existing row, a new request inserts and flushes in its own transaction, and a duplicate-key conflict is re-read outside that failed transaction. A replayed key with a different amount returns 409.
 
 **补测试代码（并发用例）**
 
@@ -1129,9 +1169,9 @@ void concurrentRetriesCreateOnePayment() throws Exception {
 
 **口述（60 秒）**
 
-> **中**：失败测试重试同一个 key，期望一条记录却得到两条；根因是没有幂等键。修法是唯一索引 + 新事务插入 + 撞键回查，同 key 不同金额 409；用 8 线程测试验证。取舍是多一次回查和一张带 TTL 的幂等表。
+> **中**：失败测试重试同一个 key，期望一条记录却得到两条；根因是接口虽收了幂等键却没有查重，表上也没有唯一约束。修法是给支付表加 `(tenant_id, idempotency_key)` 唯一索引，先查命中返回原记录，未命中用独立事务插入并立即 flush，撞键后回查赢家；同 key 不同金额返回 409。用 8 线程测试验证。取舍是正常路径多一次查询、唯一索引增加写入开销；更高吞吐可把幂等记录拆到带 TTL 的独立表，但本题最小修复复用支付表。
 >
-> **EN**：The failing test retries the same key and expects one row but gets two — there is no idempotency guard. I add a unique index on (tenant, key), insert in its own transaction, and re-read on a duplicate-key conflict; a different amount returns 409. Verified with an 8-thread test. The trade-off is one extra lookup plus a TTL table.
+> **EN**：The failing test retries the same key and expects one row but gets two. The key is already stored, but it is never used for deduplication and there is no unique constraint. I add a unique index on `(tenant_id, idempotency_key)`, check first and return the existing row, otherwise insert and flush in a separate transaction and re-read the winner on conflict; a different amount returns 409. Verified with an 8-thread test. The trade-off is one extra lookup plus index write overhead; at higher throughput a separate idempotency table with TTL could be used, but this minimal fix reuses the payment table.
 
 ## 2.7  R2  交易 API：均值（Transaction API: average）· 修 bug
 
@@ -1192,7 +1232,7 @@ public class TransactionService {
 **问题**
 
 - `customerId` 根本没进查询：分子和分母都是全表，分母还不是该客户的交易数。
-- 客户没有交易时 `all.size()==0`，直接除会异常。
+- 起始代码对整张表为空的情况已有 `all.isEmpty()` 保护，不会除零；但当某个客户没有交易、其他客户有交易时，`all` 并不为空，接口会错误地返回全表均值，而不是 `0`。
 - 列表没有分页/过滤，数据量大时内存和响应都不可控。
 - 均值没有按交易状态过滤（`FAILED` 是否计入未定义）。
 
@@ -1289,30 +1329,63 @@ public class PolicyService {
 **问题**
 
 - 1 次查保单 + N 次查客户：典型 N+1。
-- `tenant_id` 没有索引，或索引顺序不对。
+- `schema.sql` 的 `policy` 表没有任何索引，`findByTenantId` 在大租户下会全表扫描；本题用 Hibernate 统计只验证查询条数，索引需单独补上。
 - 客户被删/为空时 `orElseThrow` 会让整页失败。
 
 **最小修改**
 
-**R3After.java**
+先给 `src/main/resources/schema.sql` 补租户查询索引：
+
+```sql
+CREATE INDEX ix_policy_tenant ON policy (tenant_id);
+```
+
+再把 `PolicyService.java` 的查询改为批量加载（同时补齐新增的 import）：
 
 ```java
-public List<PolicyView> getPolicies(String tenantId) {
-    List<Policy> policies = policyRepo.findByTenantId(tenantId);
+package com.example.policies.service;
 
-    Set<Long> customerIds = policies.stream()
-            .map(Policy::getCustomerId)
-            .collect(Collectors.toSet());
+import com.example.policies.domain.Customer;
+import com.example.policies.domain.Policy;
+import com.example.policies.repo.CustomerRepository;
+import com.example.policies.repo.PolicyRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-    Map<Long, Customer> customers = customerRepo.findAllById(customerIds).stream()
-            .collect(Collectors.toMap(Customer::getId, c -> c));
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
-    return policies.stream()
-            .map(p -> {
-                Customer c = customers.get(p.getCustomerId());
-                return new PolicyView(p.getId(), c == null ? "UNKNOWN" : c.getName(), p.getStatus());
-            })
-            .toList();
+@Service
+public class PolicyService {
+
+    private final PolicyRepository policyRepo;
+    private final CustomerRepository customerRepo;
+
+    public PolicyService(PolicyRepository policyRepo, CustomerRepository customerRepo) {
+        this.policyRepo = policyRepo;
+        this.customerRepo = customerRepo;
+    }
+
+    @Transactional(readOnly = true)
+    public List<PolicyView> getPolicies(String tenantId) {
+        List<Policy> policies = policyRepo.findByTenantId(tenantId);
+
+        Set<Long> customerIds = policies.stream()
+                .map(Policy::getCustomerId)
+                .collect(Collectors.toSet());
+
+        Map<Long, Customer> customers = customerRepo.findAllById(customerIds).stream()
+                .collect(Collectors.toMap(Customer::getId, c -> c));
+
+        return policies.stream()
+                .map(p -> {
+                    Customer c = customers.get(p.getCustomerId());
+                    return new PolicyView(p.getId(), c == null ? "UNKNOWN" : c.getName(), p.getStatus());
+                })
+                .toList();
+    }
 }
 ```
 
@@ -1399,6 +1472,14 @@ public class SwipeAnalyzer {
 **R4After.java**
 
 ```java
+package com.example.swipes;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 public class SwipeAnalyzer {
 
     public Map<String, List<Integer>> findSuspicious(List<Swipe> swipes) {
@@ -1520,9 +1601,23 @@ public class EntryExitTracker {
 **R5After.java**
 
 ```java
+package com.example.access;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class EntryExitTracker {
 
-    private final Map<String, Boolean> inside = new ConcurrentHashMap<>();
+    private final Map<String, Boolean> inside;
+
+    public EntryExitTracker() {
+        this.inside = new ConcurrentHashMap<>();
+    }
+
+    // 保留测试注入入口：复制到并发 Map，避免调用方持有/传入非线程安全 Map。
+    EntryExitTracker(Map<String, Boolean> inside) {
+        this.inside = new ConcurrentHashMap<>(inside);
+    }
 
     public boolean enter(String employeeId) {
         return inside.putIfAbsent(employeeId, Boolean.TRUE) == null;
@@ -1537,6 +1632,8 @@ public class EntryExitTracker {
     }
 }
 ```
+
+这里的包级构造器必须保留：`EntryExitTrackerTest` 用它注入带 `CyclicBarrier` 的 Map 来放大竞态，删掉会导致测试无法编译。但 After 不能直接保存传入的 `HashMap`，否则 `Map.putIfAbsent` 的默认实现仍是 `get` 再 `put`，测试里两个线程会同时成功；复制进 `ConcurrentHashMap` 后，`putIfAbsent`/`remove(key, value)` 才真正原子。生产路径的无参构造器也使用 `ConcurrentHashMap`。
 
 **补测试**
 
@@ -1563,9 +1660,9 @@ public class EntryExitTracker {
 
 > “We added a city but autocomplete doesn't return it. Why — and how would you fix the invalidation?”
 >
-> **→** 写路径没失效缓存、也没有 TTL；改成写后失效（或按前缀失效）+ 有界缓存 + TTL，返回不可变列表。
+> **→** 写路径没失效缓存。最小修法是 `addCity` 后失效缓存，并用 `computeIfAbsent` 回源；返回不可变列表这一点起始代码已经由 `Stream.toList()` 做到。有界缓存、TTL 和并发保护留作下一迭代。
 >
-> **EN｜** The write path never invalidated the cache and there is no TTL. Invalidate on write — or by prefix — use a bounded cache with a TTL, and return an immutable copy.
+> **EN｜** The write path never invalidates the cache. The minimal fix invalidates on write and uses `computeIfAbsent`; the returned list is already immutable because the starter uses `Stream.toList()`. Bounds, TTL and concurrency protection are follow-ups.
 
 **现有代码（节选）**
 
@@ -1607,15 +1704,21 @@ public class CityAutocomplete {
 **问题**
 
 - 写路径不失效缓存，新增城市永远搜不到。
-- `HashMap` 无上限、无 TTL，长期运行会 OOM。
-- 并发下多个请求同时回源，缓存击穿。
-- 缓存的是可变 List，调用方修改会污染缓存。
+- `HashMap` 无上限、无 TTL，高基数查询下缓存条目会持续增长；加上 `HashMap` 非线程安全，并发 `search`/`addCity` 还可能出现数据竞争或重复回源。这些是生产化问题，最小修复只处理写后失效。
+- 返回的 `List` 已由 `Stream.toList()` 保证不可变，调用方不能修改缓存值；这不是待修 bug，但重构时应保留该性质。
 
 **最小修改**
 
 **R6After.java**
 
 ```java
+package com.example.cities;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 public class CityAutocomplete {
 
     private final List<String> cities = new ArrayList<>();
@@ -1639,7 +1742,6 @@ public class CityAutocomplete {
 - 新增城市后 `search` 立即返回新城市。
 - （下一迭代）TTL 到期后重新回源；命中率下降可观测。
 - （下一迭代）并发 100 次同 prefix：只回源一次（或至少不雪崩）。
-- 调用方修改返回 List 不影响缓存。
 
 > **→** 写路径没有失效缓存，也没有 TTL，新增城市后搜索仍命中旧结果。修法是 `addCity` 时清空缓存（或按前缀失效），搜索走 `computeIfAbsent` 回源；有界缓存与 TTL 是下一步。
 >
@@ -1653,7 +1755,7 @@ public class CityAutocomplete {
 
 ## 2.12  R7  下游重试 / 熔断（Downstream retry / circuit breaker）· 修 bug
 
-报价服务依赖下游定价接口，网络抖动时现有代码立即重试 3 次，反而把下游打挂。
+报价服务依赖下游定价接口。现有代码在失败后不区分异常类型，最多连续尝试 3 次（含首次），且没有退避，反而会把下游打得更重。
 
 **开场问法（English）**
 
@@ -1714,6 +1816,8 @@ public class QuoteService {
 **R7After.java**
 
 ```java
+package com.example.pricing;
+
 public class QuoteService {
 
     private static final int MAX_ATTEMPTS = 3;
@@ -1734,7 +1838,7 @@ public class QuoteService {
             } catch (TransientException e) {
                 last = e;
             } catch (Exception e) {
-                last = new IllegalStateException(e);
+                throw new IllegalStateException("Non-retryable failure", e);
             }
         }
         throw last;
@@ -1746,20 +1850,21 @@ public class QuoteService {
 
 **补测试**
 
-- 下游 1 次超时后恢复：重试成功，总耗时在预算内。
-- 下游持续失败：熔断打开，快速失败，不占线程。
-- 非幂等操作：不自动重试，或先查幂等键。
-- 降级响应：前端能展示“稍后重试”，不白屏。
+- 下游持续抛 `TransientException`：总共尝试 3 次，最终抛出的仍是 `TransientException`。
+- 先瞬态失败再恢复：在尝试次数预算内返回成功报价。
+- `BusinessException`：直接抛出，调用次数为 1。
+- 非瞬态的其他异常（例如 `PricingClient.get` 抛 `IOException`）：也立即包装成 `IllegalStateException` 抛出，调用次数为 1，不能进入下一轮。
+- 超时、退避/jitter、熔断、降级是生产化的下一步，不在当前最小修复内；若要加入，应另写对应测试。
 
-> **→** 根因是把业务异常也当成可重试错误，三次重试放大了问题。修法是只重试 `TransientException`，`BusinessException` 直接抛；重试有上限；接入超时、退避和熔断是下一步。
+> **→** 根因是 `BusinessException` 被捕获后只记录不抛出，而且兜底的 `catch (Exception)` 也会进入下一轮，导致业务错误和其他非瞬态异常都被尝试三次。修法是只让 `TransientException` 继续循环；`BusinessException` 原样立即抛出，其他异常立即包装成 `IllegalStateException` 抛出。最多 3 次尝试保持不变；超时、退避和熔断是下一步。
 >
-> **EN｜** The retry loop treats business errors as retryable, so one bad request becomes three. I retry only `TransientException` and rethrow `BusinessException` immediately; bounded attempts stay, and timeouts, backoff and a circuit breaker come next.
+> **EN｜** The loop catches `BusinessException` without rethrowing, and its generic `catch (Exception)` also continues the loop, so business errors and other non-transient failures are tried three times. I retry only `TransientException`, rethrow `BusinessException` immediately, and wrap any other exception in `IllegalStateException` and throw it at once. The bound of three total attempts stays; timeouts, backoff and a circuit breaker come next.
 
 **口述（60 秒）**
 
-> **中**：测试里业务错误被重试了三次；根因是把 BusinessException 当成了可重试错误。修法是只重试 TransientException，业务异常直接抛；取舍是超时/退避/熔断是下一步。
+> **中**：测试里业务错误被调用了三次；根因是 BusinessException 被吞掉后继续循环，泛化的 catch(Exception) 也会重试。修法是只让 TransientException 重试，业务异常原样立即抛，其他异常立即包装抛出；最多三次尝试。取舍是只修正异常分类，超时、退避和熔断下一步再做。
 >
-> **EN**：The test shows a business error retried three times — BusinessException is treated as retryable. I retry only TransientException and rethrow business errors immediately; timeouts, backoff and a breaker come next.
+> **EN**：The test shows a business error invoked three times because it is swallowed and the loop continues; the generic catch retries other failures too. I retry only TransientException, rethrow BusinessException immediately, and wrap-and-throw anything else, keeping a cap of three attempts. Timeouts, backoff and a breaker are follow-up work.
 
 ## 2.13  R8  审计日志 / 软删除（Audit log / soft delete）· 功能补齐
 
@@ -1817,36 +1922,86 @@ public class PolicyAdminService {
 
 **最小修改**
 
-**R8After.java**
+1. 给 `Policy`（`domain/Policy.java`）补软删除写入口，保留已有 getter 和表字段 `deleted_at`：
 
 ```java
-// policyRepo、auditRepo 由构造器注入
-@Transactional
-public void deletePolicy(Long id, String actor) {
-    Policy policy = policyRepo.findById(id).orElseThrow();
-    if (policy.getDeletedAt() != null) {
-        return;                                   // 已删，幂等返回
-    }
-    policy.setDeletedAt(Instant.now());
-    auditRepo.save(new AuditEntry(id, "DELETE_POLICY", actor));
+public void setDeletedAt(Instant deletedAt) {
+    this.deletedAt = deletedAt;
 }
+```
 
-@Transactional(readOnly = true)
-public List<Policy> list(String tenantId) {
-    return policyRepo.findByTenantIdAndDeletedAtIsNull(tenantId);
+2. 给 `PolicyRepository` 增加过滤已删除记录的派生查询：
+
+```java
+package com.example.policyadmin.repo;
+
+import com.example.policyadmin.domain.Policy;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface PolicyRepository extends JpaRepository<Policy, Long> {
+
+    List<Policy> findByTenantId(String tenantId);
+
+    List<Policy> findByTenantIdAndDeletedAtIsNull(String tenantId);
+}
+```
+
+3. 将 `PolicyAdminService.java` 替换为下面的完整实现（注入 `AuditEntryRepository`，审计动作与现有测试契约一致，使用 `"DELETE"`）：
+
+```java
+package com.example.policyadmin.service;
+
+import com.example.policyadmin.domain.AuditEntry;
+import com.example.policyadmin.domain.Policy;
+import com.example.policyadmin.repo.AuditEntryRepository;
+import com.example.policyadmin.repo.PolicyRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.List;
+
+@Service
+public class PolicyAdminService {
+
+    private final PolicyRepository policyRepo;
+    private final AuditEntryRepository auditRepo;
+
+    public PolicyAdminService(PolicyRepository policyRepo, AuditEntryRepository auditRepo) {
+        this.policyRepo = policyRepo;
+        this.auditRepo = auditRepo;
+    }
+
+    @Transactional
+    public void deletePolicy(Long id, String actor) {
+        Policy policy = policyRepo.findById(id).orElseThrow();
+        if (policy.getDeletedAt() != null) {
+            return;                                   // 已删，幂等返回，不重复写审计
+        }
+        policy.setDeletedAt(Instant.now());
+        auditRepo.save(new AuditEntry(id, "DELETE", actor));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Policy> list(String tenantId) {
+        return policyRepo.findByTenantIdAndDeletedAtIsNull(tenantId);
+    }
 }
 ```
 
 **补测试**
 
-- 删除后列表不返回；按 id 查仍可看到 deletedAt（管理员）。
-- 审计表有 actor/action/target/时间。
-- 恢复（restore）后重新出现在列表。
-- 报表/统计排除 deleted_at 非空；迁移旧数据默认 NULL。
+- 删除后列表不返回；按 id 查仍可看到记录且 `deletedAt` 非空（现有测试已覆盖）。
+- 审计表恰好多一条，`action == "DELETE"`、`actor == "alice"`、`policyId` 正确，时间非空（现有测试覆盖主要字段）。
+- 新回归：同一个 policy 删除两次，第二次幂等返回，审计仍只有一条。
+- 其他租户的未删除记录不受影响；不存在 id 的处理策略应明确并补测试（当前参考实现 `orElseThrow` 抛 `NoSuchElementException`）。
+- 恢复（restore）、报表统一过滤、旧数据迁移默认 NULL 属于后续生产扩展，当前最小实现尚未提供这些接口，不应写成已通过的测试。
 
-> **→** 根因是物理删除且没有审计。修法是改为软删除（写 `deletedAt`），并在同一事务写入 `AuditEntry(policyId, action, actor)`；列表查询用 `deletedAt is null` 过滤，重复删除应先判断已删。
+> **→** 根因是物理删除且没有审计。修法是在 `Policy` 加 `deletedAt` 写入口、在仓储加 `findByTenantIdAndDeletedAtIsNull`，删除时写入 `deletedAt` 并在同一事务保存 `AuditEntry(id, "DELETE", actor)`；列表按未删除过滤，重复删除判断已删后直接返回。
 >
-> **EN｜** The delete is physical and leaves no trail. I switch to a soft delete (`deletedAt`) and write an `AuditEntry(policyId, action, actor)` in the same transaction; list queries filter `deletedAt is null`, and a repeat delete checks the row first.
+> **EN｜** The delete is physical and leaves no trail. I add a `deletedAt` setter to `Policy` and a `findByTenantIdAndDeletedAtIsNull` repository method, mark the row deleted, and save `AuditEntry(id, "DELETE", actor)` in the same transaction; `list` filters deleted rows, and a repeat delete returns idempotently after checking `deletedAt`.
 
 **口述（60 秒）**
 
@@ -1922,31 +2077,41 @@ public class CoursePlanner {
 **R9After.java**
 
 ```java
-public boolean canFinish(int courses, int[][] prerequisites) {
-    List<List<Integer>> graph = new ArrayList<>();
-    for (int i = 0; i < courses; i++) graph.add(new ArrayList<>());
-    int[] indegree = new int[courses];
-    for (int[] pair : prerequisites) {
-        if (pair[0] < 0 || pair[0] >= courses || pair[1] < 0 || pair[1] >= courses)
-            throw new IllegalArgumentException("course out of range");
-        graph.get(pair[1]).add(pair[0]);
-        indegree[pair[0]]++;
-    }
+package com.example.courses;
 
-    Deque<Integer> queue = new ArrayDeque<>();
-    for (int i = 0; i < courses; i++) {
-        if (indegree[i] == 0) queue.add(i);
-    }
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
 
-    int done = 0;
-    while (!queue.isEmpty()) {
-        int course = queue.poll();
-        done++;
-        for (int next : graph.get(course)) {
-            if (--indegree[next] == 0) queue.add(next);
+public class CoursePlanner {
+
+    public boolean canFinish(int courses, int[][] prerequisites) {
+        List<List<Integer>> graph = new ArrayList<>();
+        for (int i = 0; i < courses; i++) graph.add(new ArrayList<>());
+        int[] indegree = new int[courses];
+        for (int[] pair : prerequisites) {
+            if (pair[0] < 0 || pair[0] >= courses || pair[1] < 0 || pair[1] >= courses)
+                throw new IllegalArgumentException("course out of range");
+            graph.get(pair[1]).add(pair[0]);
+            indegree[pair[0]]++;
         }
+
+        Deque<Integer> queue = new ArrayDeque<>();
+        for (int i = 0; i < courses; i++) {
+            if (indegree[i] == 0) queue.add(i);
+        }
+
+        int done = 0;
+        while (!queue.isEmpty()) {
+            int course = queue.poll();
+            done++;
+            for (int next : graph.get(course)) {
+                if (--indegree[next] == 0) queue.add(next);
+            }
+        }
+        return done == courses;
     }
-    return done == courses;
 }
 ```
 
@@ -2016,22 +2181,31 @@ public class OccupancyAnalyzer {
 **R10After.java**
 
 ```java
-public int maxConcurrent(List<BadgeEvent> events) {
-    List<BadgeEvent> sorted = new ArrayList<>(events);
-    sorted.sort(Comparator.comparingInt(BadgeEvent::minute)
-            .thenComparing(e -> e.type() == BadgeEvent.Type.IN ? 0 : 1));
+package com.example.occupancy;
 
-    int current = 0;
-    int peak = 0;
-    for (BadgeEvent event : sorted) {
-        if (event.type() == BadgeEvent.Type.IN) {
-            current++;
-            peak = Math.max(peak, current);
-        } else if (current > 0) {
-            current--;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+public class OccupancyAnalyzer {
+
+    public int maxConcurrent(List<BadgeEvent> events) {
+        List<BadgeEvent> sorted = new ArrayList<>(events);
+        sorted.sort(Comparator.comparingInt(BadgeEvent::minute)
+                .thenComparing(e -> e.type() == BadgeEvent.Type.IN ? 0 : 1));
+
+        int current = 0;
+        int peak = 0;
+        for (BadgeEvent event : sorted) {
+            if (event.type() == BadgeEvent.Type.IN) {
+                current++;
+                peak = Math.max(peak, current);
+            } else if (current > 0) {
+                current--;
+            }
         }
+        return peak;
     }
-    return peak;
 }
 ```
 
@@ -2099,38 +2273,52 @@ public class Deduper {
 **R11After.java**
 
 ```java
-public Map<String, List<String>> findDuplicates(List<FileInfo> files) {
-    // 1) 按 size 粗筛：size 不同的不可能是重复
-    Map<Long, List<FileInfo>> bySize = new HashMap<>();
-    for (FileInfo file : files) {
-        bySize.computeIfAbsent(file.size(), k -> new ArrayList<>()).add(file);
-    }
+package com.example.files;
 
-    Map<String, List<String>> groups = new LinkedHashMap<>();
-    for (List<FileInfo> sameSize : bySize.values()) {
-        if (sameSize.size() < 2) continue;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
-        // 2) 只对同 size 的文件算哈希
-        Map<String, List<String>> byHash = new HashMap<>();
-        for (FileInfo file : sameSize) {
-            if (file.size() == 0) continue;   // 3) 空文件跳过：软链接省不了空间
-            String key = file.size() + ":" + sha256(file.content());
-            byHash.computeIfAbsent(key, k -> new ArrayList<>()).add(file.path());
+public class Deduper {
+
+    public Map<String, List<String>> findDuplicates(List<FileInfo> files) {
+        // 1) 按 size 粗筛：size 不同的不可能是重复
+        Map<Long, List<FileInfo>> bySize = new HashMap<>();
+        for (FileInfo file : files) {
+            bySize.computeIfAbsent(file.size(), k -> new ArrayList<>()).add(file);
         }
-        byHash.values().removeIf(paths -> paths.size() < 2);
-        groups.putAll(byHash);
-    }
-    return groups;
-}
 
-// 演示用 String；真实文件应流式读取字节再哈希
-private String sha256(String content) {
-    try {
-        byte[] digest = MessageDigest.getInstance("SHA-256")
-                .digest(content.getBytes(StandardCharsets.UTF_8));
-        return HexFormat.of().formatHex(digest);
-    } catch (Exception e) {
-        throw new IllegalStateException(e);
+        Map<String, List<String>> groups = new LinkedHashMap<>();
+        for (List<FileInfo> sameSize : bySize.values()) {
+            if (sameSize.size() < 2) continue;
+
+            // 2) 只对同 size 的文件算哈希
+            Map<String, List<String>> byHash = new HashMap<>();
+            for (FileInfo file : sameSize) {
+                if (file.size() == 0) continue;   // 3) 空文件跳过：软链接省不了空间
+                String key = file.size() + ":" + sha256(file.content());
+                byHash.computeIfAbsent(key, k -> new ArrayList<>()).add(file.path());
+            }
+            byHash.values().removeIf(paths -> paths.size() < 2);
+            groups.putAll(byHash);
+        }
+        return groups;
+    }
+
+    // 演示用 String；真实文件应流式读取字节再哈希
+    private String sha256(String content) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(content.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 }
 ```

@@ -38,4 +38,4 @@ Background and a longer walkthrough: [main notes](../../README.md) §2.11.
 
 After the suite is green, add one test that would fail if the fix were removed:
 
-- two different prefixes → no cross-talk between cached entries.
+- add `Paris`, call `search("Pa")` to warm the cache, then add `Palermo` and search `"Pa"` again → both `Paris` and `Palermo` are returned immediately. (The starter returns the stale cached `["Paris"]`; this uses a non-empty cached prefix, unlike the existing empty-prefix test.)

@@ -40,4 +40,4 @@ Background and a longer walkthrough: [main notes](../../README.md) §2.10.
 
 After the suite is green, add one test that would fail if the fix were removed:
 
-- two concurrent exits for the same employee → only one returns `true`.
+- for an employee already inside, reuse the package-private constructor with a mutable map whose `get` waits on a `CyclicBarrier` (the same technique as the existing enter test), then have two threads call `exit` concurrently → exactly one returns `true` and `isInside` is `false`. A barrier only before calling `exit` is not enough to guarantee exposing the old check-then-act race.
