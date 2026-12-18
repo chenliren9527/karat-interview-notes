@@ -9,9 +9,9 @@
 > 练“读现有代码、debug、在已有代码库上加功能、讲清取舍”。
 
 - **适用场景**：仅 Backend GCB5（Mid-level）
-- **内容构成**：S1–S12 广度主题 12 个 · S-V1–S-V8 设计变形追问 8 道 · R1–R11 修 bug/补功能案例 11 个 · F1–F2 从正常基线出发的功能扩展练习 2 个 · V1–V5 Coding 变形题 5 道
+- **内容构成**：S1–S12 广度主题 12 个 · S-V1–S-V8 变形追问 + S-X1–S-X8 跨专题速问 · R1–R11 修 bug/补功能案例 · F1–F2 正常基线加功能 · V1–V6 Coding 变形题 · M1–M3 三套 50 分钟整场模拟 · 6 张白板图 + 一页 Java 速查
 - **参考语言**：Java 示例为主，少量 Python 对照。截图强调 *preferred programming language* 且评估 *language-agnostic*，请使用自己最熟练且被允许的语言
-- **版本 / 日期**：v3.5 · 2026 年 12 月
+- **版本 / 日期**：v3.6 · 2026 年 12 月
 
 > **当前口径（来自本次截图）**：岗位行为 Engineering / Backend / GCB5（Mid-level）。评估由 20 分钟 System Design – Breadth（40%）和 30 分钟 Real-World Backend Coding（60%）组成。GCB5 的系统设计聚焦**一组相对独立的主题**；编码环节要求在已有代码库上 **debug + 添加功能**，语言无关。本仓库仅覆盖 GCB5，不包含其他岗位级别的内容。
 >
@@ -22,10 +22,10 @@
 # 使用说明
 
 - **系统版（GCB5 主线）**
-  - 内容：S1–S12 全量 + S-V1–S-V8 变形追问 + R1–R11 全量 + F1–F2 功能扩展 + V1–V5 Coding 变形题 + 基础速查 + 可填写自我介绍模板 + 附录截图
+  - 内容：S1–S12 全量 + S-V1–S-V8 + S-X1–S-X8 + R1–R11 全量 + F1–F2 + V1–V6 + M1–M3 整场模拟 + 白板图 + Java 速查 + 可填写模板 + 附录截图
   - 适合：还有 1–2 周，想系统准备
 - **冲刺版（时间不足时的优先级建议）**
-  - 内容：S1–S8 + R1–R4 + F1、F2（时间不足先保 F1）+ V1–V4；S-V1–S-V8 只做口头抽查；有富余再补 S9–S12、R5–R11、V5
+  - 内容：S1–S8 + R1–R4 + F1、F2（先保 F1）+ V1–V4 + M1/M2 至少一套整场 + 白板图口述；S-V、S-X、V5、V6 做口头抽查；有富余补 S9–S12、R5–R11、M3
   - 适合：3–5 天内面试，先保高频
   - 注意：这是复习排序，**不是截图确认的题目范围**
 
@@ -33,10 +33,10 @@
   - 内容：20/30、40/60、常见观察点、备考计划
   - 解决什么：先知道考什么
 - **第 1 章 S 类**
-  - 内容：System Design Breadth：12 个独立主题 + 4 套 5 分钟模拟 + S-V1–S-V8 变形追问
+  - 内容：System Design Breadth：12 个独立主题 + 4 套 5 分钟模拟 + S-V1–S-V8 变形追问 + S-X1–S-X8 跨专题速问
   - 解决什么：40% 的广度题，3–4 分钟一题
 - **第 2 章 R 类**
-  - 内容：Real-World Coding：5 步流程 + R1–R11 修 bug/补功能案例 + F1–F2 正常基线加功能 + V1–V5 变形题
+  - 内容：Real-World Coding：5 步流程 + R1–R11 修 bug/补功能案例 + F1–F2 正常基线加功能 + V1–V6 变形题
   - 解决什么：60% 的读码、调试、加功能
 - **第 3 章**
   - 内容：A/B/C 算法题速查 + 复杂度表
@@ -44,6 +44,9 @@
 - **第 4 章**
   - 内容：可填写的自我介绍/行为面模板、20+30 时间、英文模板、checklist
   - 解决什么：开场与收尾
+- **第 5 章**
+  - 内容：M1–M3 三套 50 分钟同项目连做模拟 + 盲练/复盘/口述 + 六张白板图 + Java 一页易错速查
+  - 解决什么：把题目转成限时输出，考前查漏
 - **附录**
   - 内容：原始题目截图（仅重构版）
   - 解决什么：核对原始措辞
@@ -56,13 +59,15 @@
 - S 类（第 1 章）：每题记 5 个关键词 + 1 个 tradeoff，能讲 3–4 分钟；不要背长答案。
 - S 类变形（§1.15）：每天随机抽 1–2 道 S-V1–S-V8，先 3 分钟口述再看中文要点和中英文口述；练的是条件变化后的推理，不是背新答案。
 - R 类（第 2 章）：先遮住“最小修改/参考实现”自己改，再对照 diff；`problems/` 有 11 个先红后绿的修 bug/补功能项目，以及 2 个基线全绿、等你加功能的 F1、F2。**所有 Coding 题的参考答案都已同步在本章对应小节**：R1–R11 见 §2.6–§2.16，含根因、修复代码/代码片段、测试建议与中英文口述；F1–F2 见 §2.19–§2.20，含完整参考方法、完整验收测试文件与中英文口述。
-- Coding 变形（V1–V5）：完成父题后再做同节变形题——V1 附在 §2.7，V2 附在 §2.11，V3 附在 §2.12，V4 附在 §2.19，V5 附在 §2.20。它们均为自编迁移练习，不是原始面经题；答案同样包含参考实现、完整验收测试和中英文口述。
+- Coding 变形（V1–V6）：完成父题后再做同节变形题——V1 在 §2.7，V2 在 §2.11，V3/V6 在 §2.12，V4 在 §2.19，V5 在 §2.20。均为自编迁移练习；答案有参考实现、完整验收测试和中英文口述。
+- 整场模拟（§5.1–§5.2）：M1 R2→V1、M2 R6→V2、M3 R7→V3/V6，每套 20 分钟设计 + 30 分钟编码，同一项目先修 bug 再做新功能；先盲练后对答案。
+- 考前速查：§5.3 用 S-X1–S-X8 做跨专题口述；§5.4 只看六张简单白板图；§5.5 Java 速查只考前回顾，不挤占限时编码。
 - 第 3 章：算法每天 20 分钟保温，不刷 hard DP。
 - 第 4 章：用真实经历填写自我介绍与 STAR 模板、补测试、出声演练。
 
-**结构**：0 考试形式与口径 · 1 S 类 12 题 + S-V1–S-V8 变形追问 · 2 R 类 11 例 + F1–F2 功能扩展 + V1–V5 变形题 · 3 算法速查 · 4 实战与行为面 · 附录截图。
+**结构**：0 考试形式与口径 · 1 S 类 12 题 + S-V/S-X 追问 · 2 R 类 11 例 + F1–F2 + V1–V6 · 3 算法速查 · 4 实战与行为面 · 5 整场模拟/白板图/Java 速查 · 附录截图。
 
-注：非官方资料，仅供个人备考；正文代码为节选，完整可运行版本见 `problems/`。R1–R11、F1–F2、V1–V5 与 S-V1–S-V8 都是据此整理或自编的练习，不代表正式考试原题。
+注：非官方资料，仅供个人备考；正文代码为节选，完整可运行版本见 `problems/`。R1–R11、F1–F2、V1–V6、S-V/S-X 追问、M1–M3、图示与速查均为据此整理或自编的练习，不代表正式考试原题或官方评分。
 
 ---
 
@@ -132,21 +137,21 @@
 
 - **14 天**
   - 路线：GCB5 系统版
-  - 每天做什么：S1–S12 每天 2 题 + R1–R11 每天 1 例 + 完成 F1、F2 功能扩展 + V1–V5 隔天 1 道变形 + S-V1–S-V8 每天口述 2 道 + 30 分钟算法保温
+  - 每天做什么：S1–S12 每天 2 题 + R1–R11 每天 1 例 + F1、F2 + V1–V6 + S-V/S-X 每天口述 2 道 + M1–M3 各完成 1 遍 + 白板图/Java 速查按需回看 + 算法保温
 - **7 天**
   - 路线：GCB5 压缩版
-  - 每天做什么：S1–S8 每天 2 题 + R1–R4 每天 1 例 + F1、F2 至少各限时完成 1 遍 + V1–V4 各完成 1 遍 + S-V1–S-V8 每天口述 2 道 + 2 次模拟
+  - 每天做什么：S1–S8 每天 2 题 + R1–R4 每天 1 例 + F1、F2 各 1 遍 + V1–V4 + S-V/S-X 每天口述 2 道 + M1、M2 整场模拟，M3 有余力做 + 白板图口述
 - **3 天**
   - 路线：冲刺版
-  - 每天做什么：S1–S8 速记 + R1–R4 手写 + F1、F2 口述设计并各实现核心规则 + S-V1–S-V8 与 V1–V4 只口述思路不新开项目 + 用真实经历演练自我介绍 + 1 次模拟
+  - 每天做什么：S1–S8 速记 + R1–R4 手写 + F1、F2 口述核心规则 + S-V/S-X 与 V1–V4 只口述不新开项目 + 至少 M1 或 M2 一套整场盲练 + 六张白板图过一遍 + Java 速查考前 15 分钟 + 真实自我介绍
 
 > 上表的取舍只是按剩余时间排优先级；当前截图并未限定只考 S1–S8 或 R1–R4。
 
 ## 0.4  内容索引
 
-S = System Design，R = Real-World Coding，F = 自编功能扩展，V = 自编变形题；A/B/C 是原有算法题，已降为第 3 章速查。R1–R11、F1–F2、V1–V5、S-V1–S-V8 都是练习，不是官方公布的原题。
+S = System Design，R = Real-World Coding，F = 自编功能扩展，V = 自编变形题，M = 自编整场模拟，X = 跨专题速问；A/B/C 是原有算法题，已降为第 3 章速查。所有自编内容都不是官方公布的原题。
 
-*清单 0-4  v3.5 内容索引*
+*清单 0-4  v3.6 内容索引*
 
 - **S1** — 题目：API design & idempotency · 类型：设计 · 核心考点：REST、分页、幂等键、错误模型 · 小节：1.2
 - **S2** — 题目：DB schema & index · 类型：设计 · 核心考点：复合索引、N+1、EXPLAIN · 小节：1.3
@@ -168,6 +173,14 @@ S = System Design，R = Real-World Coding，F = 自编功能扩展，V = 自编�
 - **S-V6** — 题目：多网关实例共享每用户限流配额 · 类型：设计变形 · 核心考点：Redis 原子脚本、时钟、滑窗、失败策略 · 小节：1.15
 - **S-V7** — 题目：JWT 未过期但用户登出或令牌被盗 · 类型：设计变形 · 核心考点：短 TTL、refresh 轮换、jti/version 撤销取舍 · 小节：1.15
 - **S-V8** — 题目：老版本仍在运行时安全改名并改类型 · 类型：设计变形 · 核心考点：expand-contract、双写、批量回填、切读与回滚 · 小节：1.15
+- **S-X1** — 题目：负载均衡 · 类型：跨专题速问 · 核心考点：四/七层、健康检查、无状态会话、LB 冗余 · §5.3
+- **S-X2** — 题目：读写副本 · 类型：跨专题速问 · 核心考点：主写从读、复制 lag、读己之写、故障转移 · §5.3
+- **S-X3** — 题目：SQL vs NoSQL 选型 · 类型：跨专题速问 · 核心考点：访问模式、事务、一致性、运维成本 · §5.3
+- **S-X4** — 题目：分片 · 类型：跨专题速问 · 核心考点：分片键、热点、跨片查询、再平衡 · §5.3
+- **S-X5** — 题目：并发控制 · 类型：跨专题速问 · 核心考点：条件更新、乐观/悲观锁、幂等 · §5.3
+- **S-X6** — 题目：高可用 · 类型：跨专题速问 · 核心考点：RTO/RPO、消除单点、选主、备份恢复演练、降级 · §5.3
+- **S-X7** — 题目：文件上传 · 类型：跨专题速问 · 核心考点：预签名直传、分片续传、校验、扫描、孤儿清理 · §5.3
+- **S-X8** — 题目：Webhook · 类型：跨专题速问 · 核心考点：outbox、签名防重放、至少一次幂等、重试/DLQ、SSRF · §5.3
 - **R1** — 题目：重复扣款 / 幂等 · 类型：编码 · **修 bug（幂等）** · 核心考点：唯一键、重试、并发 · 小节：2.6
 - **R2** — 题目：交易 API：均值 · 类型：编码 · **修 bug（聚合范围）** · 核心考点：聚合、边界 · 小节：2.7
 - **R3** — 题目：N+1 / 索引 · 类型：编码 · **修 bug（查询性能）** · 核心考点：批量查询、EXPLAIN · 小节：2.8
@@ -186,6 +199,12 @@ S = System Design，R = Real-World Coding，F = 自编功能扩展，V = 自编�
 - **V3** — 题目：R7 变形 · 异常分类矩阵 · 类型：**Coding 验证变形（自编）** · 核心考点：瞬态/业务/未知异常、总尝试次数、原异常传播 · 父题 §2.12 的 V3 小节
 - **V4** — 题目：F1 变形 · 并发退款不超退 · 类型：**Coding 变形（自编）** · 核心考点：临界区、并发幂等、不超退、可见性 · 父题 §2.19 的 V4 小节
 - **V5** — 题目：F2 选练变形 · 价格升序 + SKU 复合游标 · 类型：**Coding 变形（自编，选练）** · 核心考点：多键排序、复合游标、同价跨页、过滤/校验复用 · 父题 §2.20 的 V5 小节
+- **V6** — 题目：R7 变形 · 可配置重试次数 · 类型：**Coding 功能扩展变形（自编）** · 核心考点：重试预算上限校验、旧构造器兼容、异常分类矩阵 · 父题 §2.12 的 V6 小节；M3 第二阶段
+- **M1** — 题目：交易均值 R2 → V1 · 类型：**50 分钟整场模拟（自编）** · 核心考点：先修聚合 bug，再加仅成功交易口径 · §5.1–§5.2
+- **M2** — 题目：城市补全 R6 → V2 · 类型：**50 分钟整场模拟（自编）** · 核心考点：先修缓存失效，再加幂等新增/删除/校验 · §5.1–§5.2
+- **M3** — 题目：报价重试 R7 → V3/V6 · 类型：**50 分钟整场模拟（自编）** · 核心考点：先修异常分类，再加可配置总尝试次数 · §5.1–§5.2
+- **B1–B6** — 六张白板图：REST 服务、缓存、消息队列、主从复制、分布式限流、支付幂等 · §5.4
+- **Java 速查** — 金额、Stream、集合、并发容器、日期、异常、JUnit、测试替身、Spring 事务、HTTP 状态码 · §5.5
 
 ---
 
@@ -2373,6 +2392,180 @@ class R7VariantAcceptanceTest {
 >
 > **EN**: V3 verifies the retry boundary with an exception matrix. A persistent transient failure is attempted exactly three times and still propagates as `TransientException`; transient failures on attempts one and two followed by success return the quote. A business failure is rethrown as the same instance immediately, and another checked exception such as `IOException` is wrapped in `IllegalStateException` with its cause after one call. The cap is three total attempts, and the broad catch must not send unknown failures into another iteration. These tests do not claim that a circuit breaker is implemented.
 
+### V6 变形题：可配置重试次数（自编，M3 第二阶段）
+
+**题目（在 R7 正确分类重试、V3 异常矩阵通过之后）**：把总尝试次数从写死的 3 改成可配置，同时保持旧调用兼容。新增 `public QuoteService(PricingClient client, int maxAttempts)`：`maxAttempts < 1` 时构造器立即抛 `IllegalArgumentException`。保留 `public QuoteService(PricingClient client)`，默认仍为 3 次。仍然只重试 `TransientException`，其他异常一次都不能多试。
+
+**完整参考实现（替换 `QuoteService.java`；旧单参数构造器保留）**
+
+```java
+package com.example.pricing;
+
+public class QuoteService {
+
+    private static final int DEFAULT_MAX_ATTEMPTS = 3;
+
+    private final PricingClient client;
+    private final int maxAttempts;
+
+    public QuoteService(PricingClient client) {
+        this(client, DEFAULT_MAX_ATTEMPTS);
+    }
+
+    public QuoteService(PricingClient client, int maxAttempts) {
+        if (maxAttempts < 1) {
+            throw new IllegalArgumentException("maxAttempts must be at least 1");
+        }
+        this.client = client;
+        this.maxAttempts = maxAttempts;
+    }
+
+    public Quote fetchQuote(String id) {
+        RuntimeException last = null;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                return client.get(id);
+            } catch (BusinessException e) {
+                throw e;                    // 业务错误不重试
+            } catch (TransientException e) {
+                last = e;                   // 只有瞬态错误消耗剩余尝试次数
+            } catch (Exception e) {
+                throw new IllegalStateException("Non-retryable failure", e);
+            }
+        }
+        throw last;
+    }
+}
+```
+
+**调用次数矩阵（N = `maxAttempts`，必须 ≥ 1）**
+
+| 下游行为 | N=1 | N=3 | N=5 | 最终结果 |
+|---|---:|---:|---:|---|
+| 每次都抛 `TransientException` | 1 次 | 3 次 | 5 次 | 抛出最后一次的 `TransientException` |
+| 前 N−1 次瞬态失败，第 N 次成功 | 1 次 | 3 次 | 5 次 | 返回报价，成功后不再调用 |
+| 第一次就成功 | 1 次 | 1 次 | 1 次 | 返回报价 |
+| 抛 `BusinessException` | 1 次 | 1 次 | 1 次 | 原异常实例立即抛出 |
+| 抛 `IOException` 等非瞬态异常 | 1 次 | 1 次 | 1 次 | 立即包装为带 cause 的 `IllegalStateException` |
+
+**完整验收测试**（`src/test/java/com/example/pricing/R7ConfigurableAttemptsTest.java`，原 `QuoteServiceTest` 保留）：
+
+```java
+package com.example.pricing;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class R7ConfigurableAttemptsTest {
+
+    @Test
+    void rejectsNonPositiveMaxAttempts() {
+        assertThatThrownBy(() -> new QuoteService(id -> null, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("maxAttempts");
+        assertThatThrownBy(() -> new QuoteService(id -> null, -1))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void oldSingleArgumentConstructorDefaultsToThreeAttempts() {
+        AtomicInteger calls = new AtomicInteger();
+        QuoteService service = new QuoteService(id -> {
+            calls.incrementAndGet();
+            throw new TransientException("timeout");
+        });
+
+        assertThatThrownBy(() -> service.fetchQuote("q1"))
+                .isInstanceOf(TransientException.class)
+                .hasMessage("timeout");
+        assertThat(calls.get()).isEqualTo(3);
+    }
+
+    @Test
+    void persistentTransientFailureUsesExactlyConfiguredBudget() {
+        for (int maxAttempts : new int[]{1, 3, 5}) {
+            AtomicInteger calls = new AtomicInteger();
+            QuoteService service = new QuoteService(id -> {
+                calls.incrementAndGet();
+                throw new TransientException("timeout-" + id);
+            }, maxAttempts);
+
+            assertThatThrownBy(() -> service.fetchQuote("q1"))
+                    .isInstanceOf(TransientException.class)
+                    .hasMessage("timeout-q1");
+            assertThat(calls.get()).as("maxAttempts=%s", maxAttempts).isEqualTo(maxAttempts);
+        }
+    }
+
+    @Test
+    void recoversOnFinalAllowedAttemptWithoutExtraCall() {
+        int maxAttempts = 5;
+        AtomicInteger calls = new AtomicInteger();
+        QuoteService service = new QuoteService(id -> {
+            if (calls.incrementAndGet() < maxAttempts) {
+                throw new TransientException("still unavailable");
+            }
+            return new Quote(id, new BigDecimal("42.00"));
+        }, maxAttempts);
+
+        Quote quote = service.fetchQuote("q1");
+
+        assertThat(quote.price()).isEqualByComparingTo("42.00");
+        assertThat(calls.get()).isEqualTo(5);
+    }
+
+    @Test
+    void nonRetryableFailuresIgnoreLargeBudget() {
+        AtomicInteger businessCalls = new AtomicInteger();
+        BusinessException business = new BusinessException("unknown product");
+        QuoteService businessService = new QuoteService(id -> {
+            businessCalls.incrementAndGet();
+            throw business;
+        }, 10);
+        assertThatThrownBy(() -> businessService.fetchQuote("q1")).isSameAs(business);
+        assertThat(businessCalls.get()).isEqualTo(1);
+
+        AtomicInteger checkedCalls = new AtomicInteger();
+        QuoteService checkedService = new QuoteService(id -> {
+            checkedCalls.incrementAndGet();
+            throw new IOException("bad payload");
+        }, 10);
+        assertThatThrownBy(() -> checkedService.fetchQuote("q1"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Non-retryable failure")
+                .hasCauseInstanceOf(IOException.class)
+                .hasRootCauseMessage("bad payload");
+        assertThat(checkedCalls.get()).isEqualTo(1);
+    }
+
+    @Test
+    void immediateSuccessMakesExactlyOneCall() {
+        AtomicInteger calls = new AtomicInteger();
+        QuoteService service = new QuoteService(id -> {
+            calls.incrementAndGet();
+            return new Quote(id, new BigDecimal("7.50"));
+        }, 5);
+
+        assertThat(service.fetchQuote("q1").price()).isEqualByComparingTo("7.50");
+        assertThat(calls.get()).isEqualTo(1);
+    }
+}
+```
+
+**边界与兼容性**：旧构造器只是委托给新构造器，不改变调用方源码或二进制签名；`maxAttempts=1` 表示不允许重试但仍会执行首次调用，所以循环后 `last` 必非空。非法上限在构造阶段失败，不会偷偷变成默认值或 0 次静默返回。生产化若要动态调整，应把配置作为显式依赖并在启动时校验，避免运行中随意变更造成不可预测流量。
+
+**口述（60 秒）**
+
+> **中**：V6 把重试次数变成依赖。旧单参数构造器委托新构造器并默认 3 次，保持兼容；新构造器先校验 `maxAttempts >= 1`，否则立即抛参数异常。`fetchQuote` 的循环上界改为实例字段 `maxAttempts`，仍然只让瞬态异常消耗次数：持续瞬态失败恰好调用 N 次并抛最后一次原异常，第 N 次成功就立即返回；业务异常原样立即抛，其他受检异常只调用一次并带 cause 包装，不受大预算影响。测试覆盖非法配置、默认值、1/3/5 次、最后一次恢复和一次成功。取舍是实例持有配置、每实例固定预算，动态变更留作生产扩展。
+>
+> **EN**: V6 makes the retry budget an explicit dependency. The old single-argument constructor delegates to the new one with a default of three, preserving compatibility; the new constructor rejects `maxAttempts < 1` with `IllegalArgumentException`. `fetchQuote` loops up to the instance field, and only transient failures consume attempts: a persistent transient failure makes exactly N calls and propagates the last original exception, while success on attempt N returns immediately. Business failures are rethrown unchanged, and other checked exceptions are wrapped with their cause after one call even with a large budget. Tests cover invalid values, the default, budgets 1/3/5, recovery on the final attempt and immediate success. The instance holds a fixed budget; dynamic configuration is a production follow-up.
+
 ## 2.13  R8  审计日志 / 软删除（Audit log / soft delete）· 功能补齐
 
 保单删除是物理删除，审计和监管要求保留记录；同时列表/报表不能把已删除数据算进去。
@@ -2857,15 +3050,16 @@ The root cause is treating size as identity, but size is only necessary, not suf
 - **错误**：4xx/5xx 语义、错误码、日志、traceId
 - **兼容**：老客户端、老数据、迁移/回滚、feature flag
 
-## 2.18  一套 30 分钟模拟
+## 2.18  单项目 30 分钟盲练（M1–M3 的第一阶段）
 
-用 R1 + R2 组合练：先修重复扣款，再给交易列表加分页/过滤。限时 30 分钟，最后 3 分钟口述。
+原来的 R1+R2 跨项目练习不再作为主模拟：真实编码更强调**在同一个已有代码库先修 bug，再继续加功能**。单练时从 R2、R6、R7 中任选一个，按“盲练模式”完成第一阶段；三套连续 20 + 30 分钟整场模拟见 **§5.1**。
 
-- 0–5 min：读代码、跑测试，指出哪个 case 失败。
-- 5–12 min：修 R1 的幂等，补并发测试。
-- 12–22 min：修 R2 平均值分母；有余力再聊分页思路。
-- 22–27 min：补边界测试，跑全量。
-- 27–30 min：口述 diff、tradeoff、如果上线怎么灰度。
+- **盲练规则**：先只读项目 README/故障现象和 main 代码，不看已有失败测试的断言、不看根 README 答案；自己复现并写一条 failing test，再运行原测试。
+- **0–4 min**：读入口、数据模型和依赖，口述可能根因，写出复现测试。
+- **4–14 min**：最小修复，运行原有测试；确认没有破坏已有成功路径。
+- **14–22 min**：口述如果需要继续扩展现有项目，接口/数据/旧测试会受什么影响；在完整模拟里此时才揭晓第二阶段新需求。
+- **22–28 min**：补边界/回归测试并跑全量。
+- **28–30 min**：口述根因、diff、取舍与验证；完整三阶段评分见 §5.2。
 
 ## 2.19  功能扩展练习：F1 支付账本部分退款
 
@@ -4000,13 +4194,13 @@ int lowerBound(String key) {
 *清单 4-4  考前清单*
 
 - **考前 7 天**
-  - 任务：S1–S8 + R1–R4 各过一遍 + F1、F2 至少各完整做 1 遍（时间紧先保 F1）+ V1–V4 各限时变形 1 遍 + S-V1–S-V8 每天口述 2 道
-  - 完成标准：每题能 3 分钟说清；每个案例能写出最小 diff；F1、F2 能在旧测试全绿的前提下实现新功能；V1–V4 能口述相对父题的改动与验证
+  - 任务：S1–S8 + R1–R4 各过一遍 + F1、F2 各完整做 1 遍 + V1–V4 限时各 1 遍 + M1、M2 至少各完成 1 套 50 分钟盲练；M3/V6 有余力限时，否则口述；S-V/S-X 每天口头抽查 2 道
+  - 完成标准：每题能 3 分钟说清；F1/F2 能保持旧测试绿再加功能；V1–V4 能口述改动与验证；整场能按 20 + 30 分钟时间盒完成并复盘
 - **考前 3 天**
-  - 任务：S9–S12 + R5–R8 速记；回看 F1 的幂等/金额边界、F2 的游标/过滤边界、V4 的并发临界区与 V5 的复合游标（V5 只口述）；抽 S-V1–S-V8；1 次 30 分钟模拟
-  - 完成标准：模拟中不静默、主动测试、能答追问；能区别“修 bug”和“加功能”的验证思路；条件变化后能重新推理而不是照背原题
+  - 任务：S9–S12 + R5–R8 速记；回看 F1/F2、V4 并发、V5 复合游标、V6 调用次数表（V5/V6 时间不够只口述）；完成 M3 或再做一套 M1/M2；六张白板图遮图重画并说 3 分钟；抽 S-V/S-X
+  - 完成标准：模拟中不静默、主动测试、能答追问；能区别“修 bug”和“加功能”的验证思路；白板图 4–6 个框能讲主路径、失败路径和取舍
 - **考前一天**
-  - 任务：用真实履历填好自我介绍并录音；看边界清单；确认设备/网络
+  - 任务：用真实履历填好自我介绍并录音；§5.5 Java 速查只看 15 分钟；看边界清单；确认设备/网络
   - 完成标准：60 秒内讲完；网络/摄像头正常
 - **当天**
   - 任务：只看自我介绍、英文短句、易错点
@@ -4096,6 +4290,335 @@ int lowerBound(String key) {
 - 25–30 min：讲 diff 和取舍——“the trade-off is A vs B; I picked A; the risk is …; I would verify with ….”
 
 **自评（5 项）**：卡顿 >5 秒？说过 “I don’t know” 就停？没说取舍？没给验证方式？测试没覆盖旧实现？——占两项以上，重录。
+
+---
+
+# 第 5 章  整场模拟与考前速查
+
+本章是自编训练材料，不是官方评分标准。目标是在最后一周把已有知识用于限时输出：**同一项目先修 bug，再在旧测试保护下加功能**；白板图和 Java 速查只做辅助，不扩成新课程。
+
+## 5.1  M1–M3：三套 50 分钟整场模拟（20 min 设计 + 30 min 编码）
+
+### 盲练模式（每套共用）
+
+1. 准备：关闭根 README 答案和你自己的笔记；保留计时器、IDE、终端。把下面的题面抄到空白文档。
+2. 设计轮先不看答题要点：每道白板题只写关键词/画图，**3–5 分钟出声讲**并录音；不会时先说能工作的简单方案和权衡，不沉默。
+3. Coding 轮先只看故障单、项目 main 代码和入口，**先不看已有失败测试的具体断言**；根据现象自己写 failing test 复现，再运行原测试。
+4. 第一阶段限时完成修复并回归；到第二阶段才揭晓“新增功能”验收，在原项目继续改，不新建项目、不删旧测试。
+5. 50 分钟到就停笔，按 §5.2 自评；先复盘失分点，再自由补完。M1/M2 第二阶段分别是 V1/V2，M3 第二阶段是 V6（含 V3 异常矩阵）。
+
+### 时间安排（每套 50 分钟）
+
+| 阶段 | 时长 | 做完的标志 |
+|---|---:|---|
+| System Design 白板口述 | 20 min | 4 题，每题约 5 分钟；每题有结构、一个瓶颈/tradeoff、能答一个追问 |
+| Coding：读码/复现 | 0–5 min | 口述故障现象、根因假设，并写出能失败的复现测试 |
+| Coding：第一阶段修 bug | 5–15 min | 原测试全绿；已有成功路径无回归；说明最小 diff |
+| Coding：第二阶段加功能 | 15–26 min | 旧构造器/旧 API 仍兼容；新验收测试与边界通过 |
+| Coding：回归与口述 | 26–30 min | 全量绿；中文 30–60 秒说清根因、改动、验证与取舍 |
+
+### M1：交易均值 → 仅统计成功交易
+
+**20 分钟设计白板题**
+
+1. 为“查询某客户账户概览交易均值”设计 REST endpoint：路径、方法、鉴权租户、成功/错误响应怎么定？
+2. `txn` 表要支持 `WHERE customer_id=? AND status=? ORDER BY created_at DESC LIMIT 20`，复合索引怎么排？为何 `status` 不适合单独做索引？
+3. 账户概览 QPS 很高但交易很少变化，是否加缓存？写新交易后怎样控制旧缓存时间？
+4. 同一只读 API 被合作方频繁调用，如何按 API key 限流？返回什么状态码与重试提示？
+
+**30 分钟 Coding（`problems/r2-transactions-average`）**
+
+- **第一阶段故障单**：A 客户三笔成功交易 10/20/15，B 客户一笔 5，查询 A 的均值期望 `15.00`，实际得到 `12.50`；复现并修复原 R2。答案见 §2.7 R2。
+- **第二阶段新需求（15 min 后揭晓）**：业务确认均值只统计该客户 `COMPLETED` 交易，分母也只算成功笔数；只有 `FAILED` 或缺记录返回 `0`；`list()` 与两位小数 `HALF_UP` 不变。按 V1 验收，参考实现与完整测试见 §2.7 **V1**。
+- **第二阶段验收要点**：A 的 `10 COMPLETED + 20 COMPLETED + 91 FAILED` 均值 `15.00` 不是 `40.33`；B 只有失败返回 `0`；其他客户失败不影响 C 的成功均值；原两条测试继续绿。
+- **限时提醒**：第二阶段先写测试再改 Repository 派生查询，别只把全表结果在内存里过滤后继续 `findAll()`。
+
+### M2：城市补全缓存 → 幂等新增、删除城市
+
+**20 分钟设计白板题**
+
+1. 为地址表单设计前缀自动补全 API：请求参数、返回条数、排序、空结果和超时兜底怎么定？
+2. 城市列表读多写少，本地缓存与 Redis 如何取舍？更新城市后怎样避免旧前缀结果一直命中？
+3. 搜索流量增长十倍，读副本能否解决？用户刚更新城市后立即搜索却读到旧副本，怎么处理？
+4. 若改成 Elasticsearch/搜索服务做前缀补全，与内存前缀搜索相比新增哪些运维与一致性成本？
+
+**30 分钟 Coding（`problems/r6-city-autocomplete`）**
+
+- **第一阶段故障单**：新增 `Berlin` 后立刻 `search("Ber")` 仍返回空；复现并修复原 R6。答案见 §2.11 R6。
+- **第二阶段新需求（揭晓）**：重复 `addCity` 不产生重复结果；新增 `boolean removeCity(String city)`，存在删除返回 `true`，不存在返回 `false`；新增、删除、删后重加立即反映；`addCity`/`removeCity` 对 null/空白抛 `IllegalArgumentException` 且不改状态；查询结果仍不可改。按 V2 验收，参考实现/完整测试见 §2.11 **V2**。
+- **第二阶段验收要点**：连续两次加 `Berlin` 只出现一次；热缓存 `Pa → [Paris, Palermo]` 后删除 Paris 只剩 Palermo；删不存在城市返回 false 且不破坏缓存；非法写不改状态。
+- **限时提醒**：校验必须在变更之前；`LinkedHashSet` 可同时保证去重和插入顺序，不能因重复新增误清或漏清缓存。
+
+### M3：报价重试 → 可配置重试次数（V6）
+
+**20 分钟设计白板题**
+
+1. 报价服务调用下游超时：哪些错误可重试？为什么写操作不能盲目重试？幂等键放在哪一层？
+2. 重试次数、超时、指数退避+jitter、熔断器如何配合？下游持续失败时怎样避免重试风暴？
+3. 需要观测重试效果时，记录哪些指标和日志？如何区分“重试后成功”和“首次成功”的延迟？
+4. 重试预算改为可配置后，如何做配置校验、灰度与动态调整？错误配置如何防止放大流量？
+
+**30 分钟 Coding（`problems/r7-pricing-retries`）**
+
+- **第一阶段故障单**：下游对非法商品抛 `BusinessException`，测试期望只调用一次，实际报价服务调用三次并最终包装成 `IllegalStateException`；复现、修复异常分类，并确认其它非瞬态异常也不重试。参考见 §2.12 R7After；用 §2.12 V3 的异常矩阵验证。
+- **第二阶段新需求（揭晓）**：新增 `QuoteService(PricingClient client, int maxAttempts)`；`maxAttempts < 1` 在构造器抛 `IllegalArgumentException`；旧单参数构造器继续可用并默认 3 次；仅 `TransientException` 消耗次数，持续瞬态失败恰好调用 N 次并保留原类型；业务/其他非瞬态异常始终只 1 次；成功立即返回。按 §2.12 **V6** 验收。
+- **M3 预期调用次数**：持续瞬态失败在 N=1/3/5 时分别调用 `1/3/5` 次；前 N−1 次瞬态失败、第 N 次成功也是 `1/3/5` 次且返回报价；首次成功、`BusinessException`、`IOException` 等其他异常无论 N 多大都只调用 `1` 次。
+- **限时提醒**：是“总尝试 N 次”不是“首次 + N 次重试”；`maxAttempts=1` 仍会调用首次；不能把非法配置静默回退到 3。
+
+## 5.2  M1–M3 参考思路、验收复盘与口述
+
+### M1 复盘
+
+- **复现思路**：先读 `TransactionService.averagePerCustomer`，发现调用 `findAll()`；写测试固定 A=15.00，同时加 B 让全表均值不等于 A 的均值。第二阶段再补含 `FAILED` 的用例，避免只把旧分母改对。
+- **验收清单**：原成功用例 + 只统计该客户 + 只统计 `COMPLETED` + 空客户/只有失败返回 0 + `list()` 仍返回全部 + 两位小数 `HALF_UP`。
+- **常见错误**：第一阶段只把分母改成该客户全部交易却仍用全表金额；第二阶段只过滤分子不过滤分母；将无交易返回 null；为统计失败交易把原 `list()` 改坏；业务口径未写测试。
+- **追问**：如果允许按多个状态统计，接口如何设计而不是写死？数据量大时索引和聚合查询怎么选？
+
+> **English oral — M1**：“I reproduced the average bug by comparing customer A's expected 15.00 with the global 12.50. The service called `findAll`, so I queried by customer and kept the original list endpoint unchanged. Then the new requirement narrowed the rule to `COMPLETED` transactions only. I moved both numerator and denominator to a customer-and-status query, returned zero with no completed rows, kept two-decimal HALF_UP rounding, and added tests with a large failed transaction to prove it is excluded. The trade-off is a more specific query and possible composite index for a clear, tested business definition.”
+
+### M2 复盘
+
+- **复现思路**：`CityAutocomplete.search` 命中 `HashMap` 缓存后 `addCity` 只改源列表不清缓存。测试先预热 `Ber` 为空，再加 Berlin 仍为空；第二阶段用已有 Paris 的非空前缀预热，再新增/删除/重加检验每条写路径。
+- **验收清单**：原搜索与新城市可见通过；重复新增不重复；删除存在 true、不存在 false；相关前缀立即更新；非法输入异常且无副作用；返回列表不可改。
+- **常见错误**：新增/删除后忘记 clear；先清缓存后校验导致非法输入也清空；用 `HashSet` 后返回顺序不稳定而破坏 API 顺序预期；`remove` 删除失败仍清缓存；把单线程 `HashMap` 当线程安全。
+- **追问**：并发写/读怎么保护？有界缓存与 TTL 怎么加？如果只清受影响前缀，如何证明没有漏清？
+
+> **English oral — M2**：“The stale result came from caching prefix lookups without invalidating on writes. I first fixed the existing cache path, then extended it to idempotent adds and `removeCity`. The source is a `LinkedHashSet`, so duplicates are ignored and order is stable. Validation happens before mutation; only a real source change clears the cache, and absent removals return false without side effects. Tests warm non-empty prefixes before each write and cover re-adding. Clearing everything is simple and correct for this size; concurrency and bounded TTL caching are follow-ups.”
+
+### M3 复盘
+
+- **复现思路**：`QuoteService` 的 `catch (BusinessException)` 只赋给 `last` 不返回，兜底 `catch (Exception)` 也会继续循环，所以一次业务失败被调用三次。用 `AtomicInteger` 计调用次数；第二阶段用构造器参数替换常量，并用循环覆盖 N=1/3/5。
+- **验收清单**：非法 N≤0 构造失败；旧构造器默认 3；持续瞬态恰好 N 次且原异常类型保留；第 N 次成功立即返回不再调用；业务异常原实例一次；其他受检异常一次且带 cause 包装；大 N 不放大不可重试错误。
+- **常见错误**：把 N 当作重试次数而非总尝试次数；`N=1` 时循环不执行导致抛 null；保留旧常量导致配置失效；只特判 `BusinessException`，宽 catch 仍重试 `IOException`；删旧构造器破坏兼容；成功后还继续循环。
+- **追问**：如何加入超时/退避/jitter/熔断？若运行时可调 N，怎样保证线程可见、校验和灰度？怎样记录每次重试与最终结果指标？
+- **M3 调用次数核对表**：
+
+| 下游响应模式 | N=1 | N=3 | N=5 | 结果 |
+|---|---:|---:|---:|---|
+| 持续 `TransientException` | 1 | 3 | 5 | 抛原 `TransientException` |
+| 前 N−1 次瞬态失败、第 N 次成功 | 1 | 3 | 5 | 返回报价 |
+| 首次成功 | 1 | 1 | 1 | 返回报价 |
+| `BusinessException` | 1 | 1 | 1 | 原实例立即抛 |
+| `IOException` 等其他异常 | 1 | 1 | 1 | 立即包装为带 cause 的 `IllegalStateException` |
+
+> **English oral — M3**：“The original loop treated a business failure as retryable and also continued on a generic exception, so one bad request made three calls. I first rethrew business and other non-transient failures immediately, and only transient failures consumed attempts. For the feature, I added a constructor taking `maxAttempts`, validated it is at least one, and kept the old constructor delegating with a default of three. The loop runs at most N times; persistent transient failures propagate the last original exception, success returns immediately, and non-retryable failures still make one call regardless of N. Tests cover invalid values, defaults, budgets 1/3/5, final-attempt recovery and immediate success. Dynamic runtime changes are a production follow-up.”
+
+### 模拟自评（每套结束打分）
+
+- 设计：4 题是否都在时限内给出结构、一个瓶颈和一个 tradeoff？听不懂追问时能否先澄清约束？
+- 编码：是否在 5 分钟内写出 failing test？修复是否最小且旧测试全绿？第二阶段是否先补测试？
+- 口述：能否不看 README 用中文和英文各说 60 秒？能否解释每个异常/边界为什么这样处理？
+- 任一阶段明显超时：第二天只重做该阶段和对应 V 题，不要用重读全文代替动手。
+
+## 5.3  跨专题速问 S-X1–S-X8（口述强化）
+
+这 8 题是把已有 S1–S12 知识按常见追问重新组合，**不是 8 个全新的必考领域**。每题 2–3 分钟口述，重点是条件、取舍和一个实际约束。
+
+### S-X1  负载均衡
+
+**题目**：无状态 API 扩到 4 个实例后怎么分配流量？四层和七层负载均衡差别？会话状态放哪？
+
+**要点**：四层看 IP/端口/TCP 连接更快更通用；七层看 HTTP 路径/Header，可按路由分流、终止 TLS。常用轮询、加权、最少连接、一致性哈希；通过健康检查剔除坏实例；LB 自身做主备/多活避免单点。应用无状态，会话用签名 token 或共享存储；粘性会话降低缓存命中问题但造成不均衡。透明代理需考虑真实客户端 IP 与超时。
+
+**口述**：我把无状态 API 放多个实例后面，用七层 LB 按路径转发并健康检查，算法可用最少连接或加权轮询；会话不放本机，用 token 或共享存储。LB 自身也要冗余。取舍是七层更灵活但比四层多解析开销，粘性会话方便却可能不均衡。
+
+**English**：I put stateless API instances behind a load balancer with health checks, using least-connections or weighted routing. Layer 4 is fast and protocol-agnostic; layer 7 understands HTTP for path routing and TLS termination at more CPU cost. Sessions go in signed tokens or shared storage; the balancer itself is replicated. Sticky sessions may improve locality but hurt balance and failover.
+
+**追问**：健康检查失败但实例仍收到连接，可能是什么原因？如何优雅摘流？
+
+### S-X2  读写副本
+
+**题目**：主库读压力太大怎么办？读写分离能解决写瓶颈吗？主从延迟下用户刚写就读不到怎么办？
+
+**要点**：主库接收写，异步复制到一个或多个只读副本，读请求路由到副本；能扩读不能扩写。异步复制有延迟，需监控 lag；对“读到自己刚写”的请求可路由主库、按用户粘主、携带版本/LSN 等待副本追上。副本故障可读降级或摘除；主库切换需处理提升新主、选主与数据丢失窗口；副本多了也会增加主库复制负载。
+
+**口述**：读写分离让主库专注写、副本扩读，但写仍受单主限制且副本有复制延迟。我会按业务选择强读走主或按版本等待副本，监控复制延迟，副本故障先摘除降级；高可用还要有主库故障转移。取舍是读扩展和复杂一致性窗口。
+
+**English**：The primary accepts writes and replicas serve reads; this scales reads but not writes. Replication is asynchronous, so I monitor lag and route read-your-write traffic to the primary or wait by version/LSN. Failed replicas are drained and reads degrade gracefully. Failover needs leader election and a bounded data-loss window. It improves read scalability at the cost of consistency and operational complexity.
+
+**追问**：如果要求强一致读，副本还有用吗？半同步复制怎么影响延迟与持久性？
+
+### S-X3  SQL vs NoSQL 选型
+
+**题目**：新业务一定用 NoSQL 吗？关系型数据库与 KV/文档/宽列怎么选？
+
+**要点**：先问数据关系、访问模式、事务/一致性、查询灵活性、规模与团队运维。关系型擅长强事务、多表关联、约束和临时查询，扩展需副本/分片但成熟。NoSQL 常在已知访问模式、高写入、水平扩展或半结构化数据下有优势，但 joins、跨分片事务、临时查询受限，可能最终一致。不要按品牌选，数据模型和访问模式决定；可以多语言持久化，但要明确主数据源与同步一致性。
+
+**口述**：我不会先按 SQL 或 NoSQL 品牌选，而看关系复杂度、事务一致性、查询模式和规模。需要强事务多表关联用关系库；访问模式稳定、海量写入或弹性扩展可考虑 NoSQL，但要接受查询限制和最终一致。常见是主库仍关系型，特定读路径用其他存储，并明确同步与故障边界。
+
+**English**：I choose from access patterns and correctness needs, not the database label. Relational stores fit multi-row transactions, constraints and flexible queries; NoSQL can fit known access patterns, high write volume and horizontal scale but gives up joins, ad-hoc queries or strong consistency. A polyglot design needs one source of truth and explicit synchronization. The trade-off is flexibility and guarantees versus specialized scale.
+
+**追问**：如果使用缓存或搜索副本，怎样避免变成第二数据源后无法对账？
+
+### S-X4  分片
+
+**题目**：单库存储或写入到瓶颈时如何分片？分片键怎么选？跨分片查询和扩容怎么办？
+
+**要点**：先考虑归档、索引、读写副本是否够；分片解决写/存储扩展。分片键要基数高、分布均匀、覆盖高频查询条件，避免单调时间或低基数导致热点；按用户/租户尤其大租户需评估。哈希分片分布均匀但范围查询要 scatter-gather，范围/目录分片便于范围扫描和迁移；路由表或客户端/SDK路由。跨分片事务、分页排序、聚合、全局 ID、唯一约束更复杂；用槽位/一致性哈希、双写回填验证再切换做再平衡。
+
+**口述**：分片是写和存储扩展的最后手段之一。我选高基数、分布均匀、高频查询都带的键，避免热点；哈希均匀但跨片范围难，范围分片方便扫描但可能倾斜。跨片查询走聚合层，事务尽量限定同一分片或 saga，扩容用槽位迁移双写验证。取舍是扩展性换复杂路由和运维。
+
+**English**：Sharding buys write and storage scale after replicas and archiving are insufficient. I choose a high-cardinality, uniform key used by common queries, avoiding hot or monotonic keys. Hash shards distribute evenly but make range queries fan-out; range or directory shards ease scanning at hotspot risk. Cross-shard joins, transactions, pagination and IDs need explicit design; resharding uses slots and validated backfill. The cost is routing and operational complexity.
+
+**追问**：一个大租户造成热点但不想跨片事务，可能用哪种隔离方案，代价是什么？
+
+### S-X5  并发控制
+
+**题目**：两个请求同时扣同一账户余额/库存，怎样不超扣？乐观锁和悲观锁怎么选？
+
+**要点**：先找临界区与原子性边界。数据库可用条件更新 `UPDATE ... SET stock=stock-1 WHERE id=? AND stock>0`，检查影响行数，最简洁；唯一约束/幂等键防重复业务。乐观锁用 version/CAS，更新影响行数为0表示冲突，适合冲突少、可重试，冲突高时重试浪费。悲观锁 `SELECT ... FOR UPDATE` 或分布式锁适合冲突高但持锁要短，缩小事务、防死锁；不要只靠应用层先查后改。事务隔离、MVCC、无锁原子类适用单进程。
+
+**口述**：对同一条库存我会优先用带余额条件的原子更新并检查影响行数，唯一约束再加幂等；冲突少用 version 乐观锁，失败重读重试，冲突高或临界区长才用行锁/悲观锁，但事务要短。只先查再改无法防并发超扣。取舍是乐观锁吞吐高但重试多，悲观锁串行但等待和死锁风险高。
+
+**English**：For the same row I prefer an atomic conditional update such as decrement only when stock is positive, checking the affected-row count, plus uniqueness/idempotency. With rare conflicts I use a version/CAS optimistic update and retry after re-reading. With frequent conflicts or a longer critical section I use short database row locks; distributed locks add complexity. Check-then-act alone cannot prevent overselling. Optimistic wins throughput when conflicts are rare; pessimistic serializes but adds waits and deadlock risk.
+
+**追问**：如果必须调用外部支付再扣库存，怎样避免长事务与部分失败？
+
+### S-X6  高可用
+
+**题目**：如何让后端服务从单台机器故障中恢复？RTO/RPO 是什么？备份存在就够了吗？
+
+**要点**：先定业务允许的恢复时间 RTO 和可接受数据丢失 RPO。消除单点：无状态服务多实例、多可用区、负载均衡健康检查；数据库主从/多副本加自动故障转移，设置副本提升与防脑裂；对象存储/消息队列选用多副本托管能力。备份要异地/隔离、防误删、定期**恢复演练**，有备份不等于能恢复。调用方设置超时、有限重试+jitter、熔断、降级、幂等；故障切换要防重试风暴与雪崩。RPO≈0需同步复制/共识代价延迟；异步复制RPO>0。
+
+**口述**：高可用先明确 RTO/RPO，再消除单点：无状态多实例和健康检查、数据库副本与自动选主、跨可用区部署，备份还要定期恢复演练。调用方用超时、幂等重试、熔断降级避免级联雪崩。更强一致和更低 RPO 往往增加延迟和运维成本，需要按业务取舍。
+
+**English**：High availability starts with RTO and RPO targets and removing single points: stateless replicas across zones behind health-checked load balancers, replicated databases with automatic failover, and isolated tested backups. Backups only count if restore drills succeed. Callers need timeouts, bounded idempotent retries with jitter, circuit breakers and graceful degradation to stop retry storms. Low RPO with synchronous replication costs latency; asynchronous replication leaves a small loss window.
+
+**追问**：如何避免主库故障时两个节点都认为自己是主？降级时优先保什么功能？
+
+### S-X7  文件上传
+
+**题目**：允许用户上传大文件，如何避免占满应用内存和带宽？上传成功前崩溃怎么办？
+
+**要点**：常见是客户端先向 API 请求上传凭证，服务端校验身份/大小/类型配额后签发短期、限定 key 与前缀的对象存储预签名 URL；客户端直传对象存储（分片/断点续传），不经过业务服务器大数据流。上传完后调用完成接口，服务端校验对象元数据/校验和/魔数，写元数据事务并标记 PENDING，异步病毒扫描/转码后变可用。未完成/孤儿分片用生命周期规则清理；私有对象下载用短期签名 URL 或鉴权代理；防止任意 key 覆盖已有对象。
+
+**口述**：大文件不应长期穿过应用内存。我让 API 鉴权后签发限时预签 URL，客户端直传对象存储，完成后回调校验大小和校验和并记录元数据，病毒扫描异步做，未完成分片由生命周期清理。下载默认私有短签名。取舍是对象存储一致性和回调幂等需要处理，但应用层带宽与内存可控。
+
+**English**：Large uploads should not stream through application memory. The API authenticates, enforces quotas and issues a short-lived pre-signed URL scoped to an object key; the client uploads directly with multipart/resume. A completion call verifies metadata and checksum, records a pending state, then async scanning promotes it to ready. Lifecycle rules clean orphan parts and downloads use short signed URLs. The trade-off is handling callback idempotency and eventual state for much better scalability and isolation.
+
+**追问**：ETag 能当内容校验和吗？客户端声称图片类型如何防伪装文件？
+
+### S-X8  Webhook
+
+**题目**：支付平台要把支付成功事件通知商户，如何设计投递、验签、重试与防重放？
+
+**要点**：业务事务写事件到 outbox，提交后由可靠中继异步 HTTP POST 到商户登记的 HTTPS URL，避免在支付事务内直接发网络请求。事件带唯一 ID、类型、版本、时间戳和负载；用平台私钥/共享密钥对原始负载+时间戳做 HMAC 签名，接收方验签并拒绝超时窗口外时间戳/重复 nonce，防重放。商户应快速返回 2xx（先落库/入队再处理），非 2xx/超时按指数退避重试并设上限/DLQ，至少一次投递要求商户按事件 ID 幂等去重。登记 URL 防 SSRF：仅 HTTPS、限制端口/DNS、禁止内网元数据地址；监控失败率并支持手工重放。
+
+**口述**：Webhook 是至少一次推送。我先在本地事务写 outbox，提交后异步签名 POST，带事件 ID、时间戳和 HMAC；接收端验签、限时间窗、按事件 ID 幂等，快速 2xx 后再处理。失败指数退避重试，超限进死信并告警；回调 URL 要防 SSRF。不能因对方超时在支付事务里无限重试，否则拖垮主流程。
+
+**English**：Webhooks are at-least-once pushes. I write events to a transactional outbox and a relay signs each HTTP POST with an HMAC over the payload and timestamp; events carry unique IDs and versions. Receivers verify the signature and freshness window, deduplicate by event ID and return 2xx quickly after durable enqueueing. Failed deliveries retry with exponential backoff and go to a dead-letter queue with alerts; callback URLs are SSRF-hardened. This decouples payment commits from merchant availability and turns delivery into an observable retry problem.
+
+**追问**：商户长时间离线后恢复，重试队列积压怎样限速并避免旧事件覆盖新状态？事件顺序如何定义？
+
+## 5.4  六张白板图：三分钟讲清
+
+画图只画主路径，先画 4–6 个框，再用口述补失败路径、监控和取舍。以下是自编 Mermaid 示意图，GitHub/支持的 Markdown 预览可直接渲染。
+
+### 图 B1  REST 服务
+
+```mermaid
+flowchart LR
+    C["Client"] -->|"HTTPS request"| G["Load balancer / API gateway"]
+    G --> A1["REST API instance 1"]
+    G --> A2["REST API instance 2"]
+    A1 --> DB[("Database")]
+    A2 --> DB
+```
+
+**口述**：客户端经 HTTPS 到负载均衡/网关，再分发到无状态 API 实例，实例共享数据库；API 可水平扩展，数据库用索引/副本扩展。HTTP 语义给 2xx/4xx/5xx，写接口加幂等键；网关做认证、限流，健康检查摘除坏实例。
+
+### 图 B2  缓存（cache-aside）
+
+```mermaid
+flowchart LR
+    C["Client"] --> A["API service"]
+    A -->|"1 read"| K["Cache"]
+    K -->|"2a hit"| A
+    K -->|"2b miss"| D[("Database")]
+    D -->|"3 fill"| K
+    A -.->|"write: commit DB first"| D
+    A -.->|"invalidate / retry + TTL"| K
+```
+
+**口述**：读先查缓存，命中返回；未命中读数据库再回填，Key 加 TTL。写先提交数据库再删缓存，删失败重试并用 TTL 限制陈旧；热点 key 防击穿，更新后用版本或延迟双删缓解旧读回填。取舍是延迟与数据库负载改善，但引入最终一致窗口。
+
+### 图 B3  消息队列
+
+```mermaid
+flowchart LR
+    P["Producer / API"] -->|"publish event"| Q["Queue / topic"]
+    Q --> C1["Consumer instance 1"]
+    Q --> C2["Consumer instance 2"]
+    C1 --> D[("Consumer DB")]
+    C2 --> D
+```
+
+**口述**：生产者把事件发到队列解耦并削峰，多个消费者实例按分区/竞争消费；同一分区内有序，跨分区不保证全局顺序。业务事务与事件用 outbox 保证不丢，消费者用唯一事件 ID 幂等，业务提交后再 ack；失败重试 + DLQ 并监控积压。语义是至少一次，不假设 broker 只投一次。
+
+### 图 B4  主从复制（读写分离）
+
+```mermaid
+flowchart LR
+    A["Application"] -->|"writes + strong reads"| P[("Primary DB")]
+    A -->|"eventual reads"| R["Read router / LB"]
+    R --> R1[("Replica 1")]
+    R --> R2[("Replica 2")]
+    P -.->|"async replication (lag)"| R1
+    P -.->|"async replication (lag)"| R2
+```
+
+**口述**：写和必须读到最新数据的请求走主库，普通读分到只读副本；主库异步复制到副本会有延迟，对“读到自己刚写”按用户路由主库或按版本等待。副本故障摘除降级，主库故障需要选主与切换并接受一定 RPO；副本扩读不扩写。
+
+### 图 B5  分布式限流
+
+```mermaid
+flowchart LR
+    C1["Client"] --> G1["Gateway 1"]
+    C2["Client"] --> G2["Gateway 2"]
+    G1 -->|"atomic Lua"| R[("Shared Redis quota")]
+    G2 -->|"atomic Lua"| R
+    R -->|"allow / deny"| G1
+    R -->|"allow / deny"| G2
+```
+
+**口述**：多个网关不能各放本地桶，否则总额度被实例数放大。按用户+接口+窗口把令牌桶/滑窗状态放 Redis，Lua 脚本原子完成补充、扣减、过期，用服务端时间避免时钟漂移。拒绝返回 429 + Retry-After；Redis 故障时按业务选 fail-open 保守放行或 fail-closed 保保护，并监控误限。
+
+### 图 B6  支付幂等
+
+```mermaid
+flowchart TD
+    C["Retry: same key + same request"] --> A["Payment API"]
+    A --> E{"Key already stored for tenant?"}
+    E -->|"yes, same fingerprint"| OK["Return original result"]
+    E -->|"yes, different amount"| CF["409 Conflict"]
+    E -->|"no"| T["Transaction: insert payment + idempotency record"]
+    T --> U[("Unique (tenant_id, key)")]
+    U -->|"insert wins"| OK
+    U -->|"duplicate-key loser"| Q["Re-read stored winner, compare fingerprint"]
+    Q -->|"same"| OK
+    Q -->|"different"| CF
+```
+
+**口述**：客户端重试携带同一幂等键。服务端按租户+key 查已存记录，指纹相同返回原结果，不同金额返回 409；未命中时业务写入与幂等记录同事务，用唯一约束处理并发。撞键输家回查赢家，不要在 rollback-only 外层事务里继续；记录保留到重试窗口结束。取舍是存储/查询开销换重试安全。
+
+## 5.5  Java 一页易错速查（Java 17）
+
+只背易错点，最终以官方 API/测试为准。依据：[Oracle Java SE 17 API](https://docs.oracle.com/en/java/javase/17/docs/api/)、[JUnit 5 User Guide](https://docs.junit.org/5.13.2/user-guide/index.html)、[Spring Transaction Management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)、[MDN HTTP Status](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Reference/Status)。
+
+| 主题 | 必会 / 易错点 |
+|---|---|
+| **金额** | 不用 `double`；`BigDecimal` 用字符串/`valueOf` 构造；`equals` 看 scale、比较数值用 `compareTo`；除法必须给 scale 与 `RoundingMode`（题用 `HALF_UP`）；固定两位交易可考虑最小货币单位 `long`。 |
+| **Stream** | `Stream.toList()` 返回不可修改列表；`Collectors.toMap` 默认重复 key 抛异常，需 merge 函数并注意 null；`computeIfAbsent` 返回已有/计算值，映射函数返回 null 不建条目；不要在流里修改外部集合。 |
+| **集合** | `HashMap` 用 `equals/hashCode`，key 入表后不要改；`List.of`/`Map.of` 不可变且拒绝 null；需要顺序用 `LinkedHashMap/LinkedHashSet`。 |
+| **并发集合** | `HashMap` 非线程安全；`ConcurrentHashMap` 不允许 null key/value，`putIfAbsent`/`remove(key,val)`/`compute` 原子，但“先查后算再写”的复合业务仍需锁或数据库约束。 |
+| **日期时间** | 用不可变线程安全的 `java.time`：`Instant` 时间点、`LocalDate` 日期、`ZonedDateTime` 时区、`Duration` 间隔；测试注入 `Clock`；跨午夜/夏令时不要硬编码一天 86400 秒；旧 `SimpleDateFormat` 非线程安全。 |
+| **异常** | checked 继承 `Exception` 必须处理/声明，unchecked 继承 `RuntimeException`；捕获具体异常，保留 cause 用 `new IllegalStateException("...", e)`；重试只针对瞬态且幂等，总尝试次数与重试次数别混。 |
+| **JUnit/AssertJ** | `@Test`、`@BeforeEach` 每测隔离；`assertThat(actual).isEqualTo(expected)`、`assertThatThrownBy(() -> ...).isInstanceOf(X.class).hasCauseInstanceOf(Y.class)`；一个测试固定一个行为主题；回归测试应“换回旧实现就红”。 |
+| **测试替身** | Stub 给固定应答，Spy 记录调用，Mock 预设交互期望，Fake 是可用内存实现；本仓库常用 lambda 当 stub 并用 `AtomicInteger` 计调用次数，比引入重框架更直接。 |
+| **Spring 事务** | `@Transactional` 经 Spring 代理生效，同类自调用不经过代理；默认运行时异常/Error 回滚，受检异常要 `rollbackFor`；`readOnly=true` 是提示；传播默认 `REQUIRED`，`REQUIRES_NEW` 独立；事务内避免远程调用并保持短小；唯一键冲突回查注意 rollback-only。 |
+| **HTTP 状态码** | `200` 成功、`201` 创建、`204` 无响应体；`400` 请求格式/参数错误、`401` 未认证、`403` 无权限、`404` 不存在；`409` 与资源当前状态/幂等冲突（同 key 不同金额）；`422` 语义校验失败按契约取舍；`429` 限流可带 `Retry-After`；`500` 服务内部、`502` 上游坏响应、`503` 暂不可用、`504` 上游超时。 |
+
+**考前 15 分钟只看**：金额比较与除法；Map 去重合并；`toList()` 不可变；时间窗；异常 cause 与重试次数；自调用事务失效；409 vs 400 vs 429。
 
 ---
 
