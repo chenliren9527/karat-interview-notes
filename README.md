@@ -10,8 +10,8 @@
 
 - **适用场景**：仅 Backend GCB5（Mid-level）
 - **内容构成**：S1–S12 广度主题 12 个 · S-V1–S-V8 变形追问 + S-X1–S-X8 跨专题速问 · R1–R11 修 bug/补功能案例 · F1–F2 正常基线加功能 · V1–V6 Coding 变形题 · M1–M3 三套 50 分钟整场模拟 · 6 张白板图 + 一页 Java 速查
-- **参考语言**：Java 示例为主，少量 Python 对照。截图强调 *preferred programming language* 且评估 *language-agnostic*，请使用自己最熟练且被允许的语言
-- **版本 / 日期**：v3.6 · 2026 年 12 月
+- **参考语言**：Java 示例。截图强调 *preferred programming language* 且评估 *language-agnostic*，请使用自己最熟练且被允许的语言
+- **版本 / 日期**：v3.7 · 2026 年 12 月
 
 > **当前口径（来自本次截图）**：岗位行为 Engineering / Backend / GCB5（Mid-level）。评估由 20 分钟 System Design – Breadth（40%）和 30 分钟 Real-World Backend Coding（60%）组成。GCB5 的系统设计聚焦**一组相对独立的主题**；编码环节要求在已有代码库上 **debug + 添加功能**，语言无关。本仓库仅覆盖 GCB5，不包含其他岗位级别的内容。
 >
@@ -22,7 +22,7 @@
 # 使用说明
 
 - **系统版（GCB5 主线）**
-  - 内容：S1–S12 全量 + S-V1–S-V8 + S-X1–S-X8 + R1–R11 全量 + F1–F2 + V1–V6 + M1–M3 整场模拟 + 白板图 + Java 速查 + 可填写模板 + 附录截图
+  - 内容：S1–S12 全量 + S-V1–S-V8 + S-X1–S-X8 + R1–R11 全量 + F1–F2 + V1–V6 + M1–M3 整场模拟 + 白板图 + Java 速查 + 可填写模板
   - 适合：还有 1–2 周，想系统准备
 - **冲刺版（时间不足时的优先级建议）**
   - 内容：S1–S8 + R1–R4 + F1、F2（先保 F1）+ V1–V4 + M1/M2 至少一套整场 + 白板图口述；S-V、S-X、V5、V6 做口头抽查；有富余补 S9–S12、R5–R11、M3
@@ -39,17 +39,11 @@
   - 内容：Real-World Coding：5 步流程 + R1–R11 修 bug/补功能案例 + F1–F2 正常基线加功能 + V1–V6 变形题
   - 解决什么：60% 的读码、调试、加功能
 - **第 3 章**
-  - 内容：A/B/C 算法题速查 + 复杂度表
-  - 解决什么：保温与读码追问，不占主线
-- **第 4 章**
   - 内容：可填写的自我介绍/行为面模板、20+30 时间、英文模板、checklist
   - 解决什么：开场与收尾
-- **第 5 章**
+- **第 4 章**
   - 内容：M1–M3 三套 50 分钟同项目连做模拟 + 盲练/复盘/口述 + 六张白板图 + Java 一页易错速查
   - 解决什么：把题目转成限时输出，考前查漏
-- **附录**
-  - 内容：原始题目截图（仅重构版）
-  - 解决什么：核对原始措辞
 
 **考什么**：20 min System Design – Breadth（40%）+ 30 min Real-World Backend Coding（60%）；GCB5 主攻独立主题的广度，编码环节同时练“读代码、debug、加功能、讲取舍”。
 
@@ -60,12 +54,12 @@
 - S 类变形（§1.15）：每天随机抽 1–2 道 S-V1–S-V8，先 3 分钟口述再看中文要点和中英文口述；练的是条件变化后的推理，不是背新答案。
 - R 类（第 2 章）：先遮住“最小修改/参考实现”自己改，再对照 diff；`problems/` 有 11 个先红后绿的修 bug/补功能项目，以及 2 个基线全绿、等你加功能的 F1、F2。**所有 Coding 题的参考答案都已同步在本章对应小节**：R1–R11 见 §2.6–§2.16，含根因、修复代码/代码片段、测试建议与中英文口述；F1–F2 见 §2.19–§2.20，含完整参考方法、完整验收测试文件与中英文口述。
 - Coding 变形（V1–V6）：完成父题后再做同节变形题——V1 在 §2.7，V2 在 §2.11，V3/V6 在 §2.12，V4 在 §2.19，V5 在 §2.20。均为自编迁移练习；答案有参考实现、完整验收测试和中英文口述。
-- 整场模拟（§5.1–§5.2）：M1 R2→V1、M2 R6→V2、M3 R7→V3/V6，每套 20 分钟设计 + 30 分钟编码，同一项目先修 bug 再做新功能；先盲练后对答案。
-- 考前速查：§5.3 用 S-X1–S-X8 做跨专题口述；§5.4 只看六张简单白板图；§5.5 Java 速查只考前回顾，不挤占限时编码。
-- 第 3 章：算法每天 20 分钟保温，不刷 hard DP。
-- 第 4 章：用真实经历填写自我介绍与 STAR 模板、补测试、出声演练。
+- 整场模拟（§4.1–§4.2）：M1 R2→V1、M2 R6→V2、M3 R7→V3/V6，每套 20 分钟设计 + 30 分钟编码，同一项目先修 bug 再做新功能；先盲练后对答案。
+- 考前速查：§4.3 用 S-X1–S-X8 做跨专题口述；§4.4 只看六张简单白板图；§4.5 Java 速查只考前回顾，不挤占限时编码。
+- 第 3 章：用真实经历填写自我介绍与 STAR 模板、补测试、出声演练。
+- 第 4 章：按 M1–M3 做限时整场盲练，再用 S-X、白板图和 Java 速查复盘。
 
-**结构**：0 考试形式与口径 · 1 S 类 12 题 + S-V/S-X 追问 · 2 R 类 11 例 + F1–F2 + V1–V6 · 3 算法速查 · 4 实战与行为面 · 5 整场模拟/白板图/Java 速查 · 附录截图。
+**结构**：0 考试形式与口径 · 1 S 类 12 题 + S-V/S-X 追问 · 2 R 类 11 例 + F1–F2 + V1–V6 · 3 实战与行为面 · 4 整场模拟/白板图/Java 速查。
 
 注：非官方资料，仅供个人备考；正文代码为节选，完整可运行版本见 `problems/`。R1–R11、F1–F2、V1–V6、S-V/S-X 追问、M1–M3、图示与速查均为据此整理或自编的练习，不代表正式考试原题或官方评分。
 
@@ -92,7 +86,7 @@
   - 你的动作：读码 → 复现 → 最小修改 → 回归
   - 练习时建议补回归测试来验证改动，但“单独按测试计分”不是截图确认的信息
 
-- **算法作为保温，不占主线**：截图只列出系统设计和实作编码两部分，没有提到单独算法轮；真实代码仍可能用到 HashMap、滑窗、堆、二分、BFS 等。
+- **不再单设算法刷题库**：截图只列出系统设计和实作编码，没有单独算法轮；原 A/B/C 算法速查与 58 张原始算法截图已删除。排序、滑窗、哈希、图/拓扑等结构只在 R4/R9/R10/R11 等真实业务题中按需练习。
 - System Design 是 **breadth**，不是 45 分钟完整架构；每题说清 3–4 分钟就够。
 - Real-World Coding 的重点不是“写出最优解”，而是**在别人的代码上安全地改**。
 - 语言不限（*language-agnostic*），用 *preferred programming language*；只有 Java 是你最熟练的语言时才主用 Java，否则不要为了这份笔记临时换语言。
@@ -137,7 +131,7 @@
 
 - **14 天**
   - 路线：GCB5 系统版
-  - 每天做什么：S1–S12 每天 2 题 + R1–R11 每天 1 例 + F1、F2 + V1–V6 + S-V/S-X 每天口述 2 道 + M1–M3 各完成 1 遍 + 白板图/Java 速查按需回看 + 算法保温
+  - 每天做什么：S1–S12 每天 2 题 + R1–R11 每天 1 例 + F1、F2 + V1–V6 + S-V/S-X 每天口述 2 道 + M1–M3 各完成 1 遍 + 白板图/Java 速查按需回看
 - **7 天**
   - 路线：GCB5 压缩版
   - 每天做什么：S1–S8 每天 2 题 + R1–R4 每天 1 例 + F1、F2 各 1 遍 + V1–V4 + S-V/S-X 每天口述 2 道 + M1、M2 整场模拟，M3 有余力做 + 白板图口述
@@ -149,7 +143,7 @@
 
 ## 0.4  内容索引
 
-S = System Design，R = Real-World Coding，F = 自编功能扩展，V = 自编变形题，M = 自编整场模拟，X = 跨专题速问；A/B/C 是原有算法题，已降为第 3 章速查。所有自编内容都不是官方公布的原题。
+S = System Design，R = Real-World Coding，F = 自编功能扩展，V = 自编变形题，M = 自编整场模拟，X = 跨专题速问。所有自编内容都不是官方公布的原题。
 
 *清单 0-4  v3.6 内容索引*
 
@@ -173,14 +167,14 @@ S = System Design，R = Real-World Coding，F = 自编功能扩展，V = 自编�
 - **S-V6** — 题目：多网关实例共享每用户限流配额 · 类型：设计变形 · 核心考点：Redis 原子脚本、时钟、滑窗、失败策略 · 小节：1.15
 - **S-V7** — 题目：JWT 未过期但用户登出或令牌被盗 · 类型：设计变形 · 核心考点：短 TTL、refresh 轮换、jti/version 撤销取舍 · 小节：1.15
 - **S-V8** — 题目：老版本仍在运行时安全改名并改类型 · 类型：设计变形 · 核心考点：expand-contract、双写、批量回填、切读与回滚 · 小节：1.15
-- **S-X1** — 题目：负载均衡 · 类型：跨专题速问 · 核心考点：四/七层、健康检查、无状态会话、LB 冗余 · §5.3
-- **S-X2** — 题目：读写副本 · 类型：跨专题速问 · 核心考点：主写从读、复制 lag、读己之写、故障转移 · §5.3
-- **S-X3** — 题目：SQL vs NoSQL 选型 · 类型：跨专题速问 · 核心考点：访问模式、事务、一致性、运维成本 · §5.3
-- **S-X4** — 题目：分片 · 类型：跨专题速问 · 核心考点：分片键、热点、跨片查询、再平衡 · §5.3
-- **S-X5** — 题目：并发控制 · 类型：跨专题速问 · 核心考点：条件更新、乐观/悲观锁、幂等 · §5.3
-- **S-X6** — 题目：高可用 · 类型：跨专题速问 · 核心考点：RTO/RPO、消除单点、选主、备份恢复演练、降级 · §5.3
-- **S-X7** — 题目：文件上传 · 类型：跨专题速问 · 核心考点：预签名直传、分片续传、校验、扫描、孤儿清理 · §5.3
-- **S-X8** — 题目：Webhook · 类型：跨专题速问 · 核心考点：outbox、签名防重放、至少一次幂等、重试/DLQ、SSRF · §5.3
+- **S-X1** — 题目：负载均衡 · 类型：跨专题速问 · 核心考点：四/七层、健康检查、无状态会话、LB 冗余 · §4.3
+- **S-X2** — 题目：读写副本 · 类型：跨专题速问 · 核心考点：主写从读、复制 lag、读己之写、故障转移 · §4.3
+- **S-X3** — 题目：SQL vs NoSQL 选型 · 类型：跨专题速问 · 核心考点：访问模式、事务、一致性、运维成本 · §4.3
+- **S-X4** — 题目：分片 · 类型：跨专题速问 · 核心考点：分片键、热点、跨片查询、再平衡 · §4.3
+- **S-X5** — 题目：并发控制 · 类型：跨专题速问 · 核心考点：条件更新、乐观/悲观锁、幂等 · §4.3
+- **S-X6** — 题目：高可用 · 类型：跨专题速问 · 核心考点：RTO/RPO、消除单点、选主、备份恢复演练、降级 · §4.3
+- **S-X7** — 题目：文件上传 · 类型：跨专题速问 · 核心考点：预签名直传、分片续传、校验、扫描、孤儿清理 · §4.3
+- **S-X8** — 题目：Webhook · 类型：跨专题速问 · 核心考点：outbox、签名防重放、至少一次幂等、重试/DLQ、SSRF · §4.3
 - **R1** — 题目：重复扣款 / 幂等 · 类型：编码 · **修 bug（幂等）** · 核心考点：唯一键、重试、并发 · 小节：2.6
 - **R2** — 题目：交易 API：均值 · 类型：编码 · **修 bug（聚合范围）** · 核心考点：聚合、边界 · 小节：2.7
 - **R3** — 题目：N+1 / 索引 · 类型：编码 · **修 bug（查询性能）** · 核心考点：批量查询、EXPLAIN · 小节：2.8
@@ -200,11 +194,11 @@ S = System Design，R = Real-World Coding，F = 自编功能扩展，V = 自编�
 - **V4** — 题目：F1 变形 · 并发退款不超退 · 类型：**Coding 变形（自编）** · 核心考点：临界区、并发幂等、不超退、可见性 · 父题 §2.19 的 V4 小节
 - **V5** — 题目：F2 选练变形 · 价格升序 + SKU 复合游标 · 类型：**Coding 变形（自编，选练）** · 核心考点：多键排序、复合游标、同价跨页、过滤/校验复用 · 父题 §2.20 的 V5 小节
 - **V6** — 题目：R7 变形 · 可配置重试次数 · 类型：**Coding 功能扩展变形（自编）** · 核心考点：重试预算上限校验、旧构造器兼容、异常分类矩阵 · 父题 §2.12 的 V6 小节；M3 第二阶段
-- **M1** — 题目：交易均值 R2 → V1 · 类型：**50 分钟整场模拟（自编）** · 核心考点：先修聚合 bug，再加仅成功交易口径 · §5.1–§5.2
-- **M2** — 题目：城市补全 R6 → V2 · 类型：**50 分钟整场模拟（自编）** · 核心考点：先修缓存失效，再加幂等新增/删除/校验 · §5.1–§5.2
-- **M3** — 题目：报价重试 R7 → V3/V6 · 类型：**50 分钟整场模拟（自编）** · 核心考点：先修异常分类，再加可配置总尝试次数 · §5.1–§5.2
-- **B1–B6** — 六张白板图：REST 服务、缓存、消息队列、主从复制、分布式限流、支付幂等 · §5.4
-- **Java 速查** — 金额、Stream、集合、并发容器、日期、异常、JUnit、测试替身、Spring 事务、HTTP 状态码 · §5.5
+- **M1** — 题目：交易均值 R2 → V1 · 类型：**50 分钟整场模拟（自编）** · 核心考点：先修聚合 bug，再加仅成功交易口径 · §4.1–§4.2
+- **M2** — 题目：城市补全 R6 → V2 · 类型：**50 分钟整场模拟（自编）** · 核心考点：先修缓存失效，再加幂等新增/删除/校验 · §4.1–§4.2
+- **M3** — 题目：报价重试 R7 → V3/V6 · 类型：**50 分钟整场模拟（自编）** · 核心考点：先修异常分类，再加可配置总尝试次数 · §4.1–§4.2
+- **B1–B6** — 六张白板图：REST 服务、缓存、消息队列、主从复制、分布式限流、支付幂等 · §4.4
+- **Java 速查** — 金额、Stream、集合、并发容器、日期、异常、JUnit、测试替身、Spring 事务、HTTP 状态码 · §4.5
 
 ---
 
@@ -3052,14 +3046,14 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 ## 2.18  单项目 30 分钟盲练（M1–M3 的第一阶段）
 
-原来的 R1+R2 跨项目练习不再作为主模拟：真实编码更强调**在同一个已有代码库先修 bug，再继续加功能**。单练时从 R2、R6、R7 中任选一个，按“盲练模式”完成第一阶段；三套连续 20 + 30 分钟整场模拟见 **§5.1**。
+原来的 R1+R2 跨项目练习不再作为主模拟：真实编码更强调**在同一个已有代码库先修 bug，再继续加功能**。单练时从 R2、R6、R7 中任选一个，按“盲练模式”完成第一阶段；三套连续 20 + 30 分钟整场模拟见 **§4.1**。
 
 - **盲练规则**：先只读项目 README/故障现象和 main 代码，不看已有失败测试的断言、不看根 README 答案；自己复现并写一条 failing test，再运行原测试。
 - **0–4 min**：读入口、数据模型和依赖，口述可能根因，写出复现测试。
 - **4–14 min**：最小修复，运行原有测试；确认没有破坏已有成功路径。
 - **14–22 min**：口述如果需要继续扩展现有项目，接口/数据/旧测试会受什么影响；在完整模拟里此时才揭晓第二阶段新需求。
 - **22–28 min**：补边界/回归测试并跑全量。
-- **28–30 min**：口述根因、diff、取舍与验证；完整三阶段评分见 §5.2。
+- **28–30 min**：口述根因、diff、取舍与验证；完整三阶段评分见 §4.2。
 
 ## 2.19  功能扩展练习：F1 支付账本部分退款
 
@@ -3837,228 +3831,11 @@ class SearchByPriceAcceptanceTest {
 
 ---
 
-# 第 3 章  基础题库：算法手感与追问弹药
-
-当前截图列出的评估环节是 System Design 与 Real-World Backend Coding，没有把算法列为独立环节；这些基础结构仍可能用于实作编码、读码或设计追问。本章只做两件事：**保温**和**查漏**，不再逐题展开。
-
-## 3.1  怎么用
-
-- 每天 20–30 分钟，挑 1–2 个结构手写核心操作，保持手感。
-- 重点：HashMap、滑窗、堆、二分、BFS、LRU、排序复杂度。
-- 不要刷 hard DP、复杂图论；性价比低。
-- 被追问时，能说出“为什么用这个结构 + 复杂度 + 边界”即可。
-
-## 3.2  A 类 9 题速查
-
-*清单 3-1  A 类速查*
-
-- **A1 概念** — 一句话结论：O(n²) 小 n 可接受；in-place ≠ O(1)，递归栈要算 · 复杂度 / 代价：平均 O(1)、最坏 O(n)
-- **A2 优先队列** — 一句话结论：朴素改优先级 O(n)；indexed heap 用 map 存下标到 O(log n) · 复杂度 / 代价：O(n) 额外 map
-- **A3 重复计数** — 一句话结论：unique 列表 O(n²)；哈希 O(n) · 复杂度 / 代价：O(n) 空间
-- **A4 单链表** — 一句话结论：只有 head 全 O(n)；tail + 双向链表 + 哈希才 O(1) · 复杂度 / 代价：O(n) 索引
-- **A5 子串** — 一句话结论：朴素 O(n·m)；KMP O(n + m) · 复杂度 / 代价：O(m) 前缀表
-- **A6 图** — 一句话结论：邻接表 O(V + E)；矩阵 O(V²) · 复杂度 / 代价：O(V) visited
-- **A7 排序** — 一句话结论：归并/堆 O(n log n)；快排最坏 O(n²) · 复杂度 / 代价：稳定性/空间取舍
-- **A8 LRU** — 一句话结论：list O(n)；HashMap + 双向链表 O(1) · 复杂度 / 代价：O(capacity)
-- **A9 Two Sum** — 一句话结论：暴力 O(n²)；排序+双指针 O(n log n)；哈希 O(n) · 复杂度 / 代价：O(n) 哈希
-
-## 3.3  B 类 6 组速查
-
-*清单 3-2  B 类速查*
-
-- **B1 城市补全**
-  - 结构：排序 + lowerBound；动态 Trie
-  - 复杂度：O(log n + k)；O(L + k)
-  - 最容易漏：空格前缀、重复、locale
-- **B2 棋盘**
-  - 结构：枚举 + Set；BFS + visited
-  - 复杂度：O(dieSides)；O(V×dieSides)
-  - 最容易漏：boardSize−1、传送门回跳
-- **B3 网格**
-  - 结构：行列扫描；BFS 按层
-  - 复杂度：O(mn)
-  - 最容易漏：空网格、角落是 '+'
-- **B4 刷卡**
-  - 结构：分组 + 排序 + 三窗口；跨午夜 +1440
-  - 复杂度：O(R log R)
-  - 最容易漏：重复、恰好 60、取模排序
-- **B5 进出**
-  - 结构：HashMap 状态机
-  - 复杂度：add O(1)；query O(M)
-  - 最容易漏：连续 IN/OUT、并发
-- **B6 宝藏**
-  - 结构：反向图 BFS；visited 判环
-  - 复杂度：O(V + E)
-  - 最容易漏：死路不是环、环内有宝藏
-
-## 3.4  C 类 4 组速查
-
-*清单 3-3  C 类速查*
-
-- **C1 交易均值**
-  - 考点：聚合 / 精度
-  - 一句话：分母用该客户笔数；按分累加；空客户判空
-- **C2 嵌套列表**
-  - 考点：递归 / 迭代器
-  - 一句话：递归展开；迭代器用显式栈，摊还 O(1)
-- **C3 单词前缀**
-  - 考点：Trie / 二分
-  - 一句话：节点存 count；排序 + 二分 O(log N + k)
-- **C4 士兵反转**
-  - 考点：区间 / 离线
-  - 一句话：小数组直接反转；大 N 单点倒推或区间结构
-
-## 3.5  复杂度速查
-
-*清单 3-4  复杂度速查*
-
-- **数组：访问 / 查找 / 插删**
-  - 平均：O(1) / O(n) / O(n)
-  - 最坏：同左
-  - 备注：缓存友好
-- **HashMap：get/put**
-  - 平均：O(1)
-  - 最坏：O(n)
-  - 备注：冲突严重时退化
-- **平衡 BST**
-  - 平均：O(log n)
-  - 最坏：O(log n)
-  - 备注：有序遍历 O(n)
-- **堆：peek / push / pop**
-  - 平均：O(1) / O(log n) / O(log n)
-  - 最坏：同左
-  - 备注：build O(n)
-- **Trie：插入 / 前缀查询**
-  - 平均：O(L) / O(L + k)
-  - 最坏：O(L)
-  - 备注：内存换速度
-- **归并 / 快排 / 堆排**
-  - 平均：O(n log n)
-  - 最坏：快排 O(n²)
-  - 备注：稳定性/空间不同
-- **图 BFS/DFS（邻接表）**
-  - 平均：O(V + E)
-  - 最坏：O(V + E)
-  - 备注：矩阵 O(V²)
-
-## 3.6  从算法题到真实代码
-
-*清单 3-5  算法结构在业务里的对应*
-
-- **A8 LRU**：缓存淘汰、Caffeine/Guava、Redis maxmemory-policy
-- **A2 优先队列**：任务调度、延迟队列、超时重试
-- **B1 城市补全**：搜索建议、前缀缓存、Trie + 失效
-- **B4 刷卡**：风控规则、时间窗口聚合、跨时区/午夜
-- **B5 进出**：状态机、并发 check-then-act、幂等
-- **C1 交易均值**：报表聚合、精度、空值、重复数据
-- **A6 图**：依赖关系、工作流、环检测、拓扑排序
-
-## 3.7  English one-liners（A/B/C）
-
-被追问时，用一句英文收尾即可；不需要把中文答案逐字翻译。
-
-*清单 3-6  A/B/C 英文一句话*
-
-- **A1**：Big-O compares growth; O(n²) is acceptable for small n, and in-place does not always mean O(1) because of the recursion stack.
-- **A2**：Naive heap update is O(n); an indexed heap with an id-to-index map makes it O(log n).
-- **A3**：Linear scan of the unique list is O(n²); a hash map gives O(n) average.
-- **A4**：With only a head pointer all operations are O(n); tail plus a doubly linked list and a hash map make them O(1).
-- **A5**：Naive substring search is O(n·m); KMP is O(n+m).
-- **A6**：Adjacency-list BFS/DFS is O(V+E); an adjacency matrix is O(V²).
-- **A7**：Merge and heap sort are O(n log n); quicksort averages O(n log n) with O(n²) worst case.
-- **A8**：A list-based LRU is O(n); a hash map plus a doubly linked list gives O(1).
-- **A9**：Brute force is O(n²); sort plus two pointers is O(n log n); a hash map is O(n).
-- **B1**：Sort plus lowerBound gives O(log n + k); a trie gives O(L + k) for dynamic data.
-- **B2**：Enumerate one roll with a set; use BFS with visited for any number of rolls.
-- **B3**：Scan rows and columns in O(mn); BFS by layers finds the nearest corner.
-- **B4**：Group, sort, and check every three consecutive timestamps; for midnight, duplicate the list with +1440.
-- **B5**：Keep a hash map state machine; use atomic putIfAbsent/remove or a DB constraint for concurrency.
-- **B6**：Build a reverse graph and BFS from treasure rooms; detect cycles with visited.
-- **C1**：Group by customer; divide by the customer's count; handle empty input and rounding.
-- **C2**：Flatten recursively; implement the iterator with an explicit stack.
-- **C3**：Store counts at trie nodes, or sort plus binary search for prefix counts.
-- **C4**：Simulate small arrays; for huge N, map a single position backwards or use an interval structure.
-
-## 3.8  三道保温题（只写核心）
-
-**LRU：HashMap + 双向链表**
-
-**LRU 核心（伪代码）**
-
-```text
-get(key):
-  node = map.get(key)
-  if node == null: return -1
-  moveToHead(node); return node.value
-
-put(key, value):
-  if map has key: update + moveToHead
-  else: addToHead; map.put
-        if size > capacity: removeTail; map.remove(tail.key)
-```
-
-**Indexed Heap：map 存下标**
-
-**Indexed heap 核心（伪代码）**
-
-```text
-update(id, p):
-  i = index.get(id)
-  old = heap[i].priority
-  heap[i].priority = p
-  if p < old: siftUp(i) else siftDown(i)
-// 每次 swap 同步 index
-```
-
-**lowerBound：前缀查询的起点**
-
-**lowerBound（Java 节选）**
-
-```text
-int lowerBound(String key) {
-    int lo = 0, hi = list.size();
-    while (lo < hi) {
-        int mid = (lo + hi) >>> 1;
-        if (list.get(mid).lowerName.compareTo(key) < 0)
-            lo = mid + 1;
-        else hi = mid;
-    }
-    return lo;
-}
-```
-
----
-
-## 3.9  代码审查 & 复杂度小题（读码/追问练习）
-
-这类题不写新算法，只问“这段代码会 work 吗 / 复杂度是多少”。旧笔记称可能出现在开场的基础知识环节；当前截图未列出独立环节，因此作为读陌生代码与复杂度追问的补充练习即可。
-
-**① 城市计数：这段代码能 work 吗？**
-
-> 给一段“用哈希表统计城市出现次数”的代码，问会不会 work、为什么。
-
-答：**不行，除非先归一化**。输入里有 `New York`、`NEW YORK`、`New York `，直接用原始字符串做 key 会拆成多个桶。修法：入 map 前 `trim().toLowerCase(Locale.ROOT)`，并把连续空格压成一个；输出用规范名。复杂度 O(n)，空间 O(distinct cities)。
-
-**② 优先队列三步的复杂度**
-
-| 操作 | 做法 | 复杂度 |
-|---|---|---|
-| 新增任务 | 堆尾插入 + 上浮 | O(log n) |
-| 修改优先级 | 线性查找 O(n) + 重建堆 O(n) | **O(n)** |
-| 取最高优先级 | 弹出堆顶 + 下沉 | O(log n) |
-
-追问：改成**索引堆**（`Map<taskId, heapIndex>`）定位 O(1)、上浮/下沉 O(log n)，总 O(log n)；或用 `TreeMap<priority, Set<task>>` + 懒删除。
-
-**English one-liners**
-
-- "It only works after normalization: trim, lowercase, collapse spaces — otherwise `New York` and `NEW YORK` land in different buckets."
-- "Insert is O(log n); updating a priority is O(n) as written because you scan the heap and re-heapify; retrieval is O(log n). An indexed heap makes the update O(log n)."
-
-# 第 4 章  面试实战
+# 第 3 章  面试实战
 
 这一章只保留最能提分的内容：自我介绍、20+30 时间分配、英文模板和考前清单。
 
-## 4.1  自我介绍：60 秒讲清三件事
+## 3.1  自我介绍：60 秒讲清三件事
 
 自我介绍不是复述简历，而是给面试官一个“继续追问的钩子”。60 秒只讲三件事：**你是谁、你做成过什么、你为什么适合这个岗位**。
 
@@ -4150,7 +3927,7 @@ int lowerBound(String key) {
 >
 > 有没有把“我们团队”说成“我”？（诚实区分 I built / I contributed / I was part of）
 
-## 4.2  20 + 30 分钟怎么分配
+## 3.2  20 + 30 分钟怎么分配
 
 *清单 4-2  整场时间分配*
 
@@ -4173,7 +3950,7 @@ int lowerBound(String key) {
 
 > **注**：当前截图只给出 20 min System Design + 30 min Real-World Coding 这两段及其权重。上表的开场、反问时长来自旧笔记的推测；整场可能是 60 分钟或 50 分钟、是否单独计时，均以正式邀约为准，不能按本表反推。
 
-## 4.3  英文模板：设计、调试、加功能
+## 3.3  英文模板：设计、调试、加功能
 
 *清单 4-3  英文口述模板*
 
@@ -4189,7 +3966,7 @@ int lowerBound(String key) {
 - “I'd add a test for the empty case, the duplicate case and the concurrent case.”
 - “That's a good point — I'd handle it with a unique constraint / idempotency key.”
 
-## 4.4  考前清单
+## 3.4  考前清单
 
 *清单 4-4  考前清单*
 
@@ -4200,7 +3977,7 @@ int lowerBound(String key) {
   - 任务：S9–S12 + R5–R8 速记；回看 F1/F2、V4 并发、V5 复合游标、V6 调用次数表（V5/V6 时间不够只口述）；完成 M3 或再做一套 M1/M2；六张白板图遮图重画并说 3 分钟；抽 S-V/S-X
   - 完成标准：模拟中不静默、主动测试、能答追问；能区别“修 bug”和“加功能”的验证思路；白板图 4–6 个框能讲主路径、失败路径和取舍
 - **考前一天**
-  - 任务：用真实履历填好自我介绍并录音；§5.5 Java 速查只看 15 分钟；看边界清单；确认设备/网络
+  - 任务：用真实履历填好自我介绍并录音；§4.5 Java 速查只看 15 分钟；看边界清单；确认设备/网络
   - 完成标准：60 秒内讲完；网络/摄像头正常
 - **当天**
   - 任务：只看自我介绍、英文短句、易错点
@@ -4214,7 +3991,7 @@ int lowerBound(String key) {
 >
 > 每个回答留一句 tradeoff；每个案例留一句“我会加什么测试/监控”。
 
-## 4.5  行为面 STAR 故事准备：真实经历模板（Behavioral）
+## 3.5  行为面 STAR 故事准备：真实经历模板（Behavioral）
 
 当前截图只描述两个评估环节，未列出独立的行为面；以下作为简历追问、协作沟通与反问环节的准备，不假设一定单独计分。**只用你真实经历过的案例**：可以先写下事实，再压缩成 STAR；不要套用别人的项目、职责或业绩数字，也不要披露前雇主的机密信息。
 
@@ -4241,7 +4018,7 @@ int lowerBound(String key) {
 - 预想追问：`What would you do differently?` / `How did you measure it?` / `What was the hardest trade-off?` / `What would you do if the constraint changed?`——提前核对每个细节，确保能自洽。
 - 结果不理想的故事也可以准备：重点讲你如何发现问题、止损、复盘和防止复发；不要把它包装成完美成功。
 
-## 4.6  补测试练习（Regression test）
+## 3.6  补测试练习（Regression test）
 
 当前截图的编码口径是 **debug + adding functionality**；“补测试是否单独计分”并未在截图中说明。不过 `problems/` 的 R1–R11 已经带 JUnit，练习时不要只修到绿，要**再加一条回归测试**来证明旧实现确实会失败、你的修复覆盖了风险。固定流程：
 
@@ -4271,7 +4048,7 @@ int lowerBound(String key) {
 
 **检查清单**：名字说行为；一个测试一个断言主题；构造最小数据；断言具体值/条数；**换回旧实现必须变红**。
 
-## 4.7  出声演练（Think aloud，录音）
+## 3.7  出声演练（Think aloud，录音）
 
 沟通是面试中很重要的表现维度（当前截图未给出具体评分细则）。每周至少一次：开录音，全程英文，按下面脚本各讲 2 分钟。
 
@@ -4293,11 +4070,11 @@ int lowerBound(String key) {
 
 ---
 
-# 第 5 章  整场模拟与考前速查
+# 第 4 章  整场模拟与考前速查
 
 本章是自编训练材料，不是官方评分标准。目标是在最后一周把已有知识用于限时输出：**同一项目先修 bug，再在旧测试保护下加功能**；白板图和 Java 速查只做辅助，不扩成新课程。
 
-## 5.1  M1–M3：三套 50 分钟整场模拟（20 min 设计 + 30 min 编码）
+## 4.1  M1–M3：三套 50 分钟整场模拟（20 min 设计 + 30 min 编码）
 
 ### 盲练模式（每套共用）
 
@@ -4305,7 +4082,7 @@ int lowerBound(String key) {
 2. 设计轮先不看答题要点：每道白板题只写关键词/画图，**3–5 分钟出声讲**并录音；不会时先说能工作的简单方案和权衡，不沉默。
 3. Coding 轮先只看故障单、项目 main 代码和入口，**先不看已有失败测试的具体断言**；根据现象自己写 failing test 复现，再运行原测试。
 4. 第一阶段限时完成修复并回归；到第二阶段才揭晓“新增功能”验收，在原项目继续改，不新建项目、不删旧测试。
-5. 50 分钟到就停笔，按 §5.2 自评；先复盘失分点，再自由补完。M1/M2 第二阶段分别是 V1/V2，M3 第二阶段是 V6（含 V3 异常矩阵）。
+5. 50 分钟到就停笔，按 §4.2 自评；先复盘失分点，再自由补完。M1/M2 第二阶段分别是 V1/V2，M3 第二阶段是 V6（含 V3 异常矩阵）。
 
 ### 时间安排（每套 50 分钟）
 
@@ -4365,7 +4142,7 @@ int lowerBound(String key) {
 - **M3 预期调用次数**：持续瞬态失败在 N=1/3/5 时分别调用 `1/3/5` 次；前 N−1 次瞬态失败、第 N 次成功也是 `1/3/5` 次且返回报价；首次成功、`BusinessException`、`IOException` 等其他异常无论 N 多大都只调用 `1` 次。
 - **限时提醒**：是“总尝试 N 次”不是“首次 + N 次重试”；`maxAttempts=1` 仍会调用首次；不能把非法配置静默回退到 3。
 
-## 5.2  M1–M3 参考思路、验收复盘与口述
+## 4.2  M1–M3 参考思路、验收复盘与口述
 
 ### M1 复盘
 
@@ -4410,7 +4187,7 @@ int lowerBound(String key) {
 - 口述：能否不看 README 用中文和英文各说 60 秒？能否解释每个异常/边界为什么这样处理？
 - 任一阶段明显超时：第二天只重做该阶段和对应 V 题，不要用重读全文代替动手。
 
-## 5.3  跨专题速问 S-X1–S-X8（口述强化）
+## 4.3  跨专题速问 S-X1–S-X8（口述强化）
 
 这 8 题是把已有 S1–S12 知识按常见追问重新组合，**不是 8 个全新的必考领域**。每题 2–3 分钟口述，重点是条件、取舍和一个实际约束。
 
@@ -4510,7 +4287,7 @@ int lowerBound(String key) {
 
 **追问**：商户长时间离线后恢复，重试队列积压怎样限速并避免旧事件覆盖新状态？事件顺序如何定义？
 
-## 5.4  六张白板图：三分钟讲清
+## 4.4  六张白板图：三分钟讲清
 
 画图只画主路径，先画 4–6 个框，再用口述补失败路径、监控和取舍。以下是自编 Mermaid 示意图，GitHub/支持的 Markdown 预览可直接渲染。
 
@@ -4601,7 +4378,7 @@ flowchart TD
 
 **口述**：客户端重试携带同一幂等键。服务端按租户+key 查已存记录，指纹相同返回原结果，不同金额返回 409；未命中时业务写入与幂等记录同事务，用唯一约束处理并发。撞键输家回查赢家，不要在 rollback-only 外层事务里继续；记录保留到重试窗口结束。取舍是存储/查询开销换重试安全。
 
-## 5.5  Java 一页易错速查（Java 17）
+## 4.5  Java 一页易错速查（Java 17）
 
 只背易错点，最终以官方 API/测试为准。依据：[Oracle Java SE 17 API](https://docs.oracle.com/en/java/javase/17/docs/api/)、[JUnit 5 User Guide](https://docs.junit.org/5.13.2/user-guide/index.html)、[Spring Transaction Management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)、[MDN HTTP Status](https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Reference/Status)。
 
@@ -4619,243 +4396,3 @@ flowchart TD
 | **HTTP 状态码** | `200` 成功、`201` 创建、`204` 无响应体；`400` 请求格式/参数错误、`401` 未认证、`403` 无权限、`404` 不存在；`409` 与资源当前状态/幂等冲突（同 key 不同金额）；`422` 语义校验失败按契约取舍；`429` 限流可带 `Retry-After`；`500` 服务内部、`502` 上游坏响应、`503` 暂不可用、`504` 上游超时。 |
 
 **考前 15 分钟只看**：金额比较与除法；Map 去重合并；`toList()` 不可变；时间窗；异常 cause 与重试次数；自调用事务失效；409 vs 400 vs 429。
-
----
-
-# 附录 A  原始题目截图存档
-
-以下截图按原稿阅读顺序归档，正文已逐段转写，截图仅用于核对原始措辞与版式。纯标题类截图（如“A-Q2”“B-Q1”小标题）与正文标题重复，已省略；其余全部保留。
-
-图号与本版题号的对应关系写在各图说明里；如果正文与截图有冲突，以**正文的题目原文与代码**为准。
-
-![图 A-01  A1 基础概念六问](images/figure-01.png)
-
-*图 A-01  A1 基础概念六问*
-
-![图 A-02  B1 Part 1 原题](images/figure-02.png)
-
-*图 A-02  B1 Part 1 原题*
-
-![图 A-03  B1 Part 2 原题](images/figure-03.png)
-
-*图 A-03  B1 Part 2 原题*
-
-![图 A-04  B1 Part 2 加分回答](images/figure-04.png)
-
-*图 A-04  B1 Part 2 加分回答*
-
-![图 A-05  B1 Part 2 核心缺陷](images/figure-05.png)
-
-*图 A-05  B1 Part 2 核心缺陷*
-
-![图 A-06  B1 Part 2 总结与正确方案](images/figure-06.png)
-
-*图 A-06  B1 Part 2 总结与正确方案*
-
-![图 A-07  A2 三步复杂度答案](images/figure-07.png)
-
-*图 A-07  A2 三步复杂度答案*
-
-![图 A-08  A2 追问与 indexed heap](images/figure-08.png)
-
-*图 A-08  A2 追问与 indexed heap*
-
-![图 A-09  A2 优化后的复杂度](images/figure-09.png)
-
-*图 A-09  A2 优化后的复杂度*
-
-![图 A-10  A2 缺陷与优化口述](images/figure-10.png)
-
-*图 A-10  A2 缺陷与优化口述*
-
-![图 A-11  A3 原题](images/figure-11.png)
-
-*图 A-11  A3 原题*
-
-![图 A-12  A3 答案与优化](images/figure-12.png)
-
-*图 A-12  A3 答案与优化*
-
-![图 A-13  A4 原题](images/figure-13.png)
-
-*图 A-13  A4 原题*
-
-![图 A-14  A4 复杂度与优化](images/figure-14.png)
-
-*图 A-14  A4 复杂度与优化*
-
-![图 A-15  A5 原题与答案](images/figure-15.png)
-
-*图 A-15  A5 原题与答案*
-
-![图 A-16  A6 原题与答案](images/figure-16.png)
-
-*图 A-16  A6 原题与答案*
-
-![图 A-17  A7 排序复杂度](images/figure-17.png)
-
-*图 A-17  A7 排序复杂度*
-
-![图 A-18  A8 原题与答案](images/figure-18.png)
-
-*图 A-18  A8 原题与答案*
-
-![图 A-19  A8 英文口述](images/figure-19.png)
-
-*图 A-19  A8 英文口述*
-
-![图 A-20  A9 Two Sum](images/figure-20.png)
-
-*图 A-20  A9 Two Sum*
-
-![图 A-21  统一答题套路](images/figure-21.png)
-
-*图 A-21  统一答题套路*
-
-![图 A-22  高频英文短句](images/figure-22.png)
-
-*图 A-22  高频英文短句*
-
-![图 A-23  B2 题组说明](images/figure-23.png)
-
-*图 A-23  B2 题组说明*
-
-![图 A-24  B2-Q1 中文题意](images/figure-24.png)
-
-*图 A-24  B2-Q1 中文题意*
-
-![图 A-25  B2-Q2 题意 + B3 标题](images/figure-25.png)
-
-*图 A-25  B2-Q2 题意 + B3 标题*
-
-![图 A-26  B3-Q1 题意 + B3-Q2 标题](images/figure-26.png)
-
-*图 A-26  B3-Q1 题意 + B3-Q2 标题*
-
-![图 A-27  B3-Q2 题意与考点总结](images/figure-27.png)
-
-*图 A-27  B3-Q2 题意与考点总结*
-
-![图 A-28  B2/B3 追问](images/figure-28.png)
-
-*图 A-28  B2/B3 追问*
-
-![图 A-29  B2/B3 代码说明](images/figure-29.png)
-
-*图 A-29  B2/B3 代码说明*
-
-![图 A-30  B2/B3 口述要点](images/figure-30.png)
-
-*图 A-30  B2/B3 口述要点*
-
-![图 A-31  LRU 题组（与 A8 同源）](images/figure-31.png)
-
-*图 A-31  LRU 题组（与 A8 同源）*
-
-![图 A-32  LRU Q2](images/figure-32.png)
-
-*图 A-32  LRU Q2*
-
-![图 A-33  B6 Q1 题组说明](images/figure-33.png)
-
-*图 A-33  B6 Q1 题组说明*
-
-![图 A-34  B6 Q2](images/figure-34.png)
-
-*图 A-34  B6 Q2*
-
-![图 A-35  C1 Q1 原题](images/figure-35.png)
-
-*图 A-35  C1 Q1 原题*
-
-![图 A-36  C1 Q2 原题](images/figure-36.png)
-
-*图 A-36  C1 Q2 原题*
-
-![图 A-37  C2 Q1 原题](images/figure-37.png)
-
-*图 A-37  C2 Q1 原题*
-
-![图 A-38  C2 Q2 原题](images/figure-38.png)
-
-*图 A-38  C2 Q2 原题*
-
-![图 A-39  C3 Q1 原题](images/figure-39.png)
-
-*图 A-39  C3 Q1 原题*
-
-![图 A-40  C3 Q2 原题](images/figure-40.png)
-
-*图 A-40  C3 Q2 原题*
-
-![图 A-41  C4 原题](images/figure-41.png)
-
-*图 A-41  C4 原题*
-
-![图 A-42  独立复杂度小题 + 出题套路](images/figure-42.png)
-
-*图 A-42  独立复杂度小题 + 出题套路*
-
-![图 A-43  B4 题面](images/figure-43.png)
-
-*图 A-43  B4 题面*
-
-![图 A-44  B4 示例输入](images/figure-44.png)
-
-*图 A-44  B4 示例输入*
-
-![图 A-45  B4 Part 2 示例](images/figure-45.png)
-
-*图 A-45  B4 Part 2 示例*
-
-![图 A-46  B4 约束与思路](images/figure-46.png)
-
-*图 A-46  B4 约束与思路*
-
-![图 A-47  B4 Part 2 思路](images/figure-47.png)
-
-*图 A-47  B4 Part 2 思路*
-
-![图 A-48  B4 追问](images/figure-48.png)
-
-*图 A-48  B4 追问*
-
-![图 A-49  B5 Q1](images/figure-49.png)
-
-*图 A-49  B5 Q1*
-
-![图 A-50  B5 Q1 答案](images/figure-50.png)
-
-*图 A-50  B5 Q1 答案*
-
-![图 A-51  B5 Q2](images/figure-51.png)
-
-*图 A-51  B5 Q2*
-
-![图 A-52  B5 边界](images/figure-52.png)
-
-*图 A-52  B5 边界*
-
-![图 A-53  B5 追问](images/figure-53.png)
-
-*图 A-53  B5 追问*
-
-![图 A-54  B5 变体](images/figure-54.png)
-
-*图 A-54  B5 变体*
-
-![图 A-55  B6 题组与 Q1](images/figure-55.png)
-
-*图 A-55  B6 题组与 Q1*
-
-![图 A-56  B6 Q1 题意](images/figure-56.png)
-
-*图 A-56  B6 Q1 题意*
-
-![图 A-57  B6 Q2](images/figure-57.png)
-
-*图 A-57  B6 Q2*
-
-![图 A-58  B6 追问与复杂度](images/figure-58.png)
-
-*图 A-58  B6 追问与复杂度*
