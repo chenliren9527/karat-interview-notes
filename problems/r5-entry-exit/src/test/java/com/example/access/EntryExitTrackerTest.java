@@ -27,8 +27,8 @@ class EntryExitTrackerTest {
                 Boolean value = super.get(key);
                 try {
                     // Amplifies the check-then-act window: an unsynchronized
-                    // implementation returns false to both threads here, while a
-                    // correctly synchronized one serializes get-then-put.
+                    // implementation lets both threads observe false here and
+                    // both enter, while a synchronized one serializes get-then-put.
                     Thread.sleep(200);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();

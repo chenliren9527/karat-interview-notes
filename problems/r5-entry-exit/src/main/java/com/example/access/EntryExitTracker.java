@@ -20,7 +20,7 @@ public class EntryExitTracker {
         this.inside = inside;
     }
 
-    public synchronized boolean enter(String employeeId) {
+    public boolean enter(String employeeId) {
         if (Boolean.TRUE.equals(inside.get(employeeId))) {
             return false;
         }
@@ -28,7 +28,7 @@ public class EntryExitTracker {
         return true;
     }
 
-    public synchronized boolean exit(String employeeId) {
+    public boolean exit(String employeeId) {
         if (!Boolean.TRUE.equals(inside.get(employeeId))) {
             return false;
         }
@@ -36,7 +36,7 @@ public class EntryExitTracker {
         return true;
     }
 
-    public synchronized boolean isInside(String employeeId) {
+    public boolean isInside(String employeeId) {
         return Boolean.TRUE.equals(inside.get(employeeId));
     }
 }

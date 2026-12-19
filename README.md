@@ -203,7 +203,7 @@ public BigDecimal averagePerCustomer(String customerId) {
 }
 ```
 
-**补测试（含同 key、同金额但不同 orderId 必须冲突）**
+**补测试**
 
 - A 三笔 10/20/15：均值 15.00；B 一笔 5：均值 5.00。
 - 空客户：返回 0，不抛异常；除不尽：按 HALF_UP 保留 2 位。
@@ -750,7 +750,7 @@ System.out.println(a.compareTo(b));
 |---|---|---|
 | 09:00–09:50 | **M1 整场限时 R2→V1**：按 20 min 设计 + 30 min 编码 | 今天不是冷诊断，而是间隔强化：R2 应更快；重点练在时限内从原题修 bug 延伸到 V1“仅统计该客户 `COMPLETED`，分子分母都只算成功笔数，无成功交易返回 0”。严格计时，不先看答案 |
 | 09:50–10:10 | 休息、走动 | 离开屏幕 |
-| 10:10–11:00 | **M1 复盘**：本笔记  M1、 R2/V1 | 对照失败测试与参考；写出 R2 与 V1 的口径差异，记录卡壳分钟和测试遗漏；把“业务口径改变先补测试”写错题卡 |
+| 10:10–11:00 | **M1 复盘**：M1 与 R2/V1 的答案就在 D0 段 | 对照失败测试与参考；写出 R2 与 V1 的口径差异，记录卡壳分钟和测试遗漏；把“业务口径改变先补测试”写错题卡 |
 | 11:00–14:30 | 午饭、午休、散步 | 至少 30–45 min 真正离屏休息 |
 | 14:30–15:20 | **F1 支付账本部分退款（T1 加功能）**：[f1-payment-refunds](problems/f1-payment-refunds/README.md)，限时 35 min，余下对照验收规则 | 同退款 ID 同 payload 返回原退款，即使支付已退完；不同 payload 重用同一 ID 应抛 `IllegalStateException`；超额/非法输入不改状态且不占 ID；整数分、不超退、`refundsFor` 有序不可变。把今天 R2 的边界思维迁到金额规则 |
 | 15:20–15:40 | 休息 | 离开屏幕 |
@@ -758,7 +758,7 @@ System.out.println(a.compareTo(b));
 | 16:25–16:40 | 休息、拉伸 | 不刷手机题 |
 | 16:40–17:20 | **Quickfire B（T1 语言）** `Q7–Q10` + `P3/P6/P12` | checked/unchecked、finally/try-with-resources、保留 cause、重试分类；能用 R7/V3 的矩阵解释非瞬态不重试 |
 | 17:20–19:30 | 晚饭、散步、完全休息 | 不学习 |
-| 19:30–20:10 | **T2 主干 · S3 缓存 + S-V3 删缓存失败** | S3 先 3 分钟口述 cache-aside、穿透/击穿/雪崩、TTL 与 tradeoff；S-V3 重点：DB 已提交但删缓存失败的 TTL 兜底、重试/outbox、binlog/CDC 与延迟从库回填竞态。状态好可顺带标记 常规混合 Set 1（选做） 里 `EST-4` 缓存回源；不强制做整套 |
+| 19:30–20:10 | **T2 主干 · S3 缓存 + S-V3 删缓存失败** | S3 先 3 分钟口述 cache-aside、穿透/击穿/雪崩、TTL 与 tradeoff；S-V3 重点：DB 已提交但删缓存失败的 TTL 兜底、重试/outbox、binlog/CDC 与延迟从库回填竞态。若有余力，口述 EST-4 缓存回源。 |
 | 20:10 后 | 休息 | 不新增任务 |
 
 **本日实际题目（已直接拆到本段；完整题面/答案在 README 对应标题）**：
@@ -924,7 +924,7 @@ System.out.println(a.compareTo(b));
 
 ```java
 public Refund refund(String refundId, String paymentId, long amountCents) {
-    throw new UnsupportedOperationException("Partial refunds are not implemented yet");
+    throw new UnsupportedOperationException("Refunds are not implemented");
 }
 ```
 
@@ -1356,7 +1356,7 @@ try (Res r = new Res()) {
 4. **16–27 分钟 · 加一个功能**：先列成功路径、重试/冲突/失败路径和写入顺序；再编码并保留旧行为。
 5. **27–30 分钟 · 验证与口述**：全量 `mvn test`；口述 diff、边界、取舍、生产化（事务/锁/唯一约束/索引）和还能补的回归测试。
 
-详细参考与常见错误清单见 。所有 D1/D2 验收测试、参考实现、关键 diff 与中英文口述都可在其中核对；建议独立做完再看参考源码。
+详细参考与常见错误清单见 D0/D1 的本日答案；D1/D2 验收测试、参考实现、关键 diff 与中英文口述都已在对应日期段内，建议独立做完再看参考源码。
 
 **与现有备考计划的配合**
 
@@ -1381,8 +1381,8 @@ try (Res r = new Res()) {
 
 | 项目 | 主要考点 | 起始测试 | 完整参考 |
 |---|---|---|---|
-| D1 Account Ledger | 金额边界、Stream 分组过滤、BigDecimal 舍入、幂等键、失败原子性 | 16 条：基线 6 绿；Stage1 2 红；Stage2 3 红；Stage3 5 红 | AccountLedger.java（参考源码见 ） |
-| D2 Room Booking | 半开区间、过滤与比较器、不可变快照、确定性 ID、批量操作原子性 | 18 条：基线 6 绿；Stage1 2 红 1 绿；Stage2、Stage3 全部红 | RoomBookingService.java（参考源码见 ） |
+| D1 Account Ledger | 金额边界、Stream 分组过滤、BigDecimal 舍入、幂等键、失败原子性 | 16 条：基线 6 绿；Stage1 2 红；Stage2 3 红；Stage3 5 红 | AccountLedger.java（参考源码见 D0 本日答案） |
+| D2 Room Booking | 半开区间、过滤与比较器、不可变快照、确定性 ID、批量操作原子性 | 18 条：基线 6 绿；Stage1 2 红 1 绿；Stage2、Stage3 全部红 | RoomBookingService.java（参考源码见附录 C.3） |
 
 起始代码位于各项目 `src/main/java`，验收测试位于各自 `src/test/java`，详细题意见项目 README。验证记录：在临时副本把起始 `AccountLedger.java` 或 `RoomBookingService.java` 换成对应参考文件后，D1 为 16/16、D2 为 18/18 全绿；起始项目仅基线测试全绿。
 
@@ -1534,7 +1534,7 @@ public class PaymentService {
 **问题**
 
 - 幂等键已经通过 header 传入并写入 `payment.idempotency_key`，但服务层只校验非空，完全没拿它查旧记录；客户端、网关或超时后的重试都会再插一条。
-- `schema.sql` 没有 `(tenant_id, idempotency_key)` 唯一约束；即使先查后插，并发时两个线程仍可能都查不到并各插一条。
+- `schema.sql` 已定义 `(tenant_id, idempotency_key)` 唯一约束，但服务层没有先查旧记录、也没有处理撞键；重试同 key 会直接触发 `DataIntegrityViolationException`，而不是返回原记录或 409。
 - 同一 key 携带不同金额时没有 409 语义：当前实现根本不比较旧记录。
 - 现有实现直接把新记录写成 `SUCCESS`。本题没有确认/回调流程，参考实现保持 `SUCCESS` 以兼容公开 API；若要做异步两阶段，应另加 `PENDING → SUCCESS` 状态推进，不能只改初始状态。
 
@@ -1556,13 +1556,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 }
 ```
 
-再给 `src/main/resources/schema.sql` 的建表语句后追加唯一索引：
-
-```sql
-CREATE UNIQUE INDEX uk_payment_idem ON payment (tenant_id, idempotency_key);
-```
-
-最后替换为完整的 `PaymentService.java`：
+项目里的 `schema.sql` 已经带唯一约束，无需再改表；最后替换为完整的 `PaymentService.java`：
 
 ```java
 package com.example.payments.service;
@@ -2920,7 +2914,7 @@ class V5AcceptanceTest {
 
 > **→** 重试要有上限、指数退避 + jitter，只对幂等操作评估重试瞬态错误：超时、部分可恢复的 5xx，以及遵守 `Retry-After`、有预算的 429；其余一般 4xx 不重试，501 等确定性 5xx 也不盲目重试；重试收敛到一层，别客户端和网关都重试做乘法；下游熔断时快速失败；用 retry budget 把总重试量和整体成功率挂钩。
 >
-> **EN｜** Bound retries with exponential backoff and jitter, retry only idempotent and retryable failures (timeouts, 5xx, 429) and never 4xx, and collapse retries to one layer — client and gateway both retrying multiplies load. Fail fast when the dependency's circuit is open, and cap total retries with a retry budget tied to the success rate.
+> **EN｜** Bound retries with exponential backoff and jitter, retry only idempotent and retryable failures (timeouts, some transient 5xx, and an honorably-budgeted 429) and never most other 4xx, and collapse retries to one layer — client and gateway both retrying multiplies load. Fail fast when the dependency's circuit is open, and cap total retries with a retry budget tied to the success rate.
 
 - **熔断和限流区别？（Circuit breaking vs rate limiting — what is the difference?）**
 
@@ -3354,11 +3348,11 @@ System.out.println(x + " " + y);
 |---|---|---|
 | 09:00–09:50 | **M2 整场盲练 R6→V2**：直接在 [r6-city-autocomplete](problems/r6-city-autocomplete/README.md) 上先修缓存失效，再做 V2 幂等新增/删除/校验；也可对照独立 v2 项目要求 | 20 min 设计 +30 min 编码；先不看参考；测试要覆盖旧前缀缓存、重复 add、remove、删后重加、空白输入 |
 | 09:50–10:10 | 休息、走动 | 离开屏幕 |
-| 10:10–11:00 | **M2 复盘**：本笔记  M2、R6/V2 答案 | 对照红转绿、是否清对缓存、返回不可变、删除不存在 false、非法输入不改状态；口述 60 秒取舍 |
+| 10:10–11:00 | **M2 复盘**：M2 与 R6/V2 的答案就在本日下面 | 对照红转绿、是否清对缓存、返回不可变、删除不存在 false、非法输入不改状态；口述 60 秒取舍 |
 | 11:00–14:00 | 午饭、午休、散步 | 至少 2 小时离屏休息 |
 | 14:00–14:50 | **M3 整场盲练 R7→V3/V6**：按本笔记 ；在 [r7-pricing-retries](problems/r7-pricing-retries/README.md) 做异常矩阵和可配置 maxAttempts | 20 min 设计（重试/超时/幂等/可观测）+30 min 编码；先盲练，注意旧单参构造器默认 3 次和非法 N 校验 |
 | 14:50–15:05 | 休息 | 补水、伸展 |
-| 15:05–15:55 | **M3 复盘**：本笔记  M3、V3/V6 | 画调用次数矩阵：持续瞬态=N 次；前 N-1 失败第 N 成功=N 次；业务/非瞬态=1 次；不额外调用；异常类型/cause 是否正确。对照自己 R7 的卡点 |
+| 15:05–15:55 | **M3 复盘**：V3/V6 与 M3 调用矩阵就在本日下面 | 画调用次数矩阵：持续瞬态=N 次；前 N-1 失败第 N 成功=N 次；业务/非瞬态=1 次；不额外调用；异常类型/cause 是否正确。对照自己 R7 的卡点 |
 | 15:55–16:10 | 休息 | 不再写代码 |
 | 16:10–16:50 | **Breadth：S11 容量估算 + S12 发布迁移 + S-V8** | S11 只背：QPS 公式、存储日增×保留×副本、带宽=QPS×响应、2–3 倍余量；S12：expand-contract、双写回填校验切读删旧、蓝绿/金丝雀、可回滚；S-V8 口述旧版本运行中改类型。可只读骨架和加分点 |
 | 16:50–17:30 | 晚饭前休息/散步 | 不学习 |
@@ -3958,7 +3952,7 @@ System.out.println(s);
 | 幂等/唯一约束/重试返回同一结果 | **D0 D1 `transfer` 幂等+冲突+失败原子性** | D1 F1 退款、D2 R1 支付唯一约束、D3 S4 消费幂等、D6 R7 重试安全 | D8 错题卡；高频 `OPS-1` 旧版/回放取舍 |
 | 业务聚合口径/边界/加功能 | **D0 R2 均值→D1 M1 R2→V1**；D1 F1 | D5 F2 正常基线加功能；D7 M2/M3 同库扩展 | D8 只回炉最低分编码关键改动 |
 | 找已有设计缺陷/估算/止损 | **D0 EST-2、REV-2、OPS-1** | **D1 下午 REV-1、REV-3、EST-1**；D5 S6/S7、D6 S10、D7 S11 | **D8 高频六连抽 20 分钟**（六题全部二次提取） |
-| 缓存一致性与保护 DB | D1 晚 S3/S-V3 | D7 M2 R6/V2；D8 六连抽中的 REV-2/EST-1 存储思维可迁移 | D8 错题卡；常规混合 Set 3（选做） `OPS-3` 仅备用 |
+| 缓存一致性与保护 DB | D1 晚 S3/S-V3 | D7 M2 R6/V2；D8 六连抽中的 REV-2/EST-1 存储思维可迁移 | D8 错题卡；附录 C.2 的 `OPS-3` 仅选做 |
 | 并发/锁/幂等临界区 | D0 Quickfire A equals/hashCode；D0 D1 transfer 原子性 | D1 F1 单线程契约与并发取舍、D3 R5、D5 Quickfire Q22、D6 Q23/Q24 | D8 六连抽 REV-1/OPS-1；D1 项目选做作为额外综合 |
 | 重试/超时/熔断/降级 | D1 Quickfire Q10；D1 REV-1 重试导致重复 CPU 任务 | D3 S4、D6 R7+S10、D7 M3 | D8 六连抽 OPS-1/REV-1，以及错误卡中的重试放大 |
 | 索引/排序/稳定游标 | D2 S2/S-V2 | D5 F2 键集分页；D7 M2 `removeCity`/排序稳定 | D8 错题卡+容量/分页口述 |
@@ -3972,7 +3966,7 @@ System.out.println(s);
 1. **只保底线版（约 30–40 分钟）**：晚饭后休息到 21:15；`Breadth 1 题 3 分钟口述 + 对照` → `错题卡` → `Quickfire 1 题/1 个输出`。不写代码，不补到深夜。
 2. **加班 21:30 后到家**：直接晚餐洗漱；22:00–22:20 只做一道已做过的 T1 高频回忆（先 EST-2/REV-2/OPS-1 或 R2/D1 的错点）/一段 60 秒英文口述；22:25 停。连续加班两天时主动舍弃 `F2` 或 `R1/R7` 的完整限时实现，改为口述验收 + 看参考关键点；已完成的 R2、D1、F1 不补做。
 3. **某道编码题 30 分钟完全卡住**：停止硬耗，写三行（现象/已排除/下一步），看参考的“根因/最小修改”，合上后自己重敲关键 5–10 行；第二天晨间回忆一次。不要整晚耗一题。
-4. **模拟没做完**：优先复盘失分点而不是重做整套。M1–M3 的核心是暴露问题；D2、V4/V5、R3/R4/R8–R11 与常规 常规混合 Set 1（选做）–4 未做部分属于 T3 可选强化，不是考试通过条件。
+4. **模拟没做完**：优先复盘失分点而不是重做整套。M1–M3 的核心是暴露问题；D2、V4/V5、R3/R4/R8–R11 与附录 C 的选做场景题属于 T3 可选强化，不是考试通过条件。
 5. **疲劳信号**：连续打哈欠、读题三遍不进脑、心跳快/烦躁 → 立即结束学习去睡觉。考前 9 天保持稳定作息比多刷两题收益大。
 
 ### 考试日与 29 日缓冲
@@ -3989,7 +3983,7 @@ System.out.println(s);
 **不开新主题，不再做新整场；只保温、恢复。**
 
 - 上午照常或按工作安排；不额外加量。
-- 21:00–21:25：轻量回忆高频六连抽或 常规混合 Set 4（选做） 中自己最弱的 2 个题，只口述不写长答案。
+- 21:00–21:25：轻量回忆高频六连抽或附录 C.2 中自己最弱的 2 个题，只口述不写长答案。
 - 21:25–21:40：读 60 秒中英文自我介绍与英文模板一遍；整理证件/环境。
 - 21:40 后停止学习，早睡。29 日起床按上面的考试日流程。
 
@@ -4295,7 +4289,7 @@ flowchart LR
     R -->|"allow / deny"| G2
 ```
 
-**口述**：多个网关不能各放本地桶，否则总额度被实例数放大。按用户+接口+窗口把令牌桶/滑窗状态放 Redis，Lua 脚本原子完成补充、扣减、过期，用服务端时间避免时钟漂移。拒绝返回 429 + Retry-After；Redis 故障时按业务选 fail-open 保守放行或 fail-closed 保保护，并监控误限。
+**口述**：多个网关不能各放本地桶，否则总额度被实例数放大。按用户+接口+窗口把令牌桶/滑窗状态放 Redis，Lua 脚本原子完成补充、扣减、过期，用服务端时间避免时钟漂移。拒绝返回 429 + Retry-After；Redis 故障时按业务选 fail-open 保守放行或 fail-closed 保护，并监控误限。
 
 ### 图 B6  支付幂等
 
