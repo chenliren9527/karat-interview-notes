@@ -9,8 +9,7 @@ import java.util.Objects;
 /**
  * In-memory payment ledger with merchant-level captured totals.
  *
- * <p>Recording payments, gross totals and read-side refund queries already work.
- * The refund write path is the feature you need to add.
+ * <p>Records payments, maintains merchant totals and exposes read-side refund queries.
  */
 public final class PaymentLedger {
 

@@ -10,8 +10,7 @@ import java.util.Optional;
 /**
  * In-memory product catalog.
  *
- * <p>Adding products, looking them up and listing active products already work.
- * Filtered keyset pagination is the feature you need to add.
+ * <p>Stores products and supports lookup and active-product listing.
  */
 public final class ProductCatalog {
 
@@ -53,18 +52,15 @@ public final class ProductCatalog {
     /**
      * Returns a filtered page of active products using keyset pagination.
      *
-     * <p>This is the feature to implement. See this project's README for the
-     * exact filter, ordering, cursor and validation rules.
-     *
      * @param category      optional category filter; null means all categories
      * @param minPriceCents optional inclusive minimum price; null means no minimum
      * @param maxPriceCents optional inclusive maximum price; null means no maximum
      * @param afterSku      optional exclusive SKU lower bound; null starts from the first SKU
      * @param limit         page size, from 1 through {@link #MAX_PAGE_SIZE} inclusive
-     * @throws UnsupportedOperationException until the feature is implemented
+     * @throws UnsupportedOperationException if this search mode is not available
      */
     public CatalogPage search(String category, Long minPriceCents, Long maxPriceCents,
                               String afterSku, int limit) {
-        throw new UnsupportedOperationException("Filtered catalog search is not implemented yet");
+        throw new UnsupportedOperationException("Filtered catalog search is not implemented");
     }
 }

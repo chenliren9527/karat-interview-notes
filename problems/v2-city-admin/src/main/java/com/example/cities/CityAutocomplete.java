@@ -22,6 +22,6 @@ public class CityAutocomplete {
     }
 
     public boolean removeCity(String city) {
-        throw new UnsupportedOperationException("removeCity is not implemented yet");
+        throw new UnsupportedOperationException("removeCity is not implemented");
     }
 }

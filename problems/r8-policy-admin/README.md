@@ -1,7 +1,5 @@
 # Policy Admin Service
 
-> **练习类型：功能补齐 · 软删除 + 审计。** 对应当前 GCB5 口径中的 *adding functionality to an existing codebase*：在已有管理服务上补齐可审计删除。它从 failing tests 出发，不属于全绿基线；从健康基线开始的功能扩展见 F1、F2。
-
 Administrative operations for policies, used by the internal back office.
 
 Spring Boot 3.3 · Java 17 · Spring Data JPA · H2 (in-memory, per run)
@@ -41,17 +39,3 @@ src/main/java/com/example/policyadmin/
 ├── repo/{PolicyRepository,AuditEntryRepository}.java
 └── service/PolicyAdminService.java
 ```
-
-Background and a longer walkthrough: [main notes](../../README.md) §2.13.
-
-## 中文说明
-
-**题意**：保单删除要可审计。
-
-**要求**：删除是软删除并写一条审计；列表不返回已删除记录；重复删除应幂等。
-
-## Regression test exercise
-
-After the suite is green, add one test that would fail if the fix were removed:
-
-- delete the same policy twice → one audit row, no duplicate.

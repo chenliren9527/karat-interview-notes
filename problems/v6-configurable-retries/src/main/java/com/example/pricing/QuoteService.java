@@ -10,7 +10,7 @@ public class QuoteService {
     }
 
     public QuoteService(PricingClient client, int maxAttempts) {
-        throw new UnsupportedOperationException("Configurable attempts are not implemented yet");
+        throw new UnsupportedOperationException("Configurable attempts are not implemented");
     }
 
     public Quote fetchQuote(String id) {

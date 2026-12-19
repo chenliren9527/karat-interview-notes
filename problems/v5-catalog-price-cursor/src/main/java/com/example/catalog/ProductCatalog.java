@@ -10,8 +10,7 @@ import java.util.Optional;
 /**
  * In-memory product catalog.
  *
- * <p>Adding products, looking them up and listing active products already work.
- * Filtered keyset pagination is the feature you need to add.
+ * <p>Stores products and supports lookup and active-product listing.
  */
 public final class ProductCatalog {
 
@@ -89,6 +88,6 @@ public final class ProductCatalog {
 
     public CatalogPage searchByPrice(String category, Long minPriceCents, Long maxPriceCents,
                                      String afterCursor, int limit) {
-        throw new UnsupportedOperationException("Price-ordered search is not implemented yet");
+        throw new UnsupportedOperationException("Price-ordered search is not implemented");
     }
 }

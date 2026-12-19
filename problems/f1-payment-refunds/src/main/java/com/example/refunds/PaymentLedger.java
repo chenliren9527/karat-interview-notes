@@ -9,8 +9,7 @@ import java.util.Objects;
 /**
  * In-memory payment ledger with merchant-level captured totals.
  *
- * <p>Recording payments, gross totals and read-side refund queries already work.
- * The refund write path is the feature you need to add.
+ * <p>Records payments, maintains merchant totals and exposes read-side refund queries.
  */
 public final class PaymentLedger {
 
@@ -99,13 +98,9 @@ public final class PaymentLedger {
     /**
      * Applies a full or partial refund to a captured payment.
      *
-     * <p>This is the feature to implement. See this project's README for the
-     * acceptance rules, including retry idempotency, conflicting reuse of a
-     * refund ID, and over-refund protection.
-     *
-     * @throws UnsupportedOperationException until the feature is implemented
+     * @throws UnsupportedOperationException if refunds are not available
      */
     public Refund refund(String refundId, String paymentId, long amountCents) {
-        throw new UnsupportedOperationException("Partial refunds are not implemented yet");
+        throw new UnsupportedOperationException("Refunds are not implemented");
     }
 }
