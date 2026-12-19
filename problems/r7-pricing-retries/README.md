@@ -16,6 +16,12 @@ mvn test
 - `TransientException` — the dependency timed out or replied 5xx.
 - `BusinessException` — the request itself is invalid (unknown product, bad
   parameters). Retrying will not help.
+- Any other exception (including a non-transient checked exception such as
+  `IOException`) is attempted once and then wrapped in
+  `IllegalStateException("Non-retryable failure", cause)`, preserving the
+  original cause and making no further call.
+
+Retries use a total budget of three attempts, including the first call.
 
 ## Layout
 

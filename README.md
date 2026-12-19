@@ -4450,8 +4450,9 @@ public class PolicyService {
 
         return policies.stream()
                 .map(p -> {
-                    Customer c = customers.get(p.getCustomerId());
-                    return new PolicyView(p.getId(), c == null ? "UNKNOWN" : c.getName(), p.getStatus());
+                    Customer c = Objects.requireNonNull(customers.get(p.getCustomerId()),
+                            "missing customer for policy " + p.getId());
+                    return new PolicyView(p.getId(), c.getName(), p.getStatus());
                 })
                 .toList();
     }
@@ -4462,7 +4463,7 @@ public class PolicyService {
 
 - 用 Hibernate Statistics 断言：查询次数从 1+N 降到 2。
 - 返回的客户名正确（Alice / Bob / Alice）。
-- 客户被删或缺失：显示 UNKNOWN，不抛异常。
+- 客户被删或缺失：仍按当前服务约定拒绝处理（抛异常），不在本题范围。
 
 > **→** 根因是循环里逐条查客户，形成 1+N。修法是先收集客户 id，`findAllById` 一次查回，用 `Collectors.toMap` 建 id 到客户的索引，再在内存里组装；查询次数从 1+N 降到 2。
 >

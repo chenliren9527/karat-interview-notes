@@ -8,7 +8,8 @@ Java 17 · Spring Boot 3.3 · Spring Data JPA · H2 · Maven.
 
 Only `COMPLETED` transactions for the requested customer may contribute to the average, and only those transactions count in the denominator. A customer with no `COMPLETED` transactions must receive zero even when they have `FAILED` transactions. Keep `list()` and existing rounding behavior unchanged. Do not use a global or cross-customer average.
 
-Use the repository's customer-and-status query rather than loading all transactions.
+Add a repository query that fetches a customer's transactions by status, and use
+it rather than loading all transactions.
 
 ## Build and test
 

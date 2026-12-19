@@ -21,14 +21,17 @@ class EntryExitTrackerTest {
 
     @Test
     void onlyOneConcurrentEntryIsAccepted() throws Exception {
-        CyclicBarrier bothHaveRead = new CyclicBarrier(2);
         EntryExitTracker tracker = new EntryExitTracker(new HashMap<String, Boolean>() {
             @Override
             public Boolean get(Object key) {
                 Boolean value = super.get(key);
                 try {
-                    bothHaveRead.await(5, TimeUnit.SECONDS);
-                } catch (Exception e) {
+                    // Amplifies the check-then-act window: an unsynchronized
+                    // implementation returns false to both threads here, while a
+                    // correctly synchronized one serializes get-then-put.
+                    Thread.sleep(200);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
                     throw new IllegalStateException(e);
                 }
                 return value;
@@ -50,5 +53,41 @@ class EntryExitTrackerTest {
         pool.shutdown();
 
         assertThat(accepted.get()).isEqualTo(1);
+        assertThat(tracker.isInside("e1")).isTrue();
+    }
+
+    @Test
+    void onlyOneConcurrentExitIsAccepted() throws Exception {
+        EntryExitTracker tracker = new EntryExitTracker(new HashMap<String, Boolean>() {
+            @Override
+            public Boolean get(Object key) {
+                Boolean value = super.get(key);
+                try {
+                    Thread.sleep(200);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(e);
+                }
+                return value;
+            }
+        });
+        assertThat(tracker.enter("e1")).isTrue();
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        AtomicInteger accepted = new AtomicInteger();
+        Runnable task = () -> {
+            if (tracker.exit("e1")) {
+                accepted.incrementAndGet();
+            }
+        };
+
+        Future<?> first = pool.submit(task);
+        Future<?> second = pool.submit(task);
+        first.get(5, TimeUnit.SECONDS);
+        second.get(5, TimeUnit.SECONDS);
+        pool.shutdown();
+
+        assertThat(accepted.get()).isEqualTo(1);
+        assertThat(tracker.isInside("e1")).isFalse();
     }
 }

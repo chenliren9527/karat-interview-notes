@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Existing behaviour that must stay green throughout all three stages.
+ * Baseline room-booking behaviour.
  */
 class RoomBookingTest {
 

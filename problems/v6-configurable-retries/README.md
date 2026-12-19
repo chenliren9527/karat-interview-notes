@@ -14,7 +14,7 @@ Add:
 public QuoteService(PricingClient client, int maxAttempts)
 ```
 
-- `maxAttempts` must be at least 1; otherwise the constructor throws `IllegalArgumentException`. Do not silently default an invalid value.
+- `maxAttempts` must be at least 1; otherwise the constructor throws `IllegalArgumentException` whose message mentions `maxAttempts`. Do not silently default an invalid value.
 - Keep the single-argument constructor working and defaulting to **three total attempts**.
 - Only `TransientException` consumes an attempt. A persistent transient failure makes exactly `maxAttempts` total calls and propagates the original `TransientException` type.
 - Success returns immediately without an extra call. Transient failures on the first N−1 calls followed by success on call N return the quote.

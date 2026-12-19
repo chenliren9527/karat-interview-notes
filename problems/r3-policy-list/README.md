@@ -16,6 +16,11 @@ Spring Boot 3.3 · Java 17 · Spring Data JPA · H2 (in-memory, per run)
 for every policy of the tenant. Customers are expected to exist; a missing
 customer row is an error today.
 
+The request must not issue one customer query per policy. Load the tenant's
+policies and their customers in a constant number of queries (no more than two
+prepared statements) regardless of how many policies the tenant has. Consider
+an index on `policy(tenant_id)` for the tenant lookup.
+
 ## Run
 
 ```bash

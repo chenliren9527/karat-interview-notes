@@ -1,6 +1,5 @@
 package com.example.refunds;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -16,17 +15,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class V4ConcurrencyAcceptanceTest {
 
-    private PaymentLedger ledger;
-
-    @BeforeEach
-    void setUp() {
-        ledger = new PaymentLedger();
-        ledger.record(new Payment("pay-concurrent", "merchant-a", 10_000));
-        ledger.record(new Payment("pay-retry", "merchant-b", 10_000));
-    }
+    private static final int ROUNDS = 200;
 
     @Test
     void distinctRefundIdsCannotOverRefundUnderConcurrency() throws Exception {
+        for (int round = 0; round < ROUNDS; round++) {
+            assertOneSuccessfulRefund();
+        }
+    }
+
+    private static void assertOneSuccessfulRefund() throws Exception {
+        PaymentLedger ledger = new PaymentLedger();
+        ledger.record(new Payment("pay-concurrent", "merchant-a", 10_000));
+
         int threads = 8;
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         CountDownLatch start = new CountDownLatch(1);
@@ -55,11 +56,10 @@ class V4ConcurrencyAcceptanceTest {
             }
 
             assertThat(succeeded).isEqualTo(1);
-            assertThat(overRefunded).isEqualTo(7);
+            assertThat(overRefunded).isEqualTo(threads - 1);
             assertThat(ledger.refundsFor("pay-concurrent")).hasSize(1);
             assertThat(ledger.refundedCentsFor("pay-concurrent")).isEqualTo(6_000);
             assertThat(ledger.netCapturedCentsFor("merchant-a")).isEqualTo(4_000);
-            assertThat(ledger.netCapturedCentsFor("merchant-b")).isEqualTo(10_000);
         } finally {
             pool.shutdownNow();
         }
@@ -67,6 +67,15 @@ class V4ConcurrencyAcceptanceTest {
 
     @Test
     void sameRefundIdConcurrentRetryIsIdempotent() throws Exception {
+        for (int round = 0; round < 50; round++) {
+            assertSameRefundIdRetryIsIdempotent();
+        }
+    }
+
+    private static void assertSameRefundIdRetryIsIdempotent() throws Exception {
+        PaymentLedger ledger = new PaymentLedger();
+        ledger.record(new Payment("pay-retry", "merchant-b", 10_000));
+
         int threads = 8;
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         CountDownLatch start = new CountDownLatch(1);
@@ -88,7 +97,6 @@ class V4ConcurrencyAcceptanceTest {
             assertThat(ledger.refundsFor("pay-retry")).containsExactly(new Refund("same-id", "pay-retry", 4_000));
             assertThat(ledger.refundedCentsFor("pay-retry")).isEqualTo(4_000);
             assertThat(ledger.netCapturedCentsFor("merchant-b")).isEqualTo(6_000);
-            assertThat(ledger.netCapturedCentsFor("merchant-a")).isEqualTo(10_000);
         } finally {
             pool.shutdownNow();
         }

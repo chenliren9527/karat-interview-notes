@@ -15,11 +15,13 @@ mvn test
 ## Usage
 
 ```java
-var duplicates = new Deduper().findDuplicates(files);
+Map<String, List<String>> duplicates = new Deduper().findDuplicates(files);
 ```
 
-The result groups duplicate paths. The key identifies the group by content — a
-content hash, or the content itself, optionally combined with the size.
+The result groups duplicate paths. The map key identifies a group by content
+hash, with file size used only as a cheap pre-filter. Two files are duplicates
+only when their bytes are identical; same-size files with different content must
+not be grouped. Empty files are skipped because a symlink saves no space.
 
 ## Layout
 

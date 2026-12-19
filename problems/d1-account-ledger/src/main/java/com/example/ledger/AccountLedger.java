@@ -106,6 +106,12 @@ public final class AccountLedger {
      * entry to the source and a TRANSFER_IN entry to the destination.
      *
      * @throws UnsupportedOperationException if transfers are not available
+     * @throws IllegalArgumentException if text fields are blank, the amount is
+     *         non-positive, the accounts are equal, or the source has
+     *         insufficient funds
+     * @throws IllegalStateException if an accepted transfer ID is reused with
+     *         a different source, destination or amount
+     * @throws NoSuchElementException if either account does not exist
      */
     public TransferReceipt transfer(String transferId, String fromAccountId,
                                     String toAccountId, long amountCents) {

@@ -6,6 +6,7 @@ import java.util.Map;
 /**
  * Tracks whether an employee is currently inside the office.
  * IN is accepted only when the employee is outside; OUT only when inside.
+ * Callers may invoke {@code enter}, {@code exit} and {@code isInside} concurrently.
  */
 public class EntryExitTracker {
 
@@ -19,7 +20,7 @@ public class EntryExitTracker {
         this.inside = inside;
     }
 
-    public boolean enter(String employeeId) {
+    public synchronized boolean enter(String employeeId) {
         if (Boolean.TRUE.equals(inside.get(employeeId))) {
             return false;
         }
@@ -27,7 +28,7 @@ public class EntryExitTracker {
         return true;
     }
 
-    public boolean exit(String employeeId) {
+    public synchronized boolean exit(String employeeId) {
         if (!Boolean.TRUE.equals(inside.get(employeeId))) {
             return false;
         }
@@ -35,7 +36,7 @@ public class EntryExitTracker {
         return true;
     }
 
-    public boolean isInside(String employeeId) {
+    public synchronized boolean isInside(String employeeId) {
         return Boolean.TRUE.equals(inside.get(employeeId));
     }
 }

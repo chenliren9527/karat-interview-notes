@@ -12,7 +12,9 @@ Spring Boot 3.3 · Java 17 · Spring Data JPA · H2 (in-memory, per run)
 ## Service
 
 - `list(tenantId)` — policies of a tenant; deleted policies are excluded.
-- `deletePolicy(id, actor)` — soft-deletes the policy (`deleted_at`) and appends an audit entry.
+- `deletePolicy(id, actor)` — soft-deletes the policy (`deleted_at`) and appends
+  an audit entry. Deleting an already-deleted policy is idempotent and must not
+  create a second audit entry.
 
 ## Run
 

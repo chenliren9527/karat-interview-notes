@@ -34,4 +34,5 @@ Run from a project directory:
 mvn test
 ```
 
-The reference implementations, design notes and review material for these projects are maintained in the [repository notes](../README.md). Source code, Javadoc and tests in each project are authoritative for that project's API and behavior.
+Source code, Javadoc and tests in each project are authoritative for that
+project's API and behavior.

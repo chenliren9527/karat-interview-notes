@@ -95,6 +95,7 @@ public final class RoomBookingService {
      * The returned snapshot is unmodifiable and no state is changed.
      *
      * @throws UnsupportedOperationException if availability search is not available
+     * @throws IllegalArgumentException if the interval is invalid or minCapacity < 1
      */
     public List<Room> findAvailableRooms(int startMinute, int endMinute, int minCapacity) {
         throw new UnsupportedOperationException("Availability search is not implemented");
@@ -105,6 +106,11 @@ public final class RoomBookingService {
      * seriesId + "-" + (i+1) and starts intervalMinutes after the previous one.
      *
      * @throws UnsupportedOperationException if recurring bookings are not available
+     * @throws IllegalArgumentException if text fields are blank, occurrences < 1,
+     *         intervalMinutes is less than the occurrence duration, a generated ID
+     *         already exists, or the series would extend beyond the end of the day
+     * @throws NoSuchElementException if the room does not exist
+     * @throws IllegalStateException if an occurrence overlaps an existing booking
      */
     public List<Booking> bookSeries(String seriesId, String roomId, String title,
                                     TimeRange firstRange, int occurrences, int intervalMinutes) {

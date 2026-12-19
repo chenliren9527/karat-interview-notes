@@ -23,6 +23,18 @@ Content-Type: application/json
 
 Both headers are required; `amount` is a decimal with two places.
 
+## Idempotency contract
+
+`(tenant_id, idempotency_key)` identifies one logical request. The service must:
+
+- return the original payment when a key is retried with the same payload;
+- return `409 Conflict` when a key is reused with a different amount or a
+  different `orderId`, without overwriting the original record;
+- deduplicate concurrent retries so the same key produces exactly one payment,
+  backed by a database unique constraint on `(tenant_id, idempotency_key)`.
+
+The key must be persisted with the payment, not kept only in memory.
+
 ## Run
 
 ```bash
