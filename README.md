@@ -11,6 +11,7 @@
 **从上往下按日期学，不需要跳章。** 每个 Day 先给限时安排，紧接着给当天实际题目；题目下面直接附完整答案、要写的参考代码、口述稿和考官信号。先只看日程与题面独立作答，再看当天答案，完成后进入下一天。
 
 - Coding 项目运行说明在各项目英文 README；源码、Javadoc、测试是行为真相。
+- 全部项目目录与链接见 [problems/README.md](problems/README.md)。
 - 每天先回忆昨日错题，限时编码并出声；结束后写 3 行错题卡，次日先提取。
 - Breadth 与语言题先计时口述再看答案；最后一天只复现高频题，不新学。
 
@@ -1141,12 +1142,11 @@ public synchronized Refund refund(String refundId, String paymentId, long amount
 
 > 也可以用 `ReentrantLock` 或读写锁实现同样语义；不能只给 `payments`/`refunds` 换成 `ConcurrentHashMap` 就结束，因为“查余额再插入”的复合操作仍需原子化。生产多实例场景应依赖数据库事务、行锁/乐观版本和唯一约束，而不是 JVM 的 `synchronized`。
 
-**完整并发验收测试**（`src/test/java/com/example/refunds/V4ConcurrencyAcceptanceTest.java`，原 `PaymentLedgerTest` 与 `RefundAcceptanceTest` 继续保留）：
+**完整并发验收测试**（`src/test/java/com/example/refunds/V4ConcurrencyAcceptanceTest.java`；提交文件用 `ROUNDS=200` 与 `ROUNDS=50` 多轮重复，避免并发竞态偶发假绿）：
 
 ```java
 package com.example.refunds;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -1162,17 +1162,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class V4ConcurrencyAcceptanceTest {
 
-    private PaymentLedger ledger;
-
-    @BeforeEach
-    void setUp() {
-        ledger = new PaymentLedger();
-        ledger.record(new Payment("pay-concurrent", "merchant-a", 10_000));
-        ledger.record(new Payment("pay-retry", "merchant-b", 10_000));
-    }
+    private static final int ROUNDS = 200;
 
     @Test
     void distinctRefundIdsCannotOverRefundUnderConcurrency() throws Exception {
+        for (int round = 0; round < ROUNDS; round++) {
+            assertOneSuccessfulRefund();
+        }
+    }
+
+    private static void assertOneSuccessfulRefund() throws Exception {
+        PaymentLedger ledger = new PaymentLedger();
+        ledger.record(new Payment("pay-concurrent", "merchant-a", 10_000));
+
         int threads = 8;
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         CountDownLatch start = new CountDownLatch(1);
@@ -1201,11 +1203,10 @@ class V4ConcurrencyAcceptanceTest {
             }
 
             assertThat(succeeded).isEqualTo(1);
-            assertThat(overRefunded).isEqualTo(7);
+            assertThat(overRefunded).isEqualTo(threads - 1);
             assertThat(ledger.refundsFor("pay-concurrent")).hasSize(1);
             assertThat(ledger.refundedCentsFor("pay-concurrent")).isEqualTo(6_000);
             assertThat(ledger.netCapturedCentsFor("merchant-a")).isEqualTo(4_000);
-            assertThat(ledger.netCapturedCentsFor("merchant-b")).isEqualTo(10_000);
         } finally {
             pool.shutdownNow();
         }
@@ -1213,6 +1214,15 @@ class V4ConcurrencyAcceptanceTest {
 
     @Test
     void sameRefundIdConcurrentRetryIsIdempotent() throws Exception {
+        for (int round = 0; round < 50; round++) {
+            assertSameRefundIdRetryIsIdempotent();
+        }
+    }
+
+    private static void assertSameRefundIdRetryIsIdempotent() throws Exception {
+        PaymentLedger ledger = new PaymentLedger();
+        ledger.record(new Payment("pay-retry", "merchant-b", 10_000));
+
         int threads = 8;
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         CountDownLatch start = new CountDownLatch(1);
@@ -1234,52 +1244,12 @@ class V4ConcurrencyAcceptanceTest {
             assertThat(ledger.refundsFor("pay-retry")).containsExactly(new Refund("same-id", "pay-retry", 4_000));
             assertThat(ledger.refundedCentsFor("pay-retry")).isEqualTo(4_000);
             assertThat(ledger.netCapturedCentsFor("merchant-b")).isEqualTo(6_000);
-            assertThat(ledger.netCapturedCentsFor("merchant-a")).isEqualTo(10_000);
         } finally {
             pool.shutdownNow();
         }
     }
 }
 ```
-
-**口述（60 秒）**
-
-> **中**：V4 把 F1 的账本变成线程安全。只换成并发 Map 不够，因为检查幂等、计算剩余额度和写入退款是复合操作；我用同一把锁保护所有访问状态的方法，让这三个步骤在一个临界区完成。8 个不同退款 ID 同时各退 6000 时，第一个成功后余额只剩 4000，其余都因超额抛异常；8 个相同 ID 的重试被串行化，第一个记账，其余返回原记录，最终只扣一次。生产多实例要靠数据库事务、行锁或乐观版本和唯一约束，不能只靠本地锁。
->
-> **EN**: V4 makes F1's ledger thread-safe. Concurrent maps alone are insufficient because checking idempotency, computing the remaining balance and recording a refund form a compound operation. I guard all state access with one monitor so those steps happen in one critical section. With eight distinct refund IDs each requesting 6,000 cents, the first succeeds, only 4,000 remains, and the rest fail as over-refunds. Eight concurrent retries with the same ID are serialized: one records the refund and the others return the original, so it is deducted only once. Multiple production instances need database transactions, row locks or optimistic versions and unique constraints, not only an in-process lock.
-
-
-#### D1 语言题答案：Quickfire B
-
-**Q7 Checked 与 unchecked 异常有什么区别？如何选？**
-
-**口述要点**：`Throwable` 分 `Error`（JVM 级严重问题，通常不处理）和 `Exception`。`RuntimeException` 及其子类是 unchecked，编译器不强制 catch/declare；其他 `Exception` 是 checked，调用方必须捕获或声明。Checked 适合调用方能够恢复、属于方法契约的外部失败；编程错误、非法参数、状态冲突通常用 unchecked，如 `IllegalArgumentException`、`IllegalStateException`、`NullPointerException`。不要空 `catch (Exception e) {}` 或随意 `catch (Throwable)`。
-
-**陷阱**：checked/unchecked 不是“严重程度”之分；业务代码常用领域异常继承 `RuntimeException`。Checklist 中 `NoSuchElementException` 和 `ArithmeticException` 也都是运行时异常，但 API 可以明确写进 Javadoc。
-
-**English cue:** Checked exceptions are part of the compile-time contract for recoverable failures; unchecked exceptions usually signal programming errors or rule violations.
-
-**Q8 `try`/`finally` 与 `try-with-resources` 的执行顺序是什么？**
-
-**口述要点**：先执行 try；正常或异常退出 try 时，若有 finally 就执行，之后才继续返回或传播异常。try 中 `return expr` 会先计算保存返回值，finally 改局部变量不会改已保存值；但 finally 自己 `return` 会覆盖。`try-with-resources` 在离开块时按声明逆序调用 `close()`；如果 try 和 close 都抛异常，close 的异常作为 suppressed 挂在主异常上，不丢主因。实现 `AutoCloseable` 的资源优先使用它。
-
-**English cue:** `finally` runs on both normal and abrupt exit; avoid returning from it. Try-with-resources closes in reverse order and preserves suppressed exceptions.
-
-**Q9 为什么异常要保留 cause？重复包装有什么问题？**
-
-**口述要点**：`throw new IllegalStateException("...", e)` 保存根因 `getCause()`，上层日志和排障能看到真实失败链；只抛新异常并只放 message 会丢失堆栈。业务异常若不需重新分类可直接重抛原实例；需要翻译成抽象层异常时保留 cause。不要无脑把每层都换新异常造成噪音或在能处理处吞掉；日志记录后若继续抛通常无需每层重复打日志。
-
-**陷阱**：`e.getMessage()` 可能为 null；不要把密钥、密码、完整支付卡号等敏感信息写进 message/日志；`InterruptedException` 要恢复中断标志或重新抛出，不要吞。
-
-**English cue:** Wrap with the original cause so root-cause information survives; never swallow an exception silently.
-
-**Q10 重试一个调用前应判断什么？**
-
-**口述要点**：先判断是否瞬态可恢复（超时、连接重置、部分 5xx/429）还是确定性失败（参数非法、业务拒绝、认证失败、其他非瞬态异常）；只有幂等或具备幂等键的操作才重试。限制总尝试次数（含首次），用指数退避 + 随机 jitter 防重试风暴，设总超时和熔断/降级；成功立即返回，不额外调用。失败最终保留原异常类型或带 cause 包装。仓库 R7/V3/V6 的矩阵：瞬态最多 3 次含首次；业务异常直抛一次；非瞬态受检异常立即包装 cause。
-
-**English cue:** Retry only transient failures on idempotent operations, with a bounded attempt budget, backoff and jitter; fail fast on deterministic errors.
-
----
 
 ###### C. 集合与泛型
 
@@ -3822,175 +3792,18 @@ System.out.println(s);
 
 ### D8 · 本日题目完整答案、要写代码与口述
 
-> 先只按上面的时间和题面独立作答；完成后读这里。答案与代码都属于今天，不需要翻其他章节。
-
-#### D8 高频六连抽 · 完整答案与口述对照
-
-###### EST-2 五十万台终端的午夜上报
-
-**场景**：50 万台门店终端每天都要在 00:00:00 整点上报约 1 KB 的日终汇总。若都在午夜第一分钟到达，平均写入约多少？若随机打散到两小时呢？只算容量够不够判断设计？
-
-**60 秒骨架**
-
-- **数字**：全部挤在一分钟：500,000÷60≈**8,300 次/秒**；打散到 7,200 秒：≈**69 次/秒**。一天总量 500,000×1 KB≈500 MB，**存储很小，问题在瞬时并发、连接数和下游批任务**。
-- **风险**：固定整点是惊群/重试同步；集中写库可能打满连接池、锁或 IO；失败后客户端同时重试会二次放大。
-- **改法**：在可接受的 2 小时窗口随机抖动；边缘网关/消息队列缓冲削峰并限速；写入幂等（deviceId + 业务日期）防重；消费端批量入库、背压；报表读取落库或流式数据。
-- **取舍**：数据新鲜度由实时变为最多延迟一个窗口；换取平滑负载和可预测成本。窗口长度要与门店对账时点确认。
-
-**易错/追问**：看到数据量小就认为没问题；只说“上 Kafka”却不做上报打散，入口仍可能被打爆；忽略上游失败重试。
-
-**English cue:** The payload is tiny, but the synchronized spike is the problem; jitter the reporting window and buffer writes, trading freshness for smooth load.
-
-**完整英文示范（约 70 秒）**
-
-> Five hundred thousand devices reporting one kilobyte each is only about five hundred megabytes a day, so storage is not the main issue. If every device sends at exactly midnight within one minute, that is more than eight thousand writes per second, and retries can make the spike worse. If we spread reports randomly over a two-hour window, the average is only about seventy per second. I would randomize the reporting time inside a business-approved window, accept reports through a rate-limited gateway or queue, and make ingestion idempotent on device ID plus business date. Consumers would batch writes into the database with backpressure. The trade-off is that reporting visibility becomes delayed by up to the jitter window instead of being instantaneous at midnight, so I would choose the window with the finance and operations teams and monitor queue lag and database saturation.
-
-**复习映射**：S11、S4、S7、S-V6；也可作为 REV/EST 混合题。
-
-###### REV-2 按大小再逐字节比较，然后建符号链接去重
-
-**场景**：上传存储服务先按文件大小找候选，发现大小相同就**逐字节比较内容**；相同则只保留原文件，并让新文件变成指向已有文件的符号链接以节省空间。请审查性能、正确性和运维风险。
-
-**60 秒骨架**
-
-- **性能**：每次上传同步读两个大文件逐字节比较，延迟和 IO 随文件大小线性增长；同大小文件多时要尝试多个候选；高并发上传更糟。
-- **正确性/生命周期**：比较完到建链接之间原文件可能被改/删（TOCTOU）；原文件删除会产生悬空链接；若可修改原文件，内容去重后改一处会影响其他“副本”；并发上传两相同文件可能都判新。
-- **改法**：上传流式计算强哈希（如 SHA-256），大小只是粗筛，哈希索引定位候选；加密哈希碰撞概率极低但严格正确性可再校验字节；内容写不可变 blob，元数据原子登记引用计数，逻辑删除减引用、归零后 GC；不让用户可见路径依赖别人的文件。
-- **取舍**：哈希消耗 CPU、引用计数和 GC 增加复杂度；省存储并降低重复上传成本。加密/多租户、备份恢复、安全链接解析也要考虑。
-
-**易错/追问**：只说“用 MD5”不说碰撞与校验策略；只按大小或哈希直接判重不处理生命周期；忽略符号链接遍历/权限和对象存储通常不支持真正硬/软链接。
-
-**完整英文示范（约 75 秒）**
-
-> The design makes upload latency depend on reading and comparing whole files. If many files share a size, one upload may be compared with several candidates, and files can change or disappear between the comparison and symlink creation. A symlink can also dangle when the original is deleted, and backups and access controls become harder. I would move deduplication off the synchronous upload path: stream the upload while computing a strong content hash such as SHA-256, use size as a cheap prefilter, and look up that hash in a metadata index. Because a collision is extremely unlikely but not impossible, I can verify bytes on a suspected match or use a content-addressed store that verifies on write. Stored content should be immutable and reference-counted, with the deduplication metadata inserted atomically; deleting a logical file decrements the reference, and garbage collection removes a blob only at zero. The trade-off is hashing CPU plus metadata and GC complexity for lower storage and upload latency, and for strict correctness I would keep exact-byte verification before trusting a match.
-
-**复习映射**：R11 文件去重、S-X7 文件上传、S-V3 缓存/一致性思想可迁移到引用计数。
-
-###### OPS-1 CPU 很重的新服务还有难查的 bug
-
-**场景**：新建的实时定价/风控引擎 CPU 占用很高，偶发在特殊输入下算错结果；根因可能要几天才能定位，但业务不能停。你如何临时保障服务，同时修复？
-
-**60 秒骨架**
-
-- **先保护正确性**：会算错价/风险的路径优先用 feature flag/kill switch 切回旧稳定版本或确定性简单兜底，暂停新路径全量放量；不要只加并发让错误结果更多更快。
-- **有限继续服务**：若只有部分输入出错，可精准拦截/转人工或只让已知安全流量进入新引擎；限制并发与队列、隔离 worker 池，超出部分走旧版/降级，保留业务连续性。绝不能静默返回未验证新结果。
-- **并行定位**：保存失败输入、版本、模型/规则参数用于重放；CPU profile、线程 dump、日志/指标定位热点或竞争；补最小回归与性质测试。
-- **恢复与取舍**：修复在 flag 后灰度、canary，比较新旧结果/错误率再放量。暂时旧版能力较弱或吞吐较低，是用质量/功能换正确性与可用性。
-
-**易错/追问**：把 workaround 说成“重启机器/加线程”；在未确认安全前继续扩大流量；修好后不保留开关与回放；忽略错误结果已经写出的数据需对账/修正。
-
-**完整英文示范（约 75 秒）**
-
-> First I would separate stopping the harm from finding the root cause. If the new engine is producing incorrect results, correctness wins: I would use a feature flag or traffic switch to route affected workloads back to the previous stable version or a simpler deterministic fallback, and pause rollout of the new path. I would not just add more threads, because if the code is CPU-bound that makes contention worse and spreads bad outputs. To keep as much service as possible, I would cap concurrency around the safe CPU budget, use a bounded queue with backpressure, and isolate these workers from critical request threads. If the bug only affects certain inputs, I could temporarily reject or route those cases while keeping known-good traffic. In parallel I would capture failing inputs, logs, thread dumps and CPU profiles, reproduce the bug, add a regression test, then release behind the flag with canary metrics. The trade-off is temporarily lower quality or throughput and possible business delay, but we keep serving safely without corrupting results.
-
-**复习映射**：S10 容错、S12 发布、S6、R7 分类。
-
-###### REV-1 每个视频新建一个线程
-
-**场景**：媒体处理服务每收到一个上传任务就 `new Thread` 做 CPU 密集转码，没有上限；任务超时后客户端会立刻重试。流量上涨时会发生什么？如何改造？
-
-**60 秒骨架**
-
-- **缺陷**：线程数随流量无界增长，内存栈、上下文切换和 CPU 竞争会把机器拖垮；没有背压/队列上限；每个重试都可能启动重复转码，浪费 CPU 且结果覆盖/乱序；单任务无限占用资源。
-- **改法**：上传接口只持久化任务并返回 jobId，立即异步受理；CPU 任务用按核数配置的**有界线程池/工作进程 + 有界队列**，队列满返回可重试的繁忙或背压；按媒体 ID + 版本做幂等，状态机避免重复处理；超时取消/隔离坏任务，重试有限退避。
-- **取舍**：异步化让用户等待结果、增加状态存储；限流/拒绝让部分上传延后，但保护整体稳定。CPU 受限时盲目加线程无用，可横向加 worker 但必须配合队列。
-
-**易错/追问**：用 `newCachedThreadPool` 或无限队列，只是把 OOM/延迟问题藏起来；在请求线程同步 `future.get()` 仍会占满 Web 线程；只加机器不管重试重复任务。
-
-**English cue:** Unbounded thread creation and retries turn a CPU-bound workload into resource exhaustion and duplicate work; accept jobs asynchronously, use a bounded pool and queue with backpressure, and make jobs idempotent.
-
-**完整英文示范（约 70 秒）**
-
-> The service creates one new thread per video with no upper bound. Under load, the number of threads, memory used by stacks, context switching and CPU contention all grow until throughput collapses. Timeouts followed by immediate client retries make it worse because the same video can be transcoded several times. I would make the API accept the upload as a job, persist it, and return a job ID. CPU-bound transcoding would run on a bounded worker pool or process pool sized to the available cores, with a bounded queue. When the queue is full, the service applies backpressure or rejects with a retryable busy response, and clients back off. Each video version gets an idempotency key and state machine so duplicate deliveries do not start duplicate work. The trade-off is asynchronous completion and extra job state, but it protects availability. I would measure queue age, active workers, CPU and duplicate-job rate, and set a dead-letter or failure path for poison inputs.
-
-**复习映射**：S4、S6、S7、S10；R7 重试分类。
-
-###### REV-3 按文件数量做一致性哈希
-
-**场景**：对象存储集群用一致性哈希把文件放到节点；运维说“每个节点文件数量基本相同，所以负载已经均衡”。但文件大小差异 100 倍，少数热点文件占大部分读取。指出问题并改进。
-
-**60 秒骨架**
-
-- **缺陷**：只均衡 key 数量，没有均衡**字节数、带宽、请求 QPS、CPU**；大文件/热文件所在节点先爆；热点 key 在环上仍是单点；一致性哈希只减少扩缩容时的迁移，不是负载均衡器。
-- **改法**：按节点容量加权虚拟节点；监控每节点字节/QPS/磁盘/带宽；大文件切块分散，热对象多副本/缓存/CDN；专用大对象存储池，读写负载分开；扩缩容时渐进迁数据、预热缓存防惊群。
-- **取舍**：虚拟节点/副本增加元数据和一致性成本；更均衡换来可预测尾延迟。若单一超热 key 无法拆分，只能缓存/复制读，写仍受单 key 限制。
-
-**English cue:** Consistent hashing balances keys, not bytes or traffic; weight nodes by capacity, watch per-node size and QPS, and handle hot objects with replication or caching.
-
-**完整英文示范（约 70 秒）**
-
-> The ring balances the number of file keys, not the load. If one file is a hundred times larger than another or one object receives most of the reads, the node that owns it can saturate even when every node owns the same number of keys. Hashing also does not fix a hot key because that key always maps to the same primary replica. I would weight nodes by capacity using virtual nodes, and monitor bytes stored, bandwidth, request QPS and CPU per node rather than key count alone. Large objects can be chunked across nodes, while hot objects need caching at the edge and multiple read replicas. When adding a node, move data gradually and warm caches so the new node is not overloaded. The trade-off is more metadata and replication complexity for better balance and tail latency, and for a single extremely hot write key the solution is batching or splitting that key rather than only changing the hash ring.
-
-**复习映射**：S6 分片/扩容、S-V5 热点租户、S3。
-
-###### EST-1 日志保留一年的存储成本
-
-**场景**：100 个服务，平均每个每秒写 200 条日志；压缩后每条日志平均占磁盘 300 字节。计划保留一年，存两份副本，索引/元数据开销按 20% 估。需要多少存储？热数据只留 30 天又需要多少？
-
-**60 秒骨架**
-
-- **假设**：使用压缩后的平均落盘大小；读/写峰值另算，副本数 2，额外开销系数 1.2。
-- **公式**：写入字节/秒 = 服务数 × 每服务条/秒 × 每条存储大小；日增量 = ×86,400；年量 = 日增量 ×365 ×副本 ×开销。
-- **数量级**：100×200=20,000 条/秒；×300 B≈6 MB/s；一天约 0.52 TB；单副本一年约 189 TB；两副本加开销约 **454 TB（约 0.45 PB）**。30 天双副本加开销约 **37 TB**。
-- **含义**：这不是靠单机本地盘随便留的量。采集先入缓冲/消息队列，批量压缩落对象存储；按生命周期把 30 天热数据放可查询层，老数据转低成本归档；高噪声 debug 日志采样，保留期由合规决定。
-- **取舍**：保留越久、查询越快，成本越高；先抽样测真实平均字节数，并区分索引与压缩比例。
-
-**易错/追问**：只按 20,000 条/秒报答案却不换算 PB；忘记副本和索引；把 365 天热索引都放搜索集群；日志峰值写入带宽与容量是两笔账。追问：“如果平均每条只有 100 B 呢？”按比例缩放并复述假设，不重算到精确个位。
-
-**完整英文示范（约 70 秒）**
-
-> Let me state the assumptions first. A hundred services at two hundred lines per second is twenty thousand lines per second. If one stored line averages about three hundred bytes after compression, that is six megabytes per second, or roughly 0.52 terabytes per day. Over 365 days a single copy is about 189 terabytes. With two replicas and about twenty percent overhead for indexes and metadata, I would provision roughly 450 terabytes, or about half a petabyte, for a year. For the hot thirty days the same math gives around 37 terabytes with replication. That tells me storage cost is significant but predictable. I would stream logs into a buffer, batch and compress them in object storage, and use lifecycle policies to move older data to cold tiers while keeping only the recent window searchable. I would also sample debug logs and monitor actual bytes per event. The trade-off is retention and query speed versus cost, and I would validate the average size from a real one-day sample.
-
-**复习映射**：S11 容量估算、S9 可观测性。
-
-
-
-### 穿插巩固怎么发生
-
-| 能力 | 第一次接触（已前置） | 间隔复现 | 最后提取 |
-|---|---|---|---|
-| 幂等/唯一约束/重试返回同一结果 | **D0 D1 `transfer` 幂等+冲突+失败原子性** | D1 F1 退款、D2 R1 支付唯一约束、D3 S4 消费幂等、D6 R7 重试安全 | D8 错题卡；高频 `OPS-1` 旧版/回放取舍 |
-| 业务聚合口径/边界/加功能 | **D0 R2 均值→D1 M1 R2→V1**；D1 F1 | D5 F2 正常基线加功能；D7 M2/M3 同库扩展 | D8 只回炉最低分编码关键改动 |
-| 找已有设计缺陷/估算/止损 | **D0 EST-2、REV-2、OPS-1** | **D1 下午 REV-1、REV-3、EST-1**；D5 S6/S7、D6 S10、D7 S11 | **D8 高频六连抽 20 分钟**（六题全部二次提取） |
-| 缓存一致性与保护 DB | D1 晚 S3/S-V3 | D7 M2 R6/V2；D8 六连抽中的 REV-2/EST-1 存储思维可迁移 | D8 错题卡；附录 C.2 的 `OPS-3` 仅选做 |
-| 并发/锁/幂等临界区 | D0 Quickfire A equals/hashCode；D0 D1 transfer 原子性 | D1 F1 单线程契约与并发取舍、D3 R5、D5 Quickfire Q22、D6 Q23/Q24 | D8 六连抽 REV-1/OPS-1；D1 项目选做作为额外综合 |
-| 重试/超时/熔断/降级 | D1 Quickfire Q10；D1 REV-1 重试导致重复 CPU 任务 | D3 S4、D6 R7+S10、D7 M3 | D8 六连抽 OPS-1/REV-1，以及错误卡中的重试放大 |
-| 索引/排序/稳定游标 | D2 S2/S-V2 | D5 F2 键集分页；D7 M2 `removeCity`/排序稳定 | D8 错题卡+容量/分页口述 |
-| 容量与发布迁移 | D0 EST-2、D1 EST-1 | D5 S6/S7、D7 S11/S12/S-V8 | D8 六连抽 EST-1/EST-2 + 三公式快闪 |
-| 语言基础 | D0 A、D1 B | D2 C、D4 D、D5–D7 E，每天 2–4 题；并发/异常在 R1/R5/R7 中再现 | D8 只看错过的输出预测 |
-
-**每天开场先提取、再看新内容**：A 块前不说话 30 秒，先回忆昨天错题卡的一条；B 块每题必须先合上答案口述 3 分钟再核对。**同一概念至少在不同载体见三次**：系统设计口述一次、代码实现/模拟一次、间隔日闪答一次。
-
-### 状态不好、加班或进度落后时
-
-1. **只保底线版（约 30–40 分钟）**：晚饭后休息到 21:15；`Breadth 1 题 3 分钟口述 + 对照` → `错题卡` → `Quickfire 1 题/1 个输出`。不写代码，不补到深夜。
-2. **加班 21:30 后到家**：直接晚餐洗漱；22:00–22:20 只做一道已做过的 T1 高频回忆（先 EST-2/REV-2/OPS-1 或 R2/D1 的错点）/一段 60 秒英文口述；22:25 停。连续加班两天时主动舍弃 `F2` 或 `R1/R7` 的完整限时实现，改为口述验收 + 看参考关键点；已完成的 R2、D1、F1 不补做。
-3. **某道编码题 30 分钟完全卡住**：停止硬耗，写三行（现象/已排除/下一步），看参考的“根因/最小修改”，合上后自己重敲关键 5–10 行；第二天晨间回忆一次。不要整晚耗一题。
-4. **模拟没做完**：优先复盘失分点而不是重做整套。M1–M3 的核心是暴露问题；D2、V4/V5、R3/R4/R8–R11 与附录 C 的选做场景题属于 T3 可选强化，不是考试通过条件。
-5. **疲劳信号**：连续打哈欠、读题三遍不进脑、心跳快/烦躁 → 立即结束学习去睡觉。考前 9 天保持稳定作息比多刷两题收益大。
-
-### 考试日与 29 日缓冲
-
-#### 如果 12-28 周一考试
-
-- 起床后正常早餐；最多 10–15 分钟看自己的错题卡与英文开场/收尾句，**不做新题、不刷整场、不看别人押题**。
-- 提前检查证件、网络、电源、摄像头、安静环境；按邀约时间提前就位。
-- Breadth 20 分钟：每题先给一句结论，再两点理由/结构，最后一句 tradeoff；估算先讲假设，找缺陷先指最先爆的环节，不会的先给简单可工作方案。
-- Coding 30 分钟：先读题/跑测试→复现→边做边说→最小修改→回归旧测试→最后 1–2 分钟口述根因、边界、取舍、还会补哪些测试/监控。卡住时先同步已知和下一步，不长时间沉默。
-
-#### 如果 12-29 周二考试（12-28 为缓冲日）
-
-**不开新主题，不再做新整场；只保温、恢复。**
-
-- 上午照常或按工作安排；不额外加量。
-- 21:00–21:25：轻量回忆高频六连抽或附录 C.2 中自己最弱的 2 个题，只口述不写长答案。
-- 21:25–21:40：读 60 秒中英文自我介绍与英文模板一遍；整理证件/环境。
-- 21:40 后停止学习，早睡。29 日起床按上面的考试日流程。
-
-> 最后提醒：题目可能换外壳，但底层仍是有限时间里的结构、取舍、验证与沟通。你已经有完整笔记和练习库；这九天的目标是稳定提取，不是把所有题都做完。
-
-
----
+> 今天是高频六题的二次提取；完整题面、中文骨架、英文口述都在上文的 D0/D1 本日答案内，不需要重复粘贴。凭记忆口述后再回到对应段落核对。
+
+| 题号 | 题目 | 完整答案位置（上文） |
+|---|---|---|
+| EST-2 | 五十万台终端的午夜上报 | D0 本日答案 · EST-2 |
+| REV-2 | 按大小逐字节比较后建软链接去重 | D0 本日答案 · REV-2 |
+| OPS-1 | CPU 很重的新服务还有难查的 bug | D0 本日答案 · OPS-1 |
+| REV-1 | 每个视频新建一个线程 | D1 本日答案 · REV-1 |
+| REV-3 | 按文件数量做一致性哈希 | D1 本日答案 · REV-3 |
+| EST-1 | 日志保留一年的存储成本 | D1 本日答案 · EST-1 |
+
+口述自评要点：每题先说结论与数字，再给 2–3 个动作/风险，最后一句 tradeoff；卡住的题只回看对应骨架，不重读长答案。
 
 # 附录 A　面试实战与英文模板
 
@@ -5345,6 +5158,127 @@ The root cause is treating size as identity, but size is only necessary, not suf
 **复习映射**：S12 发布与迁移、S-V8、S2 online DDL。
 
 ---
+
+## C.4　补充 Breadth 主题：S-V5 与 S-X1–S-X8
+
+> 这些是未排进主线的通用主题，作为 T3 选做口述补全。
+
+### S-V5 · 分片热点租户
+
+
+**题目**：按 `tenant_id` 分片后，大租户的数据和流量仍集中在单个分片，怎么处理？
+
+**答题要点**
+
+- 先确认瓶颈是写、读、存储还是热点键；读多可先考虑读副本/缓存，但缓存不能解决所有写热点。
+- 方案 A：大租户独立库/专属分片，小租户共享资源池。优点是保留租户内事务和聚合，隔离噪声邻居；缺点是要大租户承担专属成本、路由和迁移。
+- 方案 B：大租户再按子键（如 `policy_id`/`customer_id`，或按时间/号段）拆到多个分片。写入和存储可扩展，但跨子片查询、事务、分页、全局唯一 ID、对账都更复杂，需要路由表或聚合层；子键选择要避免新热点。
+- 用一致性哈希/槽位迁移和数据双写回填做再平衡，监控每租户 QPS、存储与 P99。
+
+> **中**：先定位是读还是写热点。读多先加副本缓存；写和存储热点可为大租户做专属分片，保留本地事务，或按租户内业务键再拆成多个子分片，但这会带来跨片查询、事务和热点键难题。还要有路由、迁移和按租户监控。取舍是隔离与扩展性对复杂度的交换。
+>
+> **EN**: First identify whether the bottleneck is reads, writes or storage. Read replicas help reads. For write or storage hotspots, isolate the large tenant on dedicated shards to preserve local transactions, or split it by an internal key such as customer or policy ID. Sub-sharding adds cross-shard queries, weaker transactions, global ID issues and a routing layer. I would monitor per-tenant load and plan slot-based rebalancing; the trade-off is scalability versus operational complexity.
+
+### S-X1–S-X8 · 跨专题速问
+
+
+这 8 题是把已有 S1–S12 知识按常见追问重新组合，**不是 8 个全新的必考领域**。每题 2–3 分钟口述，重点是条件、取舍和一个实际约束。
+
+#### S-X1  负载均衡
+
+**题目**：无状态 API 扩到 4 个实例后怎么分配流量？四层和七层负载均衡差别？会话状态放哪？
+
+**要点**：四层看 IP/端口/TCP 连接更快更通用；七层看 HTTP 路径/Header，可按路由分流、终止 TLS。常用轮询、加权、最少连接、一致性哈希；通过健康检查剔除坏实例；LB 自身做主备/多活避免单点。应用无状态，会话用签名 token 或共享存储；粘性会话降低缓存命中问题但造成不均衡。透明代理需考虑真实客户端 IP 与超时。
+
+**口述**：我把无状态 API 放多个实例后面，用七层 LB 按路径转发并健康检查，算法可用最少连接或加权轮询；会话不放本机，用 token 或共享存储。LB 自身也要冗余。取舍是七层更灵活但比四层多解析开销，粘性会话方便却可能不均衡。
+
+**English**：I put stateless API instances behind a load balancer with health checks, using least-connections or weighted routing. Layer 4 is fast and protocol-agnostic; layer 7 understands HTTP for path routing and TLS termination at more CPU cost. Sessions go in signed tokens or shared storage; the balancer itself is replicated. Sticky sessions may improve locality but hurt balance and failover.
+
+**追问**：健康检查失败但实例仍收到连接，可能是什么原因？如何优雅摘流？
+
+#### S-X2  读写副本
+
+**题目**：主库读压力太大怎么办？读写分离能解决写瓶颈吗？主从延迟下用户刚写就读不到怎么办？
+
+**要点**：主库接收写，异步复制到一个或多个只读副本，读请求路由到副本；能扩读不能扩写。异步复制有延迟，需监控 lag；对“读到自己刚写”的请求可路由主库、按用户粘主、携带版本/LSN 等待副本追上。副本故障可读降级或摘除；主库切换需处理提升新主、选主与数据丢失窗口；副本多了也会增加主库复制负载。
+
+**口述**：读写分离让主库专注写、副本扩读，但写仍受单主限制且副本有复制延迟。我会按业务选择强读走主或按版本等待副本，监控复制延迟，副本故障先摘除降级；高可用还要有主库故障转移。取舍是读扩展和复杂一致性窗口。
+
+**English**：The primary accepts writes and replicas serve reads; this scales reads but not writes. Replication is asynchronous, so I monitor lag and route read-your-write traffic to the primary or wait by version/LSN. Failed replicas are drained and reads degrade gracefully. Failover needs leader election and a bounded data-loss window. It improves read scalability at the cost of consistency and operational complexity.
+
+**追问**：如果要求强一致读，副本还有用吗？半同步复制怎么影响延迟与持久性？
+
+#### S-X3  SQL vs NoSQL 选型
+
+**题目**：新业务一定用 NoSQL 吗？关系型数据库与 KV/文档/宽列怎么选？
+
+**要点**：先问数据关系、访问模式、事务/一致性、查询灵活性、规模与团队运维。关系型擅长强事务、多表关联、约束和临时查询，扩展需副本/分片但成熟。NoSQL 常在已知访问模式、高写入、水平扩展或半结构化数据下有优势，但 joins、跨分片事务、临时查询受限，可能最终一致。不要按品牌选，数据模型和访问模式决定；可以多语言持久化，但要明确主数据源与同步一致性。
+
+**口述**：我不会先按 SQL 或 NoSQL 品牌选，而看关系复杂度、事务一致性、查询模式和规模。需要强事务多表关联用关系库；访问模式稳定、海量写入或弹性扩展可考虑 NoSQL，但要接受查询限制和最终一致。常见是主库仍关系型，特定读路径用其他存储，并明确同步与故障边界。
+
+**English**：I choose from access patterns and correctness needs, not the database label. Relational stores fit multi-row transactions, constraints and flexible queries; NoSQL can fit known access patterns, high write volume and horizontal scale but gives up joins, ad-hoc queries or strong consistency. A polyglot design needs one source of truth and explicit synchronization. The trade-off is flexibility and guarantees versus specialized scale.
+
+**追问**：如果使用缓存或搜索副本，怎样避免变成第二数据源后无法对账？
+
+#### S-X4  分片
+
+**题目**：单库存储或写入到瓶颈时如何分片？分片键怎么选？跨分片查询和扩容怎么办？
+
+**要点**：先考虑归档、索引、读写副本是否够；分片解决写/存储扩展。分片键要基数高、分布均匀、覆盖高频查询条件，避免单调时间或低基数导致热点；按用户/租户尤其大租户需评估。哈希分片分布均匀但范围查询要 scatter-gather，范围/目录分片便于范围扫描和迁移；路由表或客户端/SDK路由。跨分片事务、分页排序、聚合、全局 ID、唯一约束更复杂；用槽位/一致性哈希、双写回填验证再切换做再平衡。
+
+**口述**：分片是写和存储扩展的最后手段之一。我选高基数、分布均匀、高频查询都带的键，避免热点；哈希均匀但跨片范围难，范围分片方便扫描但可能倾斜。跨片查询走聚合层，事务尽量限定同一分片或 saga，扩容用槽位迁移双写验证。取舍是扩展性换复杂路由和运维。
+
+**English**：Sharding buys write and storage scale after replicas and archiving are insufficient. I choose a high-cardinality, uniform key used by common queries, avoiding hot or monotonic keys. Hash shards distribute evenly but make range queries fan-out; range or directory shards ease scanning at hotspot risk. Cross-shard joins, transactions, pagination and IDs need explicit design; resharding uses slots and validated backfill. The cost is routing and operational complexity.
+
+**追问**：一个大租户造成热点但不想跨片事务，可能用哪种隔离方案，代价是什么？
+
+#### S-X5  并发控制
+
+**题目**：两个请求同时扣同一账户余额/库存，怎样不超扣？乐观锁和悲观锁怎么选？
+
+**要点**：先找临界区与原子性边界。数据库可用条件更新 `UPDATE ... SET stock=stock-1 WHERE id=? AND stock>0`，检查影响行数，最简洁；唯一约束/幂等键防重复业务。乐观锁用 version/CAS，更新影响行数为0表示冲突，适合冲突少、可重试，冲突高时重试浪费。悲观锁 `SELECT ... FOR UPDATE` 或分布式锁适合冲突高但持锁要短，缩小事务、防死锁；不要只靠应用层先查后改。事务隔离、MVCC、无锁原子类适用单进程。
+
+**口述**：对同一条库存我会优先用带余额条件的原子更新并检查影响行数，唯一约束再加幂等；冲突少用 version 乐观锁，失败重读重试，冲突高或临界区长才用行锁/悲观锁，但事务要短。只先查再改无法防并发超扣。取舍是乐观锁吞吐高但重试多，悲观锁串行但等待和死锁风险高。
+
+**English**：For the same row I prefer an atomic conditional update such as decrement only when stock is positive, checking the affected-row count, plus uniqueness/idempotency. With rare conflicts I use a version/CAS optimistic update and retry after re-reading. With frequent conflicts or a longer critical section I use short database row locks; distributed locks add complexity. Check-then-act alone cannot prevent overselling. Optimistic wins throughput when conflicts are rare; pessimistic serializes but adds waits and deadlock risk.
+
+**追问**：如果必须调用外部支付再扣库存，怎样避免长事务与部分失败？
+
+#### S-X6  高可用
+
+**题目**：如何让后端服务从单台机器故障中恢复？RTO/RPO 是什么？备份存在就够了吗？
+
+**要点**：先定业务允许的恢复时间 RTO 和可接受数据丢失 RPO。消除单点：无状态服务多实例、多可用区、负载均衡健康检查；数据库主从/多副本加自动故障转移，设置副本提升与防脑裂；对象存储/消息队列选用多副本托管能力。备份要异地/隔离、防误删、定期**恢复演练**，有备份不等于能恢复。调用方设置超时、有限重试+jitter、熔断、降级、幂等；故障切换要防重试风暴与雪崩。RPO≈0需同步复制/共识代价延迟；异步复制RPO>0。
+
+**口述**：高可用先明确 RTO/RPO，再消除单点：无状态多实例和健康检查、数据库副本与自动选主、跨可用区部署，备份还要定期恢复演练。调用方用超时、幂等重试、熔断降级避免级联雪崩。更强一致和更低 RPO 往往增加延迟和运维成本，需要按业务取舍。
+
+**English**：High availability starts with RTO and RPO targets and removing single points: stateless replicas across zones behind health-checked load balancers, replicated databases with automatic failover, and isolated tested backups. Backups only count if restore drills succeed. Callers need timeouts, bounded idempotent retries with jitter, circuit breakers and graceful degradation to stop retry storms. Low RPO with synchronous replication costs latency; asynchronous replication leaves a small loss window.
+
+**追问**：如何避免主库故障时两个节点都认为自己是主？降级时优先保什么功能？
+
+#### S-X7  文件上传
+
+**题目**：允许用户上传大文件，如何避免占满应用内存和带宽？上传成功前崩溃怎么办？
+
+**要点**：常见是客户端先向 API 请求上传凭证，服务端校验身份/大小/类型配额后签发短期、限定 key 与前缀的对象存储预签名 URL；客户端直传对象存储（分片/断点续传），不经过业务服务器大数据流。上传完后调用完成接口，服务端校验对象元数据/校验和/魔数，写元数据事务并标记 PENDING，异步病毒扫描/转码后变可用。未完成/孤儿分片用生命周期规则清理；私有对象下载用短期签名 URL 或鉴权代理；防止任意 key 覆盖已有对象。
+
+**口述**：大文件不应长期穿过应用内存。我让 API 鉴权后签发限时预签 URL，客户端直传对象存储，完成后回调校验大小和校验和并记录元数据，病毒扫描异步做，未完成分片由生命周期清理。下载默认私有短签名。取舍是对象存储一致性和回调幂等需要处理，但应用层带宽与内存可控。
+
+**English**：Large uploads should not stream through application memory. The API authenticates, enforces quotas and issues a short-lived pre-signed URL scoped to an object key; the client uploads directly with multipart/resume. A completion call verifies metadata and checksum, records a pending state, then async scanning promotes it to ready. Lifecycle rules clean orphan parts and downloads use short signed URLs. The trade-off is handling callback idempotency and eventual state for much better scalability and isolation.
+
+**追问**：ETag 能当内容校验和吗？客户端声称图片类型如何防伪装文件？
+
+#### S-X8  Webhook
+
+**题目**：支付平台要把支付成功事件通知商户，如何设计投递、验签、重试与防重放？
+
+**要点**：业务事务写事件到 outbox，提交后由可靠中继异步 HTTP POST 到商户登记的 HTTPS URL，避免在支付事务内直接发网络请求。事件带唯一 ID、类型、版本、时间戳和负载；用平台私钥/共享密钥对原始负载+时间戳做 HMAC 签名，接收方验签并拒绝超时窗口外时间戳/重复 nonce，防重放。商户应快速返回 2xx（先落库/入队再处理），非 2xx/超时按指数退避重试并设上限/DLQ，至少一次投递要求商户按事件 ID 幂等去重。登记 URL 防 SSRF：仅 HTTPS、限制端口/DNS、禁止内网元数据地址；监控失败率并支持手工重放。
+
+**口述**：Webhook 是至少一次推送。我先在本地事务写 outbox，提交后异步签名 POST，带事件 ID、时间戳和 HMAC；接收端验签、限时间窗、按事件 ID 幂等，快速 2xx 后再处理。失败指数退避重试，超限进死信并告警；回调 URL 要防 SSRF。不能因对方超时在支付事务里无限重试，否则拖垮主流程。
+
+**English**：Webhooks are at-least-once pushes. I write events to a transactional outbox and a relay signs each HTTP POST with an HMAC over the payload and timestamp; events carry unique IDs and versions. Receivers verify the signature and freshness window, deduplicate by event ID and return 2xx quickly after durable enqueueing. Failed deliveries retry with exponential backoff and go to a dead-letter queue with alerts; callback URLs are SSRF-hardened. This decouples payment commits from merchant availability and turns delivery into an observable retry problem.
+
+**追问**：商户长时间离线后恢复，重试队列积压怎样限速并避免旧事件覆盖新状态？事件顺序如何定义？
 
 ## C.3　D2 Room Booking（选做纯 Java 多阶段）
 
