@@ -128,8 +128,6 @@
 
 ##### 2.7  R2  交易 API：均值（Transaction API: average）· 修 bug
 
-**English ticket:** Fix `TransactionService.averagePerCustomer(customerId)` so it averages only the requested customer's transactions, returns `0` when that customer has no transactions, and rounds to two decimals with `HALF_UP`. Leave `list()` unchanged and do not modify the tests.
-
 平均交易额用错了分母：接口把全表交易都算了进去。适合练“先写测试复现、再改查询”。
 
 **开场问法（English）**
@@ -1541,8 +1539,6 @@ try (Res r = new Res()) {
 
 ##### 2.6  R1  重复扣款 / 幂等（Duplicate charge / idempotency）· 修 bug
 
-**English ticket:** Fix duplicate charges in the payments service. Both `X-Tenant-Id` and `Idempotency-Key` are required, and `(tenant_id, idempotency_key)` identifies one logical request that must be persisted with the payment. Retrying the same key with the same payload returns the original payment; reusing it with a different amount or `orderId` returns `409 Conflict` without overwriting the original. Concurrent retries must produce exactly one payment, backed by a database unique constraint on `(tenant_id, idempotency_key)`.
-
 支付接口被客户端/网关重试时，同一笔订单生成了两条支付记录。你要先复现，再加幂等，最后补并发测试。
 
 **开场问法（English）**
@@ -1974,8 +1970,6 @@ System.out.println(counts.get("a") + " " + counts.get("c") + " " + counts.getOrD
 #### D3 编码答案：R5 进出记录器并发
 
 ##### 2.10  R5  进出记录器并发（Entry/exit concurrency）· 修 bug
-
-**English ticket:** Fix the races in `EntryExitTracker`: for one employee, concurrent `enter` calls must accept exactly one caller, and concurrent `exit` calls must accept exactly one caller; rejected events return `false`. `enter`, `exit`, and `isInside` may be called concurrently for the same or different employees. The tracker is in-memory and provides no cross-process coordination.
 
 Entry/Exit Tracker 在并发刷卡时出现重复 IN 被接受、状态被覆盖。现有实现是 check-then-act。
 
@@ -3036,8 +3030,6 @@ class V5AcceptanceTest {
 
 ##### 2.12  R7  下游重试 / 熔断（Downstream retry / circuit breaker）· 修 bug
 
-**English ticket:** Fix `QuoteService.fetchQuote(id)` to retry only `TransientException`, with at most three attempts in total including the first call. Rethrow `BusinessException` immediately as the same instance. Any other exception, including a non-transient checked exception such as `IOException`, is attempted once and immediately wrapped in `IllegalStateException("Non-retryable failure", cause)` with its cause preserved and no further calls. A successful call returns immediately.
-
 报价服务依赖下游定价接口。现有代码在失败后不区分异常类型，最多连续尝试 3 次（含首次），且没有退避，反而会把下游打得更重。
 
 **开场问法（English）**
@@ -3606,8 +3598,6 @@ System.out.println(x + " " + y);
 #### D7 编码答案：R6 缓存失效 + V2（M2）；M3 用 D6 的 R7/V3/V6 全文限时重做
 
 ##### 2.11  R6  城市补全缓存失效（City autocomplete cache invalidation）· 修 bug
-
-**English ticket:** Fix city autocomplete cache invalidation: adding a city must make it visible to prefix searches immediately, including prefixes that have already been cached. Keep the public API unchanged.
 
 城市自动补全加了本地缓存，但新增城市后搜索结果仍旧；缓存也没有上限和 TTL。
 
