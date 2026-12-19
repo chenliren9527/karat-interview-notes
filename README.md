@@ -4149,7 +4149,7 @@ flowchart TD
 
 ## C.1　其他后端编码项目
 
-## 2.8  R3  N+1 查询 / 缺索引（N+1 query / missing index）· 修 bug
+### R3 · N+1 查询 / 缺索引
 
 保单列表在测试环境很快，生产租户数据一多就超时。你要找出 N+1，并用批量查询修掉。
 
@@ -4282,7 +4282,7 @@ public class PolicyService {
 >
 > **EN**：The test asserts at most two queries but we see 1+N — the loop loads the customer per policy. I collect the ids, batch-load with findAllById, index them by id and assemble in memory: two queries, at the cost of holding one page of customers.
 
-## 2.9  R4  刷卡跨午夜 / 时间窗口（Badge swipes across midnight）· 修 bug
+### R4 · 刷卡跨午夜 / 时间窗口
 
 同一员工 60 分钟内刷卡 3 次判为可疑；输入未排序，且允许跨午夜。现有实现只处理了普通三连。
 
@@ -4406,7 +4406,7 @@ public class SwipeAnalyzer {
 >
 > **EN**：The test expects a triple across midnight but gets nothing — the code compares raw minutes. I duplicate the sorted times with +1440 to unroll the day, slide a three-element window, and map back with modulo.
 
-## 2.13  R8  审计日志 / 软删除（Audit log / soft delete）· 功能补齐
+### R8 · 审计日志 / 软删除
 
 保单删除是物理删除，审计和监管要求保留记录；同时列表/报表不能把已删除数据算进去。
 
@@ -4549,7 +4549,7 @@ public class PolicyAdminService {
 >
 > **EN**：The test expects the row to survive with one audit entry — the delete is physical. I soft-delete via deletedAt, write an AuditEntry in the same transaction, filter list by deletedAt is null, and check for a repeat delete first.
 
-## 2.14  R9  课程先修 / 拓扑排序（Course prerequisites / topological sort）· 修 bug
+### R9 · 课程先修 / 拓扑排序
 
 课程先修关系是一张有向图；“能不能修完”等价于“图里有没有环”。
 
@@ -4671,7 +4671,7 @@ The traversal does not distinguish a node on the current stack from a finished o
 >
 > **EN**：A cyclic plan returns true but should return false — the traversal does not track nodes on the stack. I switch to Kahn: indegrees, a queue, and check that every course is completed.
 
-## 2.15  R10  门禁峰值 / 最大同时在场（Peak occupancy）· 修 bug
+### R10 · 门禁峰值 / 最大同时在场
 
 门禁事件到达顺序不保证，要求算出同一时刻最多有多少人在楼里。
 
@@ -4765,7 +4765,7 @@ It scans input order directly, with no sort and no rule for equal minutes. I sor
 >
 > **EN**：Out-of-order events give peak 0 instead of 1 — no sort, and OUT runs first. I sort by minute with IN before OUT at the same minute and clamp the count at zero.
 
-## 2.16  R11  文件去重 / 软链接（File dedup / symlink）· 修 bug
+### R11 · 文件去重 / 软链接
 
 存储层想按文件大小分组，把“同样的文件”替换成指向一份内容的软链接。
 
@@ -5159,132 +5159,11 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 ---
 
-## C.4　补充 Breadth 主题：S-V5 与 S-X1–S-X8
-
-> 这些是未排进主线的通用主题，作为 T3 选做口述补全。
-
-### S-V5 · 分片热点租户
-
-
-**题目**：按 `tenant_id` 分片后，大租户的数据和流量仍集中在单个分片，怎么处理？
-
-**答题要点**
-
-- 先确认瓶颈是写、读、存储还是热点键；读多可先考虑读副本/缓存，但缓存不能解决所有写热点。
-- 方案 A：大租户独立库/专属分片，小租户共享资源池。优点是保留租户内事务和聚合，隔离噪声邻居；缺点是要大租户承担专属成本、路由和迁移。
-- 方案 B：大租户再按子键（如 `policy_id`/`customer_id`，或按时间/号段）拆到多个分片。写入和存储可扩展，但跨子片查询、事务、分页、全局唯一 ID、对账都更复杂，需要路由表或聚合层；子键选择要避免新热点。
-- 用一致性哈希/槽位迁移和数据双写回填做再平衡，监控每租户 QPS、存储与 P99。
-
-> **中**：先定位是读还是写热点。读多先加副本缓存；写和存储热点可为大租户做专属分片，保留本地事务，或按租户内业务键再拆成多个子分片，但这会带来跨片查询、事务和热点键难题。还要有路由、迁移和按租户监控。取舍是隔离与扩展性对复杂度的交换。
->
-> **EN**: First identify whether the bottleneck is reads, writes or storage. Read replicas help reads. For write or storage hotspots, isolate the large tenant on dedicated shards to preserve local transactions, or split it by an internal key such as customer or policy ID. Sub-sharding adds cross-shard queries, weaker transactions, global ID issues and a routing layer. I would monitor per-tenant load and plan slot-based rebalancing; the trade-off is scalability versus operational complexity.
-
-### S-X1–S-X8 · 跨专题速问
-
-
-这 8 题是把已有 S1–S12 知识按常见追问重新组合，**不是 8 个全新的必考领域**。每题 2–3 分钟口述，重点是条件、取舍和一个实际约束。
-
-#### S-X1  负载均衡
-
-**题目**：无状态 API 扩到 4 个实例后怎么分配流量？四层和七层负载均衡差别？会话状态放哪？
-
-**要点**：四层看 IP/端口/TCP 连接更快更通用；七层看 HTTP 路径/Header，可按路由分流、终止 TLS。常用轮询、加权、最少连接、一致性哈希；通过健康检查剔除坏实例；LB 自身做主备/多活避免单点。应用无状态，会话用签名 token 或共享存储；粘性会话降低缓存命中问题但造成不均衡。透明代理需考虑真实客户端 IP 与超时。
-
-**口述**：我把无状态 API 放多个实例后面，用七层 LB 按路径转发并健康检查，算法可用最少连接或加权轮询；会话不放本机，用 token 或共享存储。LB 自身也要冗余。取舍是七层更灵活但比四层多解析开销，粘性会话方便却可能不均衡。
-
-**English**：I put stateless API instances behind a load balancer with health checks, using least-connections or weighted routing. Layer 4 is fast and protocol-agnostic; layer 7 understands HTTP for path routing and TLS termination at more CPU cost. Sessions go in signed tokens or shared storage; the balancer itself is replicated. Sticky sessions may improve locality but hurt balance and failover.
-
-**追问**：健康检查失败但实例仍收到连接，可能是什么原因？如何优雅摘流？
-
-#### S-X2  读写副本
-
-**题目**：主库读压力太大怎么办？读写分离能解决写瓶颈吗？主从延迟下用户刚写就读不到怎么办？
-
-**要点**：主库接收写，异步复制到一个或多个只读副本，读请求路由到副本；能扩读不能扩写。异步复制有延迟，需监控 lag；对“读到自己刚写”的请求可路由主库、按用户粘主、携带版本/LSN 等待副本追上。副本故障可读降级或摘除；主库切换需处理提升新主、选主与数据丢失窗口；副本多了也会增加主库复制负载。
-
-**口述**：读写分离让主库专注写、副本扩读，但写仍受单主限制且副本有复制延迟。我会按业务选择强读走主或按版本等待副本，监控复制延迟，副本故障先摘除降级；高可用还要有主库故障转移。取舍是读扩展和复杂一致性窗口。
-
-**English**：The primary accepts writes and replicas serve reads; this scales reads but not writes. Replication is asynchronous, so I monitor lag and route read-your-write traffic to the primary or wait by version/LSN. Failed replicas are drained and reads degrade gracefully. Failover needs leader election and a bounded data-loss window. It improves read scalability at the cost of consistency and operational complexity.
-
-**追问**：如果要求强一致读，副本还有用吗？半同步复制怎么影响延迟与持久性？
-
-#### S-X3  SQL vs NoSQL 选型
-
-**题目**：新业务一定用 NoSQL 吗？关系型数据库与 KV/文档/宽列怎么选？
-
-**要点**：先问数据关系、访问模式、事务/一致性、查询灵活性、规模与团队运维。关系型擅长强事务、多表关联、约束和临时查询，扩展需副本/分片但成熟。NoSQL 常在已知访问模式、高写入、水平扩展或半结构化数据下有优势，但 joins、跨分片事务、临时查询受限，可能最终一致。不要按品牌选，数据模型和访问模式决定；可以多语言持久化，但要明确主数据源与同步一致性。
-
-**口述**：我不会先按 SQL 或 NoSQL 品牌选，而看关系复杂度、事务一致性、查询模式和规模。需要强事务多表关联用关系库；访问模式稳定、海量写入或弹性扩展可考虑 NoSQL，但要接受查询限制和最终一致。常见是主库仍关系型，特定读路径用其他存储，并明确同步与故障边界。
-
-**English**：I choose from access patterns and correctness needs, not the database label. Relational stores fit multi-row transactions, constraints and flexible queries; NoSQL can fit known access patterns, high write volume and horizontal scale but gives up joins, ad-hoc queries or strong consistency. A polyglot design needs one source of truth and explicit synchronization. The trade-off is flexibility and guarantees versus specialized scale.
-
-**追问**：如果使用缓存或搜索副本，怎样避免变成第二数据源后无法对账？
-
-#### S-X4  分片
-
-**题目**：单库存储或写入到瓶颈时如何分片？分片键怎么选？跨分片查询和扩容怎么办？
-
-**要点**：先考虑归档、索引、读写副本是否够；分片解决写/存储扩展。分片键要基数高、分布均匀、覆盖高频查询条件，避免单调时间或低基数导致热点；按用户/租户尤其大租户需评估。哈希分片分布均匀但范围查询要 scatter-gather，范围/目录分片便于范围扫描和迁移；路由表或客户端/SDK路由。跨分片事务、分页排序、聚合、全局 ID、唯一约束更复杂；用槽位/一致性哈希、双写回填验证再切换做再平衡。
-
-**口述**：分片是写和存储扩展的最后手段之一。我选高基数、分布均匀、高频查询都带的键，避免热点；哈希均匀但跨片范围难，范围分片方便扫描但可能倾斜。跨片查询走聚合层，事务尽量限定同一分片或 saga，扩容用槽位迁移双写验证。取舍是扩展性换复杂路由和运维。
-
-**English**：Sharding buys write and storage scale after replicas and archiving are insufficient. I choose a high-cardinality, uniform key used by common queries, avoiding hot or monotonic keys. Hash shards distribute evenly but make range queries fan-out; range or directory shards ease scanning at hotspot risk. Cross-shard joins, transactions, pagination and IDs need explicit design; resharding uses slots and validated backfill. The cost is routing and operational complexity.
-
-**追问**：一个大租户造成热点但不想跨片事务，可能用哪种隔离方案，代价是什么？
-
-#### S-X5  并发控制
-
-**题目**：两个请求同时扣同一账户余额/库存，怎样不超扣？乐观锁和悲观锁怎么选？
-
-**要点**：先找临界区与原子性边界。数据库可用条件更新 `UPDATE ... SET stock=stock-1 WHERE id=? AND stock>0`，检查影响行数，最简洁；唯一约束/幂等键防重复业务。乐观锁用 version/CAS，更新影响行数为0表示冲突，适合冲突少、可重试，冲突高时重试浪费。悲观锁 `SELECT ... FOR UPDATE` 或分布式锁适合冲突高但持锁要短，缩小事务、防死锁；不要只靠应用层先查后改。事务隔离、MVCC、无锁原子类适用单进程。
-
-**口述**：对同一条库存我会优先用带余额条件的原子更新并检查影响行数，唯一约束再加幂等；冲突少用 version 乐观锁，失败重读重试，冲突高或临界区长才用行锁/悲观锁，但事务要短。只先查再改无法防并发超扣。取舍是乐观锁吞吐高但重试多，悲观锁串行但等待和死锁风险高。
-
-**English**：For the same row I prefer an atomic conditional update such as decrement only when stock is positive, checking the affected-row count, plus uniqueness/idempotency. With rare conflicts I use a version/CAS optimistic update and retry after re-reading. With frequent conflicts or a longer critical section I use short database row locks; distributed locks add complexity. Check-then-act alone cannot prevent overselling. Optimistic wins throughput when conflicts are rare; pessimistic serializes but adds waits and deadlock risk.
-
-**追问**：如果必须调用外部支付再扣库存，怎样避免长事务与部分失败？
-
-#### S-X6  高可用
-
-**题目**：如何让后端服务从单台机器故障中恢复？RTO/RPO 是什么？备份存在就够了吗？
-
-**要点**：先定业务允许的恢复时间 RTO 和可接受数据丢失 RPO。消除单点：无状态服务多实例、多可用区、负载均衡健康检查；数据库主从/多副本加自动故障转移，设置副本提升与防脑裂；对象存储/消息队列选用多副本托管能力。备份要异地/隔离、防误删、定期**恢复演练**，有备份不等于能恢复。调用方设置超时、有限重试+jitter、熔断、降级、幂等；故障切换要防重试风暴与雪崩。RPO≈0需同步复制/共识代价延迟；异步复制RPO>0。
-
-**口述**：高可用先明确 RTO/RPO，再消除单点：无状态多实例和健康检查、数据库副本与自动选主、跨可用区部署，备份还要定期恢复演练。调用方用超时、幂等重试、熔断降级避免级联雪崩。更强一致和更低 RPO 往往增加延迟和运维成本，需要按业务取舍。
-
-**English**：High availability starts with RTO and RPO targets and removing single points: stateless replicas across zones behind health-checked load balancers, replicated databases with automatic failover, and isolated tested backups. Backups only count if restore drills succeed. Callers need timeouts, bounded idempotent retries with jitter, circuit breakers and graceful degradation to stop retry storms. Low RPO with synchronous replication costs latency; asynchronous replication leaves a small loss window.
-
-**追问**：如何避免主库故障时两个节点都认为自己是主？降级时优先保什么功能？
-
-#### S-X7  文件上传
-
-**题目**：允许用户上传大文件，如何避免占满应用内存和带宽？上传成功前崩溃怎么办？
-
-**要点**：常见是客户端先向 API 请求上传凭证，服务端校验身份/大小/类型配额后签发短期、限定 key 与前缀的对象存储预签名 URL；客户端直传对象存储（分片/断点续传），不经过业务服务器大数据流。上传完后调用完成接口，服务端校验对象元数据/校验和/魔数，写元数据事务并标记 PENDING，异步病毒扫描/转码后变可用。未完成/孤儿分片用生命周期规则清理；私有对象下载用短期签名 URL 或鉴权代理；防止任意 key 覆盖已有对象。
-
-**口述**：大文件不应长期穿过应用内存。我让 API 鉴权后签发限时预签 URL，客户端直传对象存储，完成后回调校验大小和校验和并记录元数据，病毒扫描异步做，未完成分片由生命周期清理。下载默认私有短签名。取舍是对象存储一致性和回调幂等需要处理，但应用层带宽与内存可控。
-
-**English**：Large uploads should not stream through application memory. The API authenticates, enforces quotas and issues a short-lived pre-signed URL scoped to an object key; the client uploads directly with multipart/resume. A completion call verifies metadata and checksum, records a pending state, then async scanning promotes it to ready. Lifecycle rules clean orphan parts and downloads use short signed URLs. The trade-off is handling callback idempotency and eventual state for much better scalability and isolation.
-
-**追问**：ETag 能当内容校验和吗？客户端声称图片类型如何防伪装文件？
-
-#### S-X8  Webhook
-
-**题目**：支付平台要把支付成功事件通知商户，如何设计投递、验签、重试与防重放？
-
-**要点**：业务事务写事件到 outbox，提交后由可靠中继异步 HTTP POST 到商户登记的 HTTPS URL，避免在支付事务内直接发网络请求。事件带唯一 ID、类型、版本、时间戳和负载；用平台私钥/共享密钥对原始负载+时间戳做 HMAC 签名，接收方验签并拒绝超时窗口外时间戳/重复 nonce，防重放。商户应快速返回 2xx（先落库/入队再处理），非 2xx/超时按指数退避重试并设上限/DLQ，至少一次投递要求商户按事件 ID 幂等去重。登记 URL 防 SSRF：仅 HTTPS、限制端口/DNS、禁止内网元数据地址；监控失败率并支持手工重放。
-
-**口述**：Webhook 是至少一次推送。我先在本地事务写 outbox，提交后异步签名 POST，带事件 ID、时间戳和 HMAC；接收端验签、限时间窗、按事件 ID 幂等，快速 2xx 后再处理。失败指数退避重试，超限进死信并告警；回调 URL 要防 SSRF。不能因对方超时在支付事务里无限重试，否则拖垮主流程。
-
-**English**：Webhooks are at-least-once pushes. I write events to a transactional outbox and a relay signs each HTTP POST with an HMAC over the payload and timestamp; events carry unique IDs and versions. Receivers verify the signature and freshness window, deduplicate by event ID and return 2xx quickly after durable enqueueing. Failed deliveries retry with exponential backoff and go to a dead-letter queue with alerts; callback URLs are SSRF-hardened. This decouples payment commits from merchant availability and turns delivery into an observable retry problem.
-
-**追问**：商户长时间离线后恢复，重试队列积压怎样限速并避免旧事件覆盖新状态？事件顺序如何定义？
-
 ## C.3　D2 Room Booking（选做纯 Java 多阶段）
 
-### 3. D2 · Room Booking
+### D2 Room Booking
 
-#### Stage 1：半开区间
+#### 半开区间
 
 起始谓词把两个右端点也当包含：
 
@@ -5300,7 +5179,7 @@ return first.startMinute() < second.endMinute()
 
 设 `first = [540,600)`、`second = [600,660)`：修复前 `540 <= 660` 为真且 `600 <= 600` 为真，错误冲突；修复后第二个条件 `600 < 600` 为假，不冲突。若 `second = [599,660)`，则 `540 < 660` 且 `599 < 600` 都真，真实重叠一分钟仍拒绝。`book` 遍历同房间已有预订，用这个谓词；不同房间不比较。`bookingsFor` 的比较器无需改动。
 
-#### Stage 2：`findAvailableRooms`
+#### 可用房间查询
 
 参考实现是四步过滤链：
 
@@ -5311,7 +5190,7 @@ return first.startMinute() < second.endMinute()
 
 注意：若只按 `capacity` 排序，容量相同的房间顺序取决于 `roomsById` 的插入顺序，不稳定；必须有房号 tie-breaker。`noneMatch` 查询的是“是否有冲突”，恰好满足可用性，无需构造区间列表或修改任何状态。
 
-#### Stage 3：原子的 `bookSeries`
+#### 原子周期预订
 
 参考实现把“检查”和“提交”分开：
 
@@ -5507,4 +5386,127 @@ public final class RoomBookingService {
                 && second.startMinute() < first.endMinute();
     }
 }
+
+## C.4　补充 Breadth 主题：S-V5 与 S-X1–S-X8
+
+> 这些是未排进主线的通用主题，作为 T3 选做口述补全。
+
+### S-V5 · 分片热点租户
+
+
+**题目**：按 `tenant_id` 分片后，大租户的数据和流量仍集中在单个分片，怎么处理？
+
+**答题要点**
+
+- 先确认瓶颈是写、读、存储还是热点键；读多可先考虑读副本/缓存，但缓存不能解决所有写热点。
+- 方案 A：大租户独立库/专属分片，小租户共享资源池。优点是保留租户内事务和聚合，隔离噪声邻居；缺点是要大租户承担专属成本、路由和迁移。
+- 方案 B：大租户再按子键（如 `policy_id`/`customer_id`，或按时间/号段）拆到多个分片。写入和存储可扩展，但跨子片查询、事务、分页、全局唯一 ID、对账都更复杂，需要路由表或聚合层；子键选择要避免新热点。
+- 用一致性哈希/槽位迁移和数据双写回填做再平衡，监控每租户 QPS、存储与 P99。
+
+> **中**：先定位是读还是写热点。读多先加副本缓存；写和存储热点可为大租户做专属分片，保留本地事务，或按租户内业务键再拆成多个子分片，但这会带来跨片查询、事务和热点键难题。还要有路由、迁移和按租户监控。取舍是隔离与扩展性对复杂度的交换。
+>
+> **EN**: First identify whether the bottleneck is reads, writes or storage. Read replicas help reads. For write or storage hotspots, isolate the large tenant on dedicated shards to preserve local transactions, or split it by an internal key such as customer or policy ID. Sub-sharding adds cross-shard queries, weaker transactions, global ID issues and a routing layer. I would monitor per-tenant load and plan slot-based rebalancing; the trade-off is scalability versus operational complexity.
+
+### S-X1–S-X8 · 跨专题速问
+
+
+这 8 题是把已有 S1–S12 知识按常见追问重新组合，**不是 8 个全新的必考领域**。每题 2–3 分钟口述，重点是条件、取舍和一个实际约束。
+
+#### S-X1  负载均衡
+
+**题目**：无状态 API 扩到 4 个实例后怎么分配流量？四层和七层负载均衡差别？会话状态放哪？
+
+**要点**：四层看 IP/端口/TCP 连接更快更通用；七层看 HTTP 路径/Header，可按路由分流、终止 TLS。常用轮询、加权、最少连接、一致性哈希；通过健康检查剔除坏实例；LB 自身做主备/多活避免单点。应用无状态，会话用签名 token 或共享存储；粘性会话降低缓存命中问题但造成不均衡。透明代理需考虑真实客户端 IP 与超时。
+
+**口述**：我把无状态 API 放多个实例后面，用七层 LB 按路径转发并健康检查，算法可用最少连接或加权轮询；会话不放本机，用 token 或共享存储。LB 自身也要冗余。取舍是七层更灵活但比四层多解析开销，粘性会话方便却可能不均衡。
+
+**English**：I put stateless API instances behind a load balancer with health checks, using least-connections or weighted routing. Layer 4 is fast and protocol-agnostic; layer 7 understands HTTP for path routing and TLS termination at more CPU cost. Sessions go in signed tokens or shared storage; the balancer itself is replicated. Sticky sessions may improve locality but hurt balance and failover.
+
+**追问**：健康检查失败但实例仍收到连接，可能是什么原因？如何优雅摘流？
+
+#### S-X2  读写副本
+
+**题目**：主库读压力太大怎么办？读写分离能解决写瓶颈吗？主从延迟下用户刚写就读不到怎么办？
+
+**要点**：主库接收写，异步复制到一个或多个只读副本，读请求路由到副本；能扩读不能扩写。异步复制有延迟，需监控 lag；对“读到自己刚写”的请求可路由主库、按用户粘主、携带版本/LSN 等待副本追上。副本故障可读降级或摘除；主库切换需处理提升新主、选主与数据丢失窗口；副本多了也会增加主库复制负载。
+
+**口述**：读写分离让主库专注写、副本扩读，但写仍受单主限制且副本有复制延迟。我会按业务选择强读走主或按版本等待副本，监控复制延迟，副本故障先摘除降级；高可用还要有主库故障转移。取舍是读扩展和复杂一致性窗口。
+
+**English**：The primary accepts writes and replicas serve reads; this scales reads but not writes. Replication is asynchronous, so I monitor lag and route read-your-write traffic to the primary or wait by version/LSN. Failed replicas are drained and reads degrade gracefully. Failover needs leader election and a bounded data-loss window. It improves read scalability at the cost of consistency and operational complexity.
+
+**追问**：如果要求强一致读，副本还有用吗？半同步复制怎么影响延迟与持久性？
+
+#### S-X3  SQL vs NoSQL 选型
+
+**题目**：新业务一定用 NoSQL 吗？关系型数据库与 KV/文档/宽列怎么选？
+
+**要点**：先问数据关系、访问模式、事务/一致性、查询灵活性、规模与团队运维。关系型擅长强事务、多表关联、约束和临时查询，扩展需副本/分片但成熟。NoSQL 常在已知访问模式、高写入、水平扩展或半结构化数据下有优势，但 joins、跨分片事务、临时查询受限，可能最终一致。不要按品牌选，数据模型和访问模式决定；可以多语言持久化，但要明确主数据源与同步一致性。
+
+**口述**：我不会先按 SQL 或 NoSQL 品牌选，而看关系复杂度、事务一致性、查询模式和规模。需要强事务多表关联用关系库；访问模式稳定、海量写入或弹性扩展可考虑 NoSQL，但要接受查询限制和最终一致。常见是主库仍关系型，特定读路径用其他存储，并明确同步与故障边界。
+
+**English**：I choose from access patterns and correctness needs, not the database label. Relational stores fit multi-row transactions, constraints and flexible queries; NoSQL can fit known access patterns, high write volume and horizontal scale but gives up joins, ad-hoc queries or strong consistency. A polyglot design needs one source of truth and explicit synchronization. The trade-off is flexibility and guarantees versus specialized scale.
+
+**追问**：如果使用缓存或搜索副本，怎样避免变成第二数据源后无法对账？
+
+#### S-X4  分片
+
+**题目**：单库存储或写入到瓶颈时如何分片？分片键怎么选？跨分片查询和扩容怎么办？
+
+**要点**：先考虑归档、索引、读写副本是否够；分片解决写/存储扩展。分片键要基数高、分布均匀、覆盖高频查询条件，避免单调时间或低基数导致热点；按用户/租户尤其大租户需评估。哈希分片分布均匀但范围查询要 scatter-gather，范围/目录分片便于范围扫描和迁移；路由表或客户端/SDK路由。跨分片事务、分页排序、聚合、全局 ID、唯一约束更复杂；用槽位/一致性哈希、双写回填验证再切换做再平衡。
+
+**口述**：分片是写和存储扩展的最后手段之一。我选高基数、分布均匀、高频查询都带的键，避免热点；哈希均匀但跨片范围难，范围分片方便扫描但可能倾斜。跨片查询走聚合层，事务尽量限定同一分片或 saga，扩容用槽位迁移双写验证。取舍是扩展性换复杂路由和运维。
+
+**English**：Sharding buys write and storage scale after replicas and archiving are insufficient. I choose a high-cardinality, uniform key used by common queries, avoiding hot or monotonic keys. Hash shards distribute evenly but make range queries fan-out; range or directory shards ease scanning at hotspot risk. Cross-shard joins, transactions, pagination and IDs need explicit design; resharding uses slots and validated backfill. The cost is routing and operational complexity.
+
+**追问**：一个大租户造成热点但不想跨片事务，可能用哪种隔离方案，代价是什么？
+
+#### S-X5  并发控制
+
+**题目**：两个请求同时扣同一账户余额/库存，怎样不超扣？乐观锁和悲观锁怎么选？
+
+**要点**：先找临界区与原子性边界。数据库可用条件更新 `UPDATE ... SET stock=stock-1 WHERE id=? AND stock>0`，检查影响行数，最简洁；唯一约束/幂等键防重复业务。乐观锁用 version/CAS，更新影响行数为0表示冲突，适合冲突少、可重试，冲突高时重试浪费。悲观锁 `SELECT ... FOR UPDATE` 或分布式锁适合冲突高但持锁要短，缩小事务、防死锁；不要只靠应用层先查后改。事务隔离、MVCC、无锁原子类适用单进程。
+
+**口述**：对同一条库存我会优先用带余额条件的原子更新并检查影响行数，唯一约束再加幂等；冲突少用 version 乐观锁，失败重读重试，冲突高或临界区长才用行锁/悲观锁，但事务要短。只先查再改无法防并发超扣。取舍是乐观锁吞吐高但重试多，悲观锁串行但等待和死锁风险高。
+
+**English**：For the same row I prefer an atomic conditional update such as decrement only when stock is positive, checking the affected-row count, plus uniqueness/idempotency. With rare conflicts I use a version/CAS optimistic update and retry after re-reading. With frequent conflicts or a longer critical section I use short database row locks; distributed locks add complexity. Check-then-act alone cannot prevent overselling. Optimistic wins throughput when conflicts are rare; pessimistic serializes but adds waits and deadlock risk.
+
+**追问**：如果必须调用外部支付再扣库存，怎样避免长事务与部分失败？
+
+#### S-X6  高可用
+
+**题目**：如何让后端服务从单台机器故障中恢复？RTO/RPO 是什么？备份存在就够了吗？
+
+**要点**：先定业务允许的恢复时间 RTO 和可接受数据丢失 RPO。消除单点：无状态服务多实例、多可用区、负载均衡健康检查；数据库主从/多副本加自动故障转移，设置副本提升与防脑裂；对象存储/消息队列选用多副本托管能力。备份要异地/隔离、防误删、定期**恢复演练**，有备份不等于能恢复。调用方设置超时、有限重试+jitter、熔断、降级、幂等；故障切换要防重试风暴与雪崩。RPO≈0需同步复制/共识代价延迟；异步复制RPO>0。
+
+**口述**：高可用先明确 RTO/RPO，再消除单点：无状态多实例和健康检查、数据库副本与自动选主、跨可用区部署，备份还要定期恢复演练。调用方用超时、幂等重试、熔断降级避免级联雪崩。更强一致和更低 RPO 往往增加延迟和运维成本，需要按业务取舍。
+
+**English**：High availability starts with RTO and RPO targets and removing single points: stateless replicas across zones behind health-checked load balancers, replicated databases with automatic failover, and isolated tested backups. Backups only count if restore drills succeed. Callers need timeouts, bounded idempotent retries with jitter, circuit breakers and graceful degradation to stop retry storms. Low RPO with synchronous replication costs latency; asynchronous replication leaves a small loss window.
+
+**追问**：如何避免主库故障时两个节点都认为自己是主？降级时优先保什么功能？
+
+#### S-X7  文件上传
+
+**题目**：允许用户上传大文件，如何避免占满应用内存和带宽？上传成功前崩溃怎么办？
+
+**要点**：常见是客户端先向 API 请求上传凭证，服务端校验身份/大小/类型配额后签发短期、限定 key 与前缀的对象存储预签名 URL；客户端直传对象存储（分片/断点续传），不经过业务服务器大数据流。上传完后调用完成接口，服务端校验对象元数据/校验和/魔数，写元数据事务并标记 PENDING，异步病毒扫描/转码后变可用。未完成/孤儿分片用生命周期规则清理；私有对象下载用短期签名 URL 或鉴权代理；防止任意 key 覆盖已有对象。
+
+**口述**：大文件不应长期穿过应用内存。我让 API 鉴权后签发限时预签 URL，客户端直传对象存储，完成后回调校验大小和校验和并记录元数据，病毒扫描异步做，未完成分片由生命周期清理。下载默认私有短签名。取舍是对象存储一致性和回调幂等需要处理，但应用层带宽与内存可控。
+
+**English**：Large uploads should not stream through application memory. The API authenticates, enforces quotas and issues a short-lived pre-signed URL scoped to an object key; the client uploads directly with multipart/resume. A completion call verifies metadata and checksum, records a pending state, then async scanning promotes it to ready. Lifecycle rules clean orphan parts and downloads use short signed URLs. The trade-off is handling callback idempotency and eventual state for much better scalability and isolation.
+
+**追问**：ETag 能当内容校验和吗？客户端声称图片类型如何防伪装文件？
+
+#### S-X8  Webhook
+
+**题目**：支付平台要把支付成功事件通知商户，如何设计投递、验签、重试与防重放？
+
+**要点**：业务事务写事件到 outbox，提交后由可靠中继异步 HTTP POST 到商户登记的 HTTPS URL，避免在支付事务内直接发网络请求。事件带唯一 ID、类型、版本、时间戳和负载；用平台私钥/共享密钥对原始负载+时间戳做 HMAC 签名，接收方验签并拒绝超时窗口外时间戳/重复 nonce，防重放。商户应快速返回 2xx（先落库/入队再处理），非 2xx/超时按指数退避重试并设上限/DLQ，至少一次投递要求商户按事件 ID 幂等去重。登记 URL 防 SSRF：仅 HTTPS、限制端口/DNS、禁止内网元数据地址；监控失败率并支持手工重放。
+
+**口述**：Webhook 是至少一次推送。我先在本地事务写 outbox，提交后异步签名 POST，带事件 ID、时间戳和 HMAC；接收端验签、限时间窗、按事件 ID 幂等，快速 2xx 后再处理。失败指数退避重试，超限进死信并告警；回调 URL 要防 SSRF。不能因对方超时在支付事务里无限重试，否则拖垮主流程。
+
+**English**：Webhooks are at-least-once pushes. I write events to a transactional outbox and a relay signs each HTTP POST with an HMAC over the payload and timestamp; events carry unique IDs and versions. Receivers verify the signature and freshness window, deduplicate by event ID and return 2xx quickly after durable enqueueing. Failed deliveries retry with exponential backoff and go to a dead-letter queue with alerts; callback URLs are SSRF-hardened. This decouples payment commits from merchant availability and turns delivery into an observable retry problem.
+
+**追问**：商户长时间离线后恢复，重试队列积压怎样限速并避免旧事件覆盖新状态？事件顺序如何定义？
+
+
 ```
