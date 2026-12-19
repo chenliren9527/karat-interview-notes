@@ -55,6 +55,8 @@
 
 **场景**：50 万台门店终端每天都要在 00:00:00 整点上报约 1 KB 的日终汇总。若都在午夜第一分钟到达，平均写入约多少？若随机打散到两小时呢？只算容量够不够判断设计？
 
+**Scenario (English)**: Five hundred thousand store terminals report an approximately 1 KB end-of-day summary at exactly 00:00:00 every day. If all reports arrive during the first minute after midnight, what is the average write rate? What if they are spread randomly over two hours? Is a capacity calculation alone enough to judge the design?
+
 **60 秒骨架**
 
 - **数字**：全部挤在一分钟：500,000÷60≈**8,300 次/秒**；打散到 7,200 秒：≈**69 次/秒**。一天总量 500,000×1 KB≈500 MB，**存储很小，问题在瞬时并发、连接数和下游批任务**。
@@ -79,6 +81,8 @@
 
 **场景**：上传存储服务先按文件大小找候选，发现大小相同就**逐字节比较内容**；相同则只保留原文件，并让新文件变成指向已有文件的符号链接以节省空间。请审查性能、正确性和运维风险。
 
+**Scenario (English)**: An upload storage service first finds candidates by file size; when the sizes match, it **compares the contents byte by byte**. If they are identical, it keeps only the original file and turns the new file into a symlink to the existing file to save space. Review its performance, correctness, and operational risks.
+
 **60 秒骨架**
 
 - **性能**：每次上传同步读两个大文件逐字节比较，延迟和 IO 随文件大小线性增长；同大小文件多时要尝试多个候选；高并发上传更糟。
@@ -101,6 +105,8 @@
 
 **场景**：新建的实时定价/风控引擎 CPU 占用很高，偶发在特殊输入下算错结果；根因可能要几天才能定位，但业务不能停。你如何临时保障服务，同时修复？
 
+**Scenario (English)**: A new real-time pricing/risk engine has high CPU usage and occasionally computes wrong results on unusual inputs. Finding the root cause may take days, but the business cannot stop. How would you temporarily protect the service while you fix it?
+
 **60 秒骨架**
 
 - **先保护正确性**：会算错价/风险的路径优先用 feature flag/kill switch 切回旧稳定版本或确定性简单兜底，暂停新路径全量放量；不要只加并发让错误结果更多更快。
@@ -121,6 +127,8 @@
 #### D0 编码答案：R2 交易均值 + V1 仅统计成功交易
 
 ##### 2.7  R2  交易 API：均值（Transaction API: average）· 修 bug
+
+**English ticket:** Fix `TransactionService.averagePerCustomer(customerId)` so it averages only the requested customer's transactions, returns `0` when that customer has no transactions, and rounds to two decimals with `HALF_UP`. Leave `list()` unchanged and do not modify the tests.
 
 平均交易额用错了分母：接口把全表交易都算了进去。适合练“先写测试复现、再改查询”。
 
@@ -221,6 +229,8 @@ public BigDecimal averagePerCustomer(String customerId) {
 > **EN**：The test expects 15.00 for customer A but gets 12.50 — customerId never reaches the query. I filter by customer, return zero for an empty result and round HALF_UP to two decimals. Whether FAILED counts is a business decision to pin with a test.
 
 ###### V1 变形题：只统计 `COMPLETED` 的交易（自编）
+
+**English ticket:** Change `averagePerCustomer(customerId)` so only that customer's `COMPLETED` transactions count in both the numerator and the denominator, and return `0` when the customer has no completed transactions even if `FAILED` transactions exist. Keep `list()` and the `HALF_UP` rounding unchanged, and add a repository query by customer and status instead of loading all transactions.
 
 **题目（在 R2 修复之后）**：业务确认平均交易额只统计该客户 `COMPLETED` 的交易，`FAILED` 不计入分子，也不计入分母。客户没有成功交易时返回 `0`；`list()` 和其他成功交易的计算保持不变。先定口径、先写测试，再改实现。
 
@@ -359,6 +369,8 @@ class V1AcceptanceTest {
 
 
 #### D0 编码参考：D1 Account Ledger 完整复盘与参考源码
+
+**English ticket:** Complete three work items on `AccountLedger` while preserving existing behavior: (1) fix withdrawals so the full available balance can be withdrawn and an overdraw is rejected without changing state; (2) implement `averageDepositCents(accountId)` as the average of that account's `DEPOSIT` entries only, rounded to two decimal places with `HALF_UP`, returning `0.00` when there are none; (3) implement `transfer(transferId, fromAccountId, toAccountId, amountCents)` with the documented validation order, idempotent replay and conflict checks, immutable receipts, ordered `TRANSFER_OUT` then `TRANSFER_IN` entries, and all-or-nothing failure semantics. Failed calls must not reserve IDs; existing signatures and behavior must stay compatible.
 
 ###### 2. D1 · Account Ledger
 
@@ -648,6 +660,8 @@ public final class AccountLedger {
 
 **Q1 `==` 和 `equals` 有什么区别？**
 
+**English:** What is the difference between `==` and `equals`?
+
 **口述要点**：`==` 对基本类型比较值，对引用比较是否指向同一个对象；`equals` 是方法，默认 `Object.equals` 也是引用比较，类可以按业务状态重写。`String`、包装类型和 `record` 重写了值语义。比较业务值时用 `equals`，需要“是否为同一实例”才用 `==`；判空用 `Objects.equals(a, b)` 或先查 null。
 
 **陷阱**：`new String("a") == "a"` 为 false；包装类型 `==` 在缓存范围外为 false；枚举本应用 `==`；重写 `equals` 必须同时重写 `hashCode`。
@@ -655,6 +669,8 @@ public final class AccountLedger {
 **English cue:** `==` compares primitive values or reference identity; `equals` compares logical equality and should be used for value objects.
 
 **Q2 `equals` / `hashCode` 的契约是什么？为什么可变 key 危险？**
+
+**English:** What is the `equals`/`hashCode` contract, and why are mutable keys dangerous?
 
 **口述要点**：`equals` 要满足自反、对称、传递、一致、非 null 比较返回 false；若 `a.equals(b)` 为 true，则 `a.hashCode() == b.hashCode()`；哈希相同不要求相等，碰撞由 `equals` 区分。`HashMap`/`HashSet` 先用哈希定位桶，再用 `equals` 找 key。如果 key 入桶后修改了参与 `equals`/`hashCode` 的字段，哈希或比较结果变化，就可能查不到、删不掉或出现重复。
 
@@ -664,6 +680,8 @@ public final class AccountLedger {
 
 **Q3 为什么 String 不可变？字符串常量池是什么？**
 
+**English:** Why is `String` immutable, and what is the string constant pool?
+
 **口述要点**：`String` 是 final 类，内部存储不对外暴露修改途径；`substring`、`concat`、`replace`、`trim` 等返回新对象。不可变带来可安全共享、可作为 HashMap key、多线程无需同步、可缓存哈希和常量池复用。字面量 `"java"` 在常量池复用，编译期常量拼接会被折叠；`new String(...)` 创建新的堆对象，运行时拼接也产生新字符串，内容相等但 `==` 未必相同。
 
 **陷阱**：`==` 比较 String 看的是引用，内容比较用 `equals`；循环里 `s += x` 会反复创建对象，用 `StringBuilder`；不可变不代表无内存开销。`final` 引用仍可指向可变对象。
@@ -672,11 +690,15 @@ public final class AccountLedger {
 
 **Q4 `final`、`finally`、`finalize` 分别是什么？**
 
+**English:** What are `final`, `finally`, and `finalize`?
+
 **口述要点**：`final` 是修饰符：变量不可再次赋值、方法不可重写、类不可继承；`final` 引用只固定指向谁，不代表对象内部不可变。`finally` 是异常处理块，用于清理，通常总会执行；但 `try-with-resources` 更安全地管理可关闭资源。`finalize` 是旧的 GC 回收前钩子，已废弃、不保证及时或一定执行，不应依赖。`finally` 中写 `return`/`throw` 会覆盖原返回值或吞掉原异常，应避免。
 
 **English cue:** `final` restricts reassignment, overriding or inheritance; `finally` is for cleanup; `finalize` is deprecated and must not be relied on.
 
 **Q5 Java 是值传递还是引用传递？**
+
+**English:** Does Java pass arguments by value or by reference?
 
 **口述要点**：Java 永远是值传递。基本类型传值副本；对象参数传的是引用副本。方法内给参数重新赋值只改变局部副本，不影响调用者变量指向；但通过这个引用修改对象状态，调用者能看到，因为两边指向同一对象。`String`、包装类型不可变，所以看起来像“不改原值”。
 
@@ -685,6 +707,8 @@ public final class AccountLedger {
 **English cue:** Java is always pass-by-value; for objects, the copied value is the reference, so mutating the object is visible but reassigning the parameter is not.
 
 **Q6 如何设计不可变对象？`List.copyOf`、`unmodifiableList` 与 `Stream.toList()` 有何区别？**
+
+**English:** How do you design an immutable object, and how do `List.copyOf`, `unmodifiableList`, and `Stream.toList()` differ?
 
 **口述要点**：类设为 final 或限制继承，字段 private final，不提供修改器，构造时完成防御性拷贝，getter 不泄漏内部可变集合/数组，必要时返回副本。`Collections.unmodifiableList(list)` 是不可修改的**视图**，原 list 变化会反映出来；`List.copyOf(list)` 拍不可变快照，不随后续改动变化，且拒绝 null 元素；Java 16+ `stream.toList()` 返回不可修改列表，但允许 null 元素。不可变对象天然线程安全、适合做 key 和共享，代价是每次修改要新建。
 
@@ -697,6 +721,8 @@ public final class AccountLedger {
 ###### B. 异常、资源管理与工程容错
 
 **P1 包装类型缓存**
+
+**English:** Primitive wrapper caching
 
 ```java
 Integer a = 127, b = 127;
@@ -711,6 +737,8 @@ System.out.println((a == b) + " " + (c == d) + " " + (c.intValue() == d.intValue
 </details>
 
 **P2 字符串引用**
+
+**English:** String references
 
 ```java
 String a = "java";
@@ -728,6 +756,8 @@ System.out.println((a == b) + " " + (a == c) + " " + (a == d) + " " + a.equals(d
 </details>
 
 **P5 BigDecimal 的 equals 与 compareTo**
+
+**English:** BigDecimal `equals` vs. `compareTo`
 
 ```java
 BigDecimal a = new BigDecimal("1.0");
@@ -781,6 +811,8 @@ System.out.println(a.compareTo(b));
 
 **场景**：媒体处理服务每收到一个上传任务就 `new Thread` 做 CPU 密集转码，没有上限；任务超时后客户端会立刻重试。流量上涨时会发生什么？如何改造？
 
+**Scenario (English)**: The media-processing service starts a `new Thread` for every upload task to perform CPU-intensive transcoding, with no upper bound. After a task times out, the client retries immediately. What happens as traffic grows, and how would you redesign the service?
+
 **60 秒骨架**
 
 - **缺陷**：线程数随流量无界增长，内存栈、上下文切换和 CPU 竞争会把机器拖垮；没有背压/队列上限；每个重试都可能启动重复转码，浪费 CPU 且结果覆盖/乱序；单任务无限占用资源。
@@ -804,6 +836,8 @@ System.out.println(a.compareTo(b));
 
 **场景**：对象存储集群用一致性哈希把文件放到节点；运维说“每个节点文件数量基本相同，所以负载已经均衡”。但文件大小差异 100 倍，少数热点文件占大部分读取。指出问题并改进。
 
+**Scenario (English)**: An object-storage cluster places files on nodes using consistent hashing. Operations says, "Every node has roughly the same number of files, so the load is already balanced." But file sizes differ by a factor of 100, and a few hot files account for most reads. Identify the problem and propose improvements.
+
 **60 秒骨架**
 
 - **缺陷**：只均衡 key 数量，没有均衡**字节数、带宽、请求 QPS、CPU**；大文件/热文件所在节点先爆；热点 key 在环上仍是单点；一致性哈希只减少扩缩容时的迁移，不是负载均衡器。
@@ -824,6 +858,8 @@ System.out.println(a.compareTo(b));
 ###### EST-1 日志保留一年的存储成本
 
 **场景**：100 个服务，平均每个每秒写 200 条日志；压缩后每条日志平均占磁盘 300 字节。计划保留一年，存两份副本，索引/元数据开销按 20% 估。需要多少存储？热数据只留 30 天又需要多少？
+
+**Scenario (English)**: One hundred services each write an average of 200 log lines per second; after compression, each line occupies an average of 300 bytes on disk. The retention plan is one year with two copies, and index/metadata overhead is estimated at 20%. How much storage is needed? How much is needed if only 30 days of hot data are kept?
 
 **60 秒骨架**
 
@@ -896,6 +932,8 @@ System.out.println(a.compareTo(b));
 
 **题目**：cache-aside 写路径先更新数据库再删除缓存，但删除缓存这次失败了，下一次读会拿到旧值。怎么降低不一致时间？
 
+**English:** The cache-aside write path updates the database and then deletes the cache entry, but this delete fails, so the next read returns a stale value. How can you reduce the inconsistency window?
+
 **答题要点**
 
 - 先承认这是可接受的短暂不一致还是必须强一致。强一致查询应绕过缓存或使用带版本/事务校验的方案；大多数场景接受最终一致并用 TTL 限制陈旧窗口。
@@ -911,6 +949,8 @@ System.out.println(a.compareTo(b));
 #### D1 编码答案：F1 Payment Ledger（含 V4）
 
 ##### 2.19  功能扩展练习：F1 支付账本部分退款
+
+**English ticket:** Implement `PaymentLedger.refund(refundId, paymentId, amountCents)` for full and partial refunds against captured payments. Refund IDs are ledger-wide idempotency keys: an identical retry returns the original `Refund` even after the payment is fully refunded, while reusing an accepted ID with a different `paymentId` or amount throws `IllegalStateException`. Reject null/blank IDs or `amountCents <= 0` with `IllegalArgumentException`, reject an unknown payment with `NoSuchElementException`, and reject a refund that exceeds the remaining captured amount with `IllegalArgumentException`. Failed calls must not alter balances or reserve an ID; refund queries stay ordered and unmodifiable, merchant net captured reflects accepted refunds only, and existing behavior and signatures stay compatible.
 
 当前截图把 **adding functionality to an existing codebase** 与 debugging 放在同等重要的位置。R1–R11 大多从一个已经有缺陷的实现出发；为了专门练“旧功能全绿，在此基础上加新功能”，仓库新增了自编练习 [F1 支付账本部分退款](problems/f1-payment-refunds/README.md)。它不属于原始面经编号，也不代表正式考题。
 
@@ -979,7 +1019,7 @@ public Refund refund(String refundId, String paymentId, long amountCents) {
 - **异常前不产生副作用**：参数校验、查重、查支付、校验余额都在 `refunds.put` 之前，所以失败请求不会留下半成品，也不会消耗失败的 ID。之后用同一 ID 发起合法请求可以成功。
 - **退款 ID 的作用域是整个账本**：不是每个支付各有一套 `refundId`；全局 `refunds` Map 正好承载这个约束。
 - **金额用 `long` 分**：不用 `double`；`Math.subtractExact` 让异常溢出尽早暴露。
-- **复杂度**：命中幂等重试平均 `O(1)`（HashMap 查找）；新退款因起始代码的 `refundedCentsFor` 会遍历已有退款，所以最坏 `O(R)`，`R` 为账本累计退款条数，额外空间 `O(1)`。生产环境可用数据库唯一约束、按支付的已退累计字段/索引和事务锁，避免扫描和并发超退。
+- **复杂度**：命中幂等重试平均 `O(1)`（HashMap 查找）；新退款因起始代码的 `refundedCentsFor` 会遍历已有退款，所以最坏 `O(R)`，`R` 为账本累计退款条数，额外空间 `O(R)`（`refundsFor` 会物化退款列表）。生产环境可用数据库唯一约束、按支付的已退累计字段/索引和事务锁，避免扫描和并发超退。
 
 **补测试（完整验收测试）**
 
@@ -1102,6 +1142,8 @@ class RefundAcceptanceTest {
 > **EN**: The ledger already records payments and answers read queries; all baseline tests are green. I implement only `refund`. I validate inputs first, then look up the global refund ID: the same payment and amount returns the original refund, making retries idempotent without double counting; reusing the ID with a different payload throws a conflict. For a new ID I check that the payment exists and that the amount does not exceed the remaining refundable balance; over-refunds throw without writing state or reserving the ID. One write updates all existing queries and merchant net totals, and old behaviour stays unchanged. The in-memory version scans refunds; production would use a unique constraint and a transaction.
 
 ###### V4 变形题：并发退款不超退（自编）
+
+**English ticket:** Make the same `PaymentLedger` thread-safe without changing its public API or single-threaded rules. For one 10,000-cent payment, eight threads concurrently requesting 6,000-cent refunds with distinct IDs must yield exactly one success and seven `IllegalArgumentException`s, with 6,000 cents refunded and merchant net captured of 4,000 cents. Eight concurrent retries with the same refund ID, payment, and amount must all return the same refund, store it once, and deduct it once. No failed call may leave partial state.
 
 **题目（在 F1 单线程参考实现全绿之后）**：把同一个 `PaymentLedger` 做成线程安全的。对一笔 10,000 分支付，8 个线程各用不同 `refundId` 同时退 6,000 分 → 只能 1 个成功，另外 7 个抛 `IllegalArgumentException`，最终已退 6,000、商户净额 4,000。8 个线程用同一个 `refundId`、同支付、同金额并发重试 → 全部返回同一笔退款，只记录一次、只扣一次。F1 的全部单线程规则和旧测试保持。
 
@@ -1251,9 +1293,51 @@ class V4ConcurrencyAcceptanceTest {
 }
 ```
 
+#### D1 语言题答案：Quickfire B
+
+**Q7 Checked 与 unchecked 异常有什么区别？如何选？**
+
+**English:** What is the difference between checked and unchecked exceptions, and when should you use each?
+
+**口述要点**：`Throwable` 分 `Error`（JVM 级严重问题，通常不处理）和 `Exception`。`RuntimeException` 及其子类是 unchecked，编译器不强制 catch/declare；其他 `Exception` 是 checked，调用方必须捕获或声明。Checked 适合调用方能够恢复、属于方法契约的外部失败；编程错误、非法参数、状态冲突通常用 unchecked，如 `IllegalArgumentException`、`IllegalStateException`、`NullPointerException`。不要空 `catch (Exception e) {}` 或随意 `catch (Throwable)`。
+
+**陷阱**：checked/unchecked 不是“严重程度”之分；业务代码常用领域异常继承 `RuntimeException`。Checklist 中 `NoSuchElementException` 和 `ArithmeticException` 也都是运行时异常，但 API 可以明确写进 Javadoc。
+
+**English cue:** Checked exceptions are part of the compile-time contract for recoverable failures; unchecked exceptions usually signal programming errors or rule violations.
+
+**Q8 `try`/`finally` 与 `try-with-resources` 的执行顺序是什么？**
+
+**English:** What is the execution order of `try`/`finally` and `try-with-resources`?
+
+**口述要点**：先执行 try；正常或异常退出 try 时，若有 finally 就执行，之后才继续返回或传播异常。try 中 `return expr` 会先计算保存返回值，finally 改局部变量不会改已保存值；但 finally 自己 `return` 会覆盖。`try-with-resources` 在离开块时按声明逆序调用 `close()`；如果 try 和 close 都抛异常，close 的异常作为 suppressed 挂在主异常上，不丢主因。实现 `AutoCloseable` 的资源优先使用它。
+
+**English cue:** `finally` runs on both normal and abrupt exit; avoid returning from it. Try-with-resources closes in reverse order and preserves suppressed exceptions.
+
+**Q9 为什么异常要保留 cause？重复包装有什么问题？**
+
+**English:** Why should an exception preserve its cause, and what goes wrong with repeated wrapping?
+
+**口述要点**：`throw new IllegalStateException("...", e)` 保存根因 `getCause()`，上层日志和排障能看到真实失败链；只抛新异常并只放 message 会丢失堆栈。业务异常若不需重新分类可直接重抛原实例；需要翻译成抽象层异常时保留 cause。不要无脑把每层都换新异常造成噪音或在能处理处吞掉；日志记录后若继续抛通常无需每层重复打日志。
+
+**陷阱**：`e.getMessage()` 可能为 null；不要把密钥、密码、完整支付卡号等敏感信息写进 message/日志；`InterruptedException` 要恢复中断标志或重新抛出，不要吞。
+
+**English cue:** Wrap with the original cause so root-cause information survives; never swallow an exception silently.
+
+**Q10 重试一个调用前应判断什么？**
+
+**English:** What should you check before retrying a call?
+
+**口述要点**：先判断是否瞬态可恢复（超时、连接重置、部分 5xx/429）还是确定性失败（参数非法、业务拒绝、认证失败、其他非瞬态异常）；只有幂等或具备幂等键的操作才重试。限制总尝试次数（含首次），用指数退避 + 随机 jitter 防重试风暴，设总超时和熔断/降级；成功立即返回，不额外调用。失败最终保留原异常类型或带 cause 包装。仓库 R7/V3 的固定矩阵：瞬态最多 3 次含首次；V6 为可配置的 `maxAttempts` 次（旧单参构造器仍默认 3 次）；业务异常直抛一次；非瞬态异常立即包装 cause。
+
+**English cue:** Retry only transient failures on idempotent operations, with a bounded attempt budget, backoff and jitter; fail fast on deterministic errors.
+
+---
+
 ###### C. 集合与泛型
 
 **P3 finally 与返回值**
+
+**English:** `finally` and return values
 
 ```java
 static int f() {
@@ -1278,6 +1362,8 @@ System.out.println("result=" + f());
 
 **P6 整数除法与取余**
 
+**English:** Integer division and remainder
+
 ```java
 System.out.println(7 / 2 + " " + 7 % 2 + " " + (-7) / 2 + " " + (-7) % 2);
 ```
@@ -1289,6 +1375,8 @@ System.out.println(7 / 2 + " " + 7 % 2 + " " + (-7) / 2 + " " + (-7) % 2);
 </details>
 
 **P12 try-with-resources 与 suppressed**
+
+**English:** `try-with-resources` and suppressed exceptions
 
 ```java
 class Res implements AutoCloseable {
@@ -1357,9 +1445,6 @@ try (Res r = new Res()) {
 起始代码位于各项目 `src/main/java`，验收测试位于各自 `src/test/java`，详细题意见项目 README。验证记录：在临时副本把起始 `AccountLedger.java` 或 `RoomBookingService.java` 换成对应参考文件后，D1 为 16/16、D2 为 18/18 全绿；起始项目仅基线测试全绿。
 
 ---
-
-###### 2. D1 · Account Ledger
-
 
 ## D2 · 12-21 周一（上班）· 支付幂等编码 + 索引
 
@@ -1438,6 +1523,8 @@ try (Res r = new Res()) {
 
 **题目**：`SELECT ... FROM policy WHERE tenant_id=? AND status=? ORDER BY created_at DESC LIMIT 20` 很慢。索引怎么设计？为什么不能只看“选择性”？
 
+**English:** `SELECT ... FROM policy WHERE tenant_id=? AND status=? ORDER BY created_at DESC LIMIT 20` is slow. How would you design the index, and why can't you rely on "selectivity" alone?
+
 **答题要点**
 
 - 典型 B-tree 复合索引：`(tenant_id, status, created_at DESC)`；若数据库不支持降序键或优化器可反向扫描，`created_at` 升序索引也可用于倒序扫描。前两列是等值条件，排序列放其后可利用索引有序性，避免对大结果集 filesort 后再取 20 条。
@@ -1454,15 +1541,17 @@ try (Res r = new Res()) {
 
 ##### 2.6  R1  重复扣款 / 幂等（Duplicate charge / idempotency）· 修 bug
 
+**English ticket:** Fix duplicate charges in the payments service. Both `X-Tenant-Id` and `Idempotency-Key` are required, and `(tenant_id, idempotency_key)` identifies one logical request that must be persisted with the payment. Retrying the same key with the same payload returns the original payment; reusing it with a different amount or `orderId` returns `409 Conflict` without overwriting the original. Concurrent retries must produce exactly one payment, backed by a database unique constraint on `(tenant_id, idempotency_key)`.
+
 支付接口被客户端/网关重试时，同一笔订单生成了两条支付记录。你要先复现，再加幂等，最后补并发测试。
 
 **开场问法（English）**
 
 > “Here's a payment service. When clients retry after a timeout we get duplicate charges. Can you reproduce it and fix it?”
 >
-> **→** 先写一条失败测试：同 tenant/key 调两次应只有一条记录。接口已经接收并保存 `Idempotency-Key`，问题在服务层没有拿它去重、表上也没有唯一约束。修法是给 `payment` 加 `(tenant_id, idempotency_key)` 唯一索引：先按 tenant+key 查，命中就返回原记录（金额不同返回 409）；未命中才在独立事务插入，撞唯一键后在新事务回查。
+> **→** 先写一条失败测试：同 tenant/key 调两次应只有一条记录。接口已经接收并保存 `Idempotency-Key`，表上已有 `(tenant_id, idempotency_key)` 唯一约束，但服务层没有拿它查重，也没有处理撞键。修法是在服务层先按 tenant+key 查，命中就返回原记录（金额/orderId 不同返回 409）；未命中才在独立事务插入，撞已有唯一键后在新事务回查。
 >
-> **EN｜** First write a failing test: the same tenant and key used twice must produce one record. The API already accepts and stores `Idempotency-Key`; the service never uses it to deduplicate and the table has no unique constraint. I add a unique index on `(tenant_id, idempotency_key)`, pre-check by tenant and key, return the original record (409 if the amount differs), and only insert in a separate transaction on a miss; a unique-key conflict is re-read in a new transaction.
+> **EN｜** First write a failing test: the same tenant and key used twice must produce one record. The API already accepts and stores `Idempotency-Key`; the service never uses it to deduplicate and never handles the unique-key violation. The table already has a unique constraint on `(tenant_id, idempotency_key)`. I pre-check by tenant and key, return the original record (409 if amount or orderId differs), and only insert in a separate transaction on a miss; a unique-key conflict is re-read in a new transaction.
 
 **现有代码（节选）**
 
@@ -1592,9 +1681,9 @@ public class PaymentService {
 - 并发 8 线程同 key：`CountDownLatch` 同时放行、`Future.get(15s)` 兜底，断言只有一条记录且所有请求返回同一个 id；线程池在 `finally` 里 `shutdownNow()`。
 - 唯一索引：`uk_payment_idem (tenant_id, idempotency_key)`；并确认冲突回查发生在新事务里（否则 rollback-only）。
 
-> **→** 根因是接口虽然收了 `Idempotency-Key` 并写入数据库，却没有用它查重，表上也没有唯一约束，重试会再插新记录。修法是补 `(tenant_id, idempotency_key)` 唯一索引：先查命中就返回原记录，没有就开新事务插入并刷新；撞唯一键后回查赢家记录，同 key 不同金额返回 409。
+> **→** 根因是接口虽然收了 `Idempotency-Key` 并写入数据库，却没有用它查重，也没有处理唯一约束冲突；重试会撞上已有约束并抛异常，而不是返回原记录。修法是在服务层先查，命中就返回原记录；没有就开新事务插入并刷新，撞已有唯一键后回查赢家记录，同 key 不同金额或 orderId 返回 409。
 >
-> **EN｜** The API already accepts and persists `Idempotency-Key`, but the service never uses it to detect duplicates and the table has no unique constraint, so retries insert new rows. I add a unique index on `(tenant_id, idempotency_key)`: a retry returns the existing row, a new request inserts and flushes in its own transaction, and a duplicate-key conflict is re-read outside that failed transaction. A replayed key with a different amount returns 409.
+> **EN｜** The API already accepts and persists `Idempotency-Key`, but the service never uses it to detect duplicates or handle the existing unique constraint, so a retry fails with a constraint exception instead of returning the original row. The table already has a unique constraint on `(tenant_id, idempotency_key)`; I add the service-level pre-check and conflict handling: a retry returns the existing row, a new request inserts and flushes in its own transaction, and a duplicate-key conflict is re-read outside that failed transaction. A replayed key with a different amount or orderId returns 409.
 
 **补测试代码（并发用例）**
 
@@ -1635,9 +1724,9 @@ void concurrentRetriesCreateOnePayment() throws Exception {
 
 **口述（60 秒）**
 
-> **中**：失败测试重试同一个 key，期望一条记录却得到两条；根因是接口虽收了幂等键却没有查重，表上也没有唯一约束。修法是给支付表加 `(tenant_id, idempotency_key)` 唯一索引，先查命中返回原记录，未命中用独立事务插入并立即 flush，撞键后回查赢家；同 key 不同金额返回 409。用 8 线程测试验证。取舍是正常路径多一次查询、唯一索引增加写入开销；更高吞吐可把幂等记录拆到带 TTL 的独立表，但本题最小修复复用支付表。
+> **中**：失败测试重试同一个 key，期望一条记录却得到两条；根因是接口虽收了幂等键却没有查重，也没有处理已有唯一约束冲突。表上已有 `(tenant_id, idempotency_key)` 唯一约束，修法是在服务层先查，命中返回原记录，未命中用独立事务插入并立即 flush，撞键后回查赢家；同 key 不同金额或 orderId 返回 409。用 8 线程测试验证。取舍是正常路径多一次查询、唯一索引增加写入开销；更高吞吐可把幂等记录拆到带 TTL 的独立表，但本题最小修复复用支付表。
 >
-> **EN**：The failing test retries the same key and expects one row but gets two. The key is already stored, but it is never used for deduplication and there is no unique constraint. I add a unique index on `(tenant_id, idempotency_key)`, check first and return the existing row, otherwise insert and flush in a separate transaction and re-read the winner on conflict; a different amount returns 409. Verified with an 8-thread test. The trade-off is one extra lookup plus index write overhead; at higher throughput a separate idempotency table with TTL could be used, but this minimal fix reuses the payment table.
+> **EN**：The failing test retries the same key and expects one row but gets a duplicate-key failure instead. The key is already stored and the table already has a unique constraint, but the service never checks it or handles conflicts. I add a service-level check first and return the existing row, otherwise insert and flush in a separate transaction and re-read the winner on conflict; a different amount or orderId returns 409. Verified with an 8-thread test. The trade-off is one extra lookup plus index write overhead; at higher throughput a separate idempotency table with TTL could be used, but this minimal fix reuses the payment table.
 
 ##### 1.2  S1  API design & idempotency（API 设计与幂等）
 
@@ -1690,6 +1779,8 @@ void concurrentRetriesCreateOnePayment() throws Exception {
 
 **题目**：支付已经成功但响应超时。客户端重试时：① 同一 `Idempotency-Key` 却带了不同金额；② 没带 key；③ 同一 key 同一请求并发到达。服务端分别怎么处理？
 
+**English:** The payment succeeded but the response timed out. The client retries in three cases: (1) it sends the same `Idempotency-Key` with a different amount; (2) it sends no key; (3) the same key and the same request arrive concurrently. How should the server handle each case?
+
 **答题要点**
 
 - 幂等键只在同一租户、同一操作内有效；除 key 外还要保存请求指纹（金额、币种、关键参数）和最终结果/状态，不能只存 key。
@@ -1707,11 +1798,15 @@ void concurrentRetriesCreateOnePayment() throws Exception {
 
 **Q11 `ArrayList` 和 `LinkedList` 怎么选？常见集合如何取舍？**
 
+**English:** How do you choose between `ArrayList` and `LinkedList`, and how do you choose among common collection types?
+
 **口述要点**：`ArrayList` 是动态数组，随机访问 O(1)，尾部追加摊还 O(1)，中间插入删除需要移动 O(n)，缓存局部性好。`LinkedList` 是双向链表，已知节点插入删除 O(1)，按下标访问 O(n)，每节点额外对象开销且缓存不友好。实际业务绝大多数用 `ArrayList`；需要队列/栈优先 `ArrayDeque`，不要用 `LinkedList` 做队列。`ArrayList` 扩容有拷贝成本，已知规模可给初始容量；`subList` 是视图，修改互相影响。
 
 **English cue:** `ArrayList` is the default for its cache locality and O(1) random access; use `ArrayDeque` for queues and stacks.
 
 **Q12 `HashMap` 的基本结构和工作原理？它线程安全吗？**
+
+**English:** How is `HashMap` structured internally, and is it thread-safe?
 
 **口述要点**：Java 17 `HashMap` 是数组 + 链表（冲突严重时红黑树）的哈希表；通过扰动哈希散布高位，按表长取模定位桶，默认负载因子 0.75，元素数超阈值扩容并重新分布。查找先用 `hashCode` 定位桶，再用 `equals` 比较 key，平均 O(1)、最坏 O(n)，正常情况下树化桶可 O(log n)。无序、允许一个 null key 和多个 null value，不是线程安全；并发写可能丢更新或结构损坏。并发场景可用 `ConcurrentHashMap`。
 
@@ -1720,6 +1815,8 @@ void concurrentRetriesCreateOnePayment() throws Exception {
 **English cue:** `HashMap` resolves collisions with buckets and `equals`, is average O(1), unordered and not thread-safe.
 
 **P8 Map 的 merge 与 get**
+
+**English:** Map `merge` and `get`
 
 ```java
 Map<String, Integer> counts = new HashMap<>();
@@ -1859,6 +1956,8 @@ System.out.println(counts.get("a") + " " + counts.get("c") + " " + counts.getOrD
 
 **题目**：消费者完成扣款后、提交 offset/ack 前崩溃，消息会被重投。怎么保证不重复处理？为什么不能直接在数据库事务里发消息？
 
+**English:** A consumer completes the debit but crashes before committing its offset/ack, so the message is redelivered. How do you guarantee it is not processed twice? Why can't you simply publish the message inside the database transaction?
+
 **答题要点**
 
 - 主流语义是 at-least-once：消息可能重复，所以效果必须是 effectively-once / 幂等处理，而不是假设 broker 绝不重投。
@@ -1875,6 +1974,8 @@ System.out.println(counts.get("a") + " " + counts.get("c") + " " + counts.getOrD
 #### D3 编码答案：R5 进出记录器并发
 
 ##### 2.10  R5  进出记录器并发（Entry/exit concurrency）· 修 bug
+
+**English ticket:** Fix the races in `EntryExitTracker`: for one employee, concurrent `enter` calls must accept exactly one caller, and concurrent `exit` calls must accept exactly one caller; rejected events return `false`. `enter`, `exit`, and `isInside` may be called concurrently for the same or different employees. The tracker is in-memory and provides no cross-process coordination.
 
 Entry/Exit Tracker 在并发刷卡时出现重复 IN 被接受、状态被覆盖。现有实现是 check-then-act。
 
@@ -1978,7 +2079,7 @@ public class EntryExitTracker {
 }
 ```
 
-这里的包级构造器必须保留：`EntryExitTrackerTest` 用它注入带 `CyclicBarrier` 的 Map 来放大竞态，删掉会导致测试无法编译。但 After 不能直接保存传入的 `HashMap`，否则 `Map.putIfAbsent` 的默认实现仍是 `get` 再 `put`，测试里两个线程会同时成功；复制进 `ConcurrentHashMap` 后，`putIfAbsent`/`remove(key, value)` 才真正原子。生产路径的无参构造器也使用 `ConcurrentHashMap`。
+这里的包级构造器必须保留：`EntryExitTrackerTest` 用一个在 `get()` 后短暂 sleep 的 Map 注入并放大竞态，删掉会导致测试无法编译。After 不能直接保存传入的 `HashMap`：它本身不是线程安全的，而且该测试的延迟只发生在外部 Map 的 `get()` 上；复制进 `ConcurrentHashMap` 后，`putIfAbsent`/`remove(key, value)` 才真正原子。JDK 的 `HashMap.putIfAbsent` 也不是可直接依赖的并发原子操作；不要依赖 `Map` 默认方法提供的 get+put。生产路径的无参构造器也使用 `ConcurrentHashMap`。
 
 **补测试**
 
@@ -2002,11 +2103,15 @@ public class EntryExitTracker {
 
 **Q13 `HashSet`、`LinkedHashSet`、`TreeSet` 有什么区别？**
 
+**English:** What are the differences among `HashSet`, `LinkedHashSet`, and `TreeSet`?
+
 **口述要点**：`HashSet` 基于哈希，平均 O(1) 增删查，不保证顺序；`LinkedHashSet` 额外维护双向链表，保留插入顺序，仍平均 O(1)；`TreeSet` 基于红黑树，按自然顺序或 Comparator 排序，增删查 O(log n)，可做范围/最值查询，元素必须可比较且不能用 `equals` 判定唯一，而由比较器结果 0 决定。对应 Map 为 `HashMap`、`LinkedHashMap`、`TreeMap`。需要确定性输出时可用 `LinkedHashSet` 或显式排序。
 
 **English cue:** Hash sets trade ordering for expected O(1); linked-hash sets preserve insertion order; tree sets keep sorted order at O(log n).
 
 **Q14 什么是 fail-fast？增强 for 中删除元素为什么会 `ConcurrentModificationException`？**
+
+**English:** What is fail-fast, and why does removing an element in an enhanced `for` loop throw `ConcurrentModificationException`?
 
 **口述要点**：`ArrayList`、`HashMap` 等常见集合的迭代器用修改计数检测结构性修改，发现迭代器之外修改就抛 `ConcurrentModificationException`，叫 fail-fast，不是线程安全保证。增强 for 底层用迭代器，遍历时直接 `list.remove(x)` 会让下一轮 `next()` 检测到。单线程可用 `iterator.remove()`、`removeIf`、Stream 生成新集合或收集后批量删；并发可用 `ConcurrentHashMap`（弱一致迭代器、不抛 CME，但也不提供快照）。
 
@@ -2016,11 +2121,15 @@ public class EntryExitTracker {
 
 **Q15 什么是类型擦除？泛型有哪些限制？**
 
+**English:** What is type erasure, and what are the limitations of generics?
+
 **口述要点**：Java 泛型主要用于编译期类型检查，字节码中类型参数大多被擦除为其上界或 `Object`，并在需要处插入转换/桥方法。因此运行时 `new ArrayList<String>()` 和 `new ArrayList<Integer>()` 是同一个原始类型；不能 `new T()`、`new T[]`、`instanceof List<String>`，不能用类型参数创建静态字段/数组，也可能因擦除后签名冲突无法重载。需要运行时类型令牌可传 `Class<T>`，需要数组可用 `(T[]) new Object[]` 配合封装并谨慎处理，或用集合/工厂。
 
 **English cue:** Generics are checked at compile time and mostly erased at runtime, which is why `new T()` and parameterized `instanceof` are illegal.
 
 **Q16 泛型通配符 PECS 是什么？泛型数组和数组协变有何区别？**
+
+**English:** What is the PECS rule for generic wildcards, and how do generic arrays differ from covariant arrays?
 
 **口述要点**：PECS：Producer Extends，Consumer Super。`List<? extends Number>` 是数字生产者，可以读出为 Number，但不能写入具体子类型（只能写 null）；`List<? super Integer>` 是整数消费者，可以加入 Integer，读出来只能当 Object。`List<Object>` 与 `List<?>` 不同：后者几乎只读。Java 数组协变，`String[]` 是 `Object[]` 子类，存入 Integer 运行时 `ArrayStoreException`；泛型不变，编译期即阻止，所以更安全。比较器 `Comparator<? super T>` 正是消费者例子。
 
@@ -2031,6 +2140,8 @@ public class EntryExitTracker {
 ### D. Records、Streams、Optional 与 Java 17
 
 **P11 增强 for 中删除元素的结果**
+
+**English:** Removing elements from an enhanced `for` loop
 
 ```java
 List<Integer> values = new ArrayList<>(List.of(1, 2, 3));
@@ -2124,6 +2235,8 @@ System.out.println(values);
 
 **题目**：JWT 无状态，访问令牌一小时后过期。用户登出或令牌泄露后，在过期前如何让令牌失效？
 
+**English:** A stateless JWT access token expires in one hour. After a user logs out or a token is stolen, how can you revoke it before it expires?
+
 **答题要点**
 
 - 纯无状态 JWT 一旦签发，在 `exp` 前无法靠“删除客户端 token”让被盗副本失效；必须引入状态或缩短窗口。
@@ -2140,6 +2253,8 @@ System.out.println(values);
 
 **Q17 `record` 是什么？自动生成了什么，有哪些边界？**
 
+**English:** What is a `record`, what does it generate automatically, and what are its limitations?
+
 **口述要点**：`record` 是透明承载不可变数据的类，隐式 final、继承 `java.lang.Record`；组件生成 private final 字段、同名访问器（如 `item.sku()`，不是 `getSku()`）、按全部组件的 `equals`/`hashCode`/`toString` 和规范构造器。可在紧凑构造器里做校验，可加方法、静态字段/方法、实现接口，也可显式覆写访问器/equals 等，但不能继承其他类或声明实例字段。适合 DTO、值对象、回执如 `Payment`、`TransferReceipt`、`Booking`。它是浅层不可变：组件若是可变 List/数组，仍需防御性拷贝。
 
 **陷阱**：数组组件在自动 `equals`/`hashCode` 中不会做内容深比较；可变对象组件还能被外部改；record 不是 JavaBean，很多框架默认按 getter 推断，需确认框架对 record 的支持。
@@ -2148,11 +2263,15 @@ System.out.println(values);
 
 **Q18 接口的 default 方法解决什么问题？函数式接口是什么？**
 
+**English:** What problem do interface `default` methods solve, and what is a functional interface?
+
 **口述要点**：接口可声明 `default` 实例方法，为已有接口增加方法而不破坏所有实现类，例如 `Collection.removeIf`、`Iterable.forEach`；若多个接口提供同签名 default，实现类需显式覆写或用 `Interface.super.m()` 选择。接口还可有 static、private（Java 9+）方法；抽象类可持有状态和构造器，接口用于能力契约。函数式接口是只有一个抽象方法的接口，如 `Function`、`Predicate`、`Supplier`、`Consumer`，可用 lambda/方法引用实现；`@FunctionalInterface` 让编译器检查。
 
 **English cue:** Default methods evolve interfaces without breaking implementors; a functional interface has a single abstract method and can be implemented by a lambda.
 
 **Q19 Stream 是惰性的吗？`map`/`filter`/`sorted`/`toList` 怎么工作？**
+
+**English:** Are Streams lazy, and how do `map`, `filter`, `sorted`, and `toList` work?
 
 **口述要点**：Stream 是声明式、单次消费的数据处理管道；`filter`、`map`、`peek`、`sorted` 等中间操作通常惰性，只有 `collect`、`toList`、`reduce`、`forEach`、`count` 等终止操作才触发；遇到 `limit`/`findFirst`/`anyMatch` 可短路。`sorted`、`distinct` 是有状态操作可能需要缓冲。Stream 不能重复用；lambda 捕获的局部变量须 effectively final；`toList()` 返回不可变列表，`Collectors.toList()` 常可变且允许 null，`List.of` 拒绝 null。并行流不等于更快，小数据、IO、阻塞、顺序敏感或共享可变状态都不适合。
 
@@ -2161,6 +2280,8 @@ System.out.println(values);
 **English cue:** Streams are lazy, single-use pipelines that run when a terminal operation executes; avoid side effects and unnecessary parallel streams.
 
 **P9 Stream 的惰性与短路**
+
+**English:** Stream laziness and short-circuiting
 
 ```java
 List<Integer> result = Stream.of(1, 2, 3, 4, 5)
@@ -2185,7 +2306,7 @@ System.out.println(result);
 
 | 时间 | 分段题目 | 完成标准 |
 |---|---|---|
-| 21:00–21:30 | **B：S6 扩展分片 + S7 限流** | S6：先找瓶颈→无状态水平扩→读副本/缓存→写多才分片→高基数均匀分片键→预分片/一致哈希/双写迁移；S7：令牌桶/滑动窗口/漏桶、Redis+Lua 原子、429+Retry-After、本地+集中两层。每題 3 分钟口述后只补“加分/易错点” |
+| 21:00–21:30 | **B：S6 扩展分片 + S7 限流** | S6：先找瓶颈→无状态水平扩→读副本/缓存→写多才分片→高基数均匀分片键→预分片/一致哈希/双写迁移；S7：令牌桶/滑动窗口/漏桶、Redis+Lua 原子、429+Retry-After、本地+集中两层。每题 3 分钟口述后只补“加分/易错点” |
 | 21:30–21:40 | 休息 | 离开屏幕 |
 | 21:40–22:10 | **A：F2 商品目录过滤 + 键集分页**：[f2-catalog-search](problems/f2-catalog-search/README.md) 限时 30–35 min | 先写/口述验收：active、category 忽略大小写、价格双闭区间、SKU 升序、afterSku 排他、limit 1–100、只有还有下一条才返回 cursor；`CatalogPage` 不可变。若未做完，22:10 后最多补 5 min，不挤睡眠 |
 | 22:10–22:25 | **C：Quickfire** `Q20/Q21` + `Q22`；写错题卡 | Optional：`orElse` 会先求值 vs `orElseGet` 惰性、Optional 用于返回值；Java17 instanceof 模式/switch 表达式/sealed；并发原子性/可见性/有序性、synchronized vs volatile vs Atomic |
@@ -2300,6 +2421,8 @@ System.out.println(result);
 
 **题目**：四个网关实例，每用户每分钟最多 100 次请求。每台机器各放一个本地令牌桶可以吗？共享配额怎么实现？
 
+**English:** There are four gateway instances, and each user may make at most 100 requests per minute. Is a local token bucket on each machine acceptable? How do you implement a shared quota?
+
 **答题要点**
 
 - 不行：每实例各放行 100，总放行可能到 400，配额被放大；流量倾斜时也不准。
@@ -2315,6 +2438,8 @@ System.out.println(result);
 #### D5 编码答案：F2 目录搜索
 
 ##### 2.20  功能扩展练习：F2 商品目录过滤与键集分页
+
+**English ticket:** Implement `ProductCatalog.search(category, minPriceCents, maxPriceCents, afterSku, limit)` for filtered, cursor-based browsing of active products. A null filter means no restriction; category matching ignores case; price bounds are inclusive; results are in natural SKU order and start strictly after `afterSku` when supplied; `limit` accepts 1 through `MAX_PAGE_SIZE` (100). Throw `IllegalArgumentException` without changing the catalog when a non-null category or `afterSku` is blank, a price bound is negative, `minPriceCents > maxPriceCents`, or `limit` is out of range. Return at most `limit` items, and set `nextCursor` to the last returned SKU only when another match exists; otherwise return `null`. The cursor is a plain SKU, not Base64 or an offset. Keep `listActive()` and existing behavior compatible.
 
 第二道自编功能扩展题是 [F2 商品目录过滤与键集分页](problems/f2-catalog-search/README.md)，同样从测试全绿的健康基线出发，不属于原始面经编号，也不代表正式考题。
 
@@ -2550,6 +2675,8 @@ class SearchAcceptanceTest {
 
 ###### V5 选练变形：价格升序 + SKU 复合游标（自编）
 
+**English ticket:** Do not change `search(...)`; add `CatalogPage searchByPrice(String category, Long minPriceCents, Long maxPriceCents, String afterCursor, int limit)` to `ProductCatalog`. Apply the same validation and filtering as F2, but sort by `priceCents` ascending and then `sku` ascending. The cursor is opaque to callers and must encode both the last `(priceCents, sku)` pair so pagination continues strictly after it; equal-price products may cross a page boundary but must not be duplicated or skipped. Reject malformed, blank, negative-price, or missing-SKU cursors with `IllegalArgumentException`. Return a non-null `nextCursor` only when another matching product exists; an exact-fit final page or an empty tail returns `null`. This implementation encodes the cursor as `"<priceCents>:<sku>"`. Keep `listActive()` behavior and result immutability unchanged.
+
 **题目（在 F2 原实现全绿之后）**：保留 `search(...)` 不变，在 `ProductCatalog` 新增：
 
 ```java
@@ -2756,11 +2883,15 @@ class V5AcceptanceTest {
 
 **Q20 `Optional` 的正确用途是什么？`orElse` 和 `orElseGet` 有什么区别？**
 
+**English:** What is the correct use of `Optional`, and what is the difference between `orElse` and `orElseGet`?
+
 **口述要点**：`Optional<T>` 是可能缺失的返回值容器，用于替代易忘判空的返回 null，不适合普遍用作字段、方法参数或集合元素，也不应嵌套或包 null。`orElse(default)` 无论值是否存在都会先求值参数；`orElseGet(supplier)` 仅在为空时惰性调用，所以默认值计算昂贵或带副作用时用它。`orElseThrow()` 显式抛异常；`map`/`flatMap`/`filter` 链式处理存在值；记录/转账回执应返回 `Optional.empty()` 表达不存在，而不是 null。
 
 **English cue:** Optional communicates an optional return value; use `orElseGet` for lazy fallbacks and avoid calling `get` blindly.
 
 **Q21 Java 17 常考的现代语法有哪些？**
+
+**English:** Which modern Java 17 language features are commonly asked about?
 
 **口述要点**：Lambda/方法引用实现函数式接口，局部变量捕获需 effectively final；`instanceof` 模式匹配 `if (obj instanceof String s)` 可直接用 s；`switch` 表达式用 `->` 无穿透，可作为值/配合 `yield`，编译器检查枚举等穷尽性；三引号文本块适合多行字面量；`sealed interface` + `permits` 限制可继承者，常与模式匹配一起建模业务类型。垃圾回收与 API 现代化不是同一概念：`java.net.http.HttpClient`、新的日期时间 API `java.time` 等也是常用 Java 17 基础。
 
@@ -2771,6 +2902,8 @@ class V5AcceptanceTest {
 ###### E. 并发、线程池与 JVM
 
 **Q22 并发三大问题是什么？`synchronized`、`volatile`、`Atomic` 各解决什么？**
+
+**English:** What are the three core concurrency problems, and what do `synchronized`, `volatile`, and `Atomic` each solve?
 
 **口述要点**：原子性（复合操作被打断）、可见性（一个线程写入何时被另一个看到）、有序性（编译器/CPU/内存重排）。`synchronized` 提供互斥和可见性（释放锁 happens-before 后续获取同一锁），可保护“检查再操作”；`volatile` 保证可见性与一定有序性，读/写有 happens-before，但不保证 `count++` 这类读改写原子；`AtomicInteger`/`AtomicReference` 用 CAS 保证单个变量的原子更新，高竞争会自旋，复杂多变量不变量仍要锁或事务。`final` 正确构造后的字段有安全初始化保证。
 
@@ -2903,6 +3036,8 @@ class V5AcceptanceTest {
 
 ##### 2.12  R7  下游重试 / 熔断（Downstream retry / circuit breaker）· 修 bug
 
+**English ticket:** Fix `QuoteService.fetchQuote(id)` to retry only `TransientException`, with at most three attempts in total including the first call. Rethrow `BusinessException` immediately as the same instance. Any other exception, including a non-transient checked exception such as `IOException`, is attempted once and immediately wrapped in `IllegalStateException("Non-retryable failure", cause)` with its cause preserved and no further calls. A successful call returns immediately.
+
 报价服务依赖下游定价接口。现有代码在失败后不区分异常类型，最多连续尝试 3 次（含首次），且没有退避，反而会把下游打得更重。
 
 **开场问法（English）**
@@ -3016,9 +3151,11 @@ public class QuoteService {
 
 ###### V3 变形题：异常分类矩阵（自编验证变形）
 
+**English ticket:** Do not add a production API. Add tests that prove the retry contract: at most three total attempts including the first; only `TransientException` is retryable; persistent transient failures propagate the original exception type; recovery after transient failures can succeed; `BusinessException` is rethrown immediately as the same instance; and any other checked exception causes exactly one call and is immediately wrapped in `IllegalStateException` with the original cause. Use the corrected R7 implementation.
+
 **题目（在 R7 修复之后）**：不新增生产 API，用一组测试证明重试逻辑严格满足：最多尝试 3 次（含首次）；只有 `TransientException` 可以重试；持续瞬态失败最终保留原异常类型；瞬态失败后恢复可成功；`BusinessException` 原样立即抛出；其他受检异常只调用一次并立即包装为带原始 cause 的 `IllegalStateException`。
 
-**参考实现**：直接使用上面已纠正的 **R7After**（`MAX_ATTEMPTS = 3`；`BusinessException` 直接 `throw e`；非瞬态的 `Exception` 用 `throw new IllegalStateException("Non-retryable failure", e)` 立即抛出；循环只因 `TransientException` 继续）。如果把 `catch (Exception)` 写回 `last = new IllegalStateException(e)`，下面的非瞬态测试会失败并显示调用次数为 3。
+**参考实现**：如果做的是独立 `problems/v3-retry-matrix` 项目，先把它起始的 `QuoteService` 改成与下面一致的 **R7After**（该项目的起始类仍保留会重试异常的旧实现，验收测试会抓住）；如果是在 R7 项目上做 V3 变形，直接使用刚纠正的 **R7After**（`MAX_ATTEMPTS = 3`；`BusinessException` 直接 `throw e`；非瞬态的 `Exception` 用 `throw new IllegalStateException("Non-retryable failure", e)` 立即抛出；循环只因 `TransientException` 继续）。如果把 `catch (Exception)` 写回 `last = new IllegalStateException(e)`，下面的非瞬态测试会失败并显示调用次数为 3。
 
 **完整验收测试**（`src/test/java/com/example/pricing/V3AcceptanceTest.java`，原 `QuoteServiceTest` 保留）：
 
@@ -3105,6 +3242,8 @@ class V3AcceptanceTest {
 
 ###### V6 变形题：可配置重试次数（自编，M3 第二阶段）
 
+**English ticket:** Replace the hard-coded attempt budget with a configurable one while keeping existing callers compatible. Add `public QuoteService(PricingClient client, int maxAttempts)`; if `maxAttempts < 1`, throw `IllegalArgumentException` immediately with a message that mentions `maxAttempts`. Keep `public QuoteService(PricingClient client)` defaulting to three total attempts. Only `TransientException` consumes an attempt: a persistent transient failure makes exactly `maxAttempts` calls and propagates the original type; if the first `maxAttempts - 1` calls fail transiently and call `maxAttempts` succeeds, return the quote. `BusinessException` and other non-transient exceptions are attempted only once regardless of `maxAttempts`; non-transient checked exceptions are wrapped immediately with their cause. Existing fixed-three tests must stay green.
+
 **题目（在 R7 正确分类重试、V3 异常矩阵通过之后）**：把总尝试次数从写死的 3 改成可配置，同时保持旧调用兼容。新增 `public QuoteService(PricingClient client, int maxAttempts)`：`maxAttempts < 1` 时构造器立即抛 `IllegalArgumentException`。保留 `public QuoteService(PricingClient client)`，默认仍为 3 次。仍然只重试 `TransientException`，其他异常一次都不能多试。
 
 **完整参考实现（替换 `QuoteService.java`；旧单参数构造器保留）**
@@ -3133,7 +3272,7 @@ public class QuoteService {
 
     public Quote fetchQuote(String id) {
         RuntimeException last = null;
-        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+        for (int attempt = 0; attempt < maxAttempts; attempt++) {
             try {
                 return client.get(id);
             } catch (BusinessException e) {
@@ -3282,17 +3421,23 @@ class V6AcceptanceTest {
 
 **Q23 `synchronized` 和 `ReentrantLock` 怎么选？`wait/notify` 为什么通常要配循环？**
 
+**English:** How do you choose between `synchronized` and `ReentrantLock`, and why should `wait`/`notify` usually be used in a loop?
+
 **口述要点**：两者都可重入，synchronized 是关键字、自动释放、简单；ReentrantLock 提供可中断/超时/tryLock、可选公平及多个 Condition，但必须 `lock()` 后 `try/finally unlock()`。`wait/notify/notifyAll` 必须先持有该对象监视器；wait 会释放锁并进入等待，被唤醒后要重新竞争锁，而且可能虚假唤醒或条件已被别人改变，所以必须在 `while (!condition) wait()` 循环检查。`notifyAll` 通常比单个 `notify` 安全，或改用 `Condition.signalAll`、阻塞队列。
 
 **English cue:** Prefer `synchronized` for simple critical sections and `Lock` when you need timed or interruptible acquisition; guard `wait` with a `while` predicate.
 
 **Q24 `Collections.synchronizedMap` 与 `ConcurrentHashMap` 有何区别？`computeIfAbsent` 为什么有用？**
 
+**English:** What is the difference between `Collections.synchronizedMap` and `ConcurrentHashMap`, and why is `computeIfAbsent` useful?
+
 **口述要点**：`Collections.synchronizedMap` 用同一把锁包每个基本方法，复合操作仍需外部同步；`ConcurrentHashMap` 面向并发设计，分段/CAS + 桶锁减少竞争，读通常不需锁，提供弱一致迭代器，不允许 null key/value。但 `if (!map.containsKey(k)) map.put(k,v)` 仍不是原子的，可能重复计算或覆盖；用 `putIfAbsent`、`computeIfAbsent`、`merge`、`replace` 等原子复合 API。映射函数要短且不能修改同一个 map，否则可能递归更新或阻塞。
 
 **English cue:** `ConcurrentHashMap` offers fine-grained concurrency but check-then-act still needs its atomic methods such as `computeIfAbsent` and `merge`.
 
 **P4 整数溢出与类型提升**
+
+**English:** Integer overflow and type promotion
 
 ```java
 int x = Integer.MAX_VALUE;
@@ -3320,7 +3465,7 @@ System.out.println(x + " " + y);
 | 09:50–10:10 | 休息、走动 | 离开屏幕 |
 | 10:10–11:00 | **M2 复盘**：M2 与 R6/V2 的答案就在本日下面 | 对照红转绿、是否清对缓存、返回不可变、删除不存在 false、非法输入不改状态；口述 60 秒取舍 |
 | 11:00–14:00 | 午饭、午休、散步 | 至少 2 小时离屏休息 |
-| 14:00–14:50 | **M3 整场盲练 R7→V3/V6**：按本笔记 ；在 [r7-pricing-retries](problems/r7-pricing-retries/README.md) 做异常矩阵和可配置 maxAttempts | 20 min 设计（重试/超时/幂等/可观测）+30 min 编码；先盲练，注意旧单参构造器默认 3 次和非法 N 校验 |
+| 14:00–14:50 | **M3 整场盲练 R7→V3/V6**：在本题答案段中对照；在 [r7-pricing-retries](problems/r7-pricing-retries/README.md) 做异常矩阵和可配置 maxAttempts | 20 min 设计（重试/超时/幂等/可观测）+30 min 编码；先盲练，注意旧单参构造器默认 3 次和非法 N 校验 |
 | 14:50–15:05 | 休息 | 补水、伸展 |
 | 15:05–15:55 | **M3 复盘**：V3/V6 与 M3 调用矩阵就在本日下面 | 画调用次数矩阵：持续瞬态=N 次；前 N-1 失败第 N 成功=N 次；业务/非瞬态=1 次；不额外调用；异常类型/cause 是否正确。对照自己 R7 的卡点 |
 | 15:55–16:10 | 休息 | 不再写代码 |
@@ -3441,6 +3586,8 @@ System.out.println(x + " " + y);
 
 **题目**：要把 `amount` 列重命名并改为另一种数值类型，滚动发布期间新旧服务都还在运行。如何做到不停机、可回滚？
 
+**English:** You need to rename the `amount` column and change it to another numeric type while both old and new service versions are running during a rolling deployment. How do you do this without downtime and with rollback support?
+
 **答题要点**
 
 - 不直接 rename/alter 后同时切代码：旧实例仍按旧列名/类型访问会立刻失败。用 expand-contract 分阶段兼容。
@@ -3459,6 +3606,8 @@ System.out.println(x + " " + y);
 #### D7 编码答案：R6 缓存失效 + V2（M2）；M3 用 D6 的 R7/V3/V6 全文限时重做
 
 ##### 2.11  R6  城市补全缓存失效（City autocomplete cache invalidation）· 修 bug
+
+**English ticket:** Fix city autocomplete cache invalidation: adding a city must make it visible to prefix searches immediately, including prefixes that have already been cached. Keep the public API unchanged.
 
 城市自动补全加了本地缓存，但新增城市后搜索结果仍旧；缓存也没有上限和 TTL。
 
@@ -3560,6 +3709,8 @@ public class CityAutocomplete {
 > **EN**：A new city is hidden by a stale cache entry — the write path never invalidates. I clear the cache on addCity and populate it with computeIfAbsent; invalidation is coarse, per-prefix is the refinement.
 
 ###### V2 变形题：删除城市与幂等新增（自编）
+
+**English ticket:** Extend `CityAutocomplete` while keeping the existing `search` and `addCity` signatures. Repeated `addCity(city)` calls for the same city must not create duplicates. Add `public boolean removeCity(String city)`, returning `true` when an existing city was removed and `false` when it was absent. Adds, duplicate adds, removals, and re-adding a removed city must be reflected immediately even when related prefixes are cached. `addCity` and `removeCity` must reject null or blank input with `IllegalArgumentException` without changing state. Search results remain unmodifiable, case-sensitive, and in stable insertion order. Acceptance is single-threaded; be ready to discuss what concurrency protection would be needed.
 
 **题目（在 R6 修复之后）**：继续扩展现有 `CityAutocomplete`，保留 `search`、`addCity` 原签名：重复新增同一城市不能产生重复结果；新增 `public boolean removeCity(String city)`，存在并删除返回 `true`，不存在返回 `false`；新增、删除、删后重加后相关前缀立即正确；`addCity`/`removeCity` 收到 `null` 或空白字符串抛 `IllegalArgumentException` 且不改变状态；返回列表仍不可修改。功能正确性按单线程验收，并口述并发下还需要什么保护。
 
@@ -3703,11 +3854,15 @@ class V2AcceptanceTest {
 
 **Q25 线程池核心参数是什么？为什么不应无脑用 `Executors` 的快捷工厂？**
 
+**English:** What are the core thread-pool parameters, and why should you avoid the `Executors` convenience factories?
+
 **口述要点**：`ThreadPoolExecutor` 核心是核心线程数、最大线程数、非核心空闲存活、工作队列、线程工厂、拒绝策略。任务先交给核心线程，再进队列，队列满才扩到最大线程，超出再拒绝。`newFixedThreadPool`/`newSingleThreadExecutor` 用无界 `LinkedBlockingQueue`，高吞吐跟不上时任务无限堆积可能 OOM；`newCachedThreadPool` 最大线程近似无限也可能耗尽线程。生产应按 CPU/IO 比例、延迟与队列容量有界配置，具名线程工厂便于诊断，定义拒绝/降级策略；关闭用 `shutdown` 后 `awaitTermination`，必要时 `shutdownNow` 并处理中断。
 
 **English cue:** Size pools around CPU versus blocking work and use bounded queues; the `Executors` convenience pools can hide unbounded queue or thread growth.
 
 **Q26 `CompletableFuture` 的 `thenApply`、`thenCompose`、`thenCombine` 怎么区分？**
+
+**English:** How do `CompletableFuture`'s `thenApply`, `thenCompose`, and `thenCombine` differ?
 
 **口述要点**：`supplyAsync` 产生带结果异步任务，`runAsync` 无结果；`thenApply` 像 map，同步转换上一个结果；`thenCompose` 像 flatMap，把返回另一个 Stage 的函数串起来避免嵌套 `CompletableFuture<CompletableFuture<T>>`；`thenCombine` 合并两个独立异步结果；`exceptionally`/`handle`/`whenComplete` 做恢复或记录。`join()` 抛非受检 `CompletionException`，`get()` 抛受检 `ExecutionException`/`InterruptedException`。未指定执行器通常用 `ForkJoinPool.commonPool()`，阻塞/IO 任务应传有界自定义 Executor；不要阻塞事件循环线程。
 
@@ -3715,11 +3870,15 @@ class V2AcceptanceTest {
 
 **Q27 死锁如何产生和避免？`ThreadLocal` 有什么风险？**
 
+**English:** How do deadlocks occur, and how do you avoid them? What are the risks of `ThreadLocal`?
+
 **口述要点**：死锁常因多个线程以不同顺序持有一把锁再等另一把。避免：统一全局锁顺序、缩小临界区、尽量不在持锁时调用外部/回调、用 `tryLock(timeout)`、减少一把大锁下的嵌套；排查用线程栈如 `jstack`。`ThreadLocal` 为每个线程保存独立副本，适合绑定请求上下文；在线程池中线程被复用，若不在 `finally remove()`，值会残留造成串数据/内存泄漏，且用 `InheritableThreadLocal` 在线程池传播也不可靠，应显式传递上下文。
 
 **English cue:** Deadlocks come from circular waiting; use a consistent lock order and bounded critical sections. Always `remove` thread-locals in pooled threads.
 
 **Q28 JVM 内存和垃圾回收的最小必要认识是什么？**
+
+**English:** What is the minimum you need to know about JVM memory and garbage collection?
 
 **口述要点**：每个线程有私有栈保存帧、局部变量和调用信息；堆是所有线程共享的对象主要区域；方法区/元空间保存类元数据；还有程序计数器、直接内存等。局部变量在栈上但对象本体通常在堆（逃逸分析优化是 JIT 实现细节）。GC 以可达性分析为主，从 GC Roots（栈引用、静态字段、JNI 等）出发，不可达对象可回收；有引用循环不一定泄漏。常见分代回收：年轻代复制/回收短命对象，老年代收集成本更高；现代收集器如 G1/ZGC 有各自区域/并发策略。内存泄漏指不再需要但仍被引用，排查看堆转储、直方图和引用链。`System.gc()` 只是建议，`finalize` 不可靠，确定性资源释放用 try-with-resources。
 
@@ -3732,6 +3891,8 @@ class V2AcceptanceTest {
 以下均假设有相应导入、Java 17 语义。先写下输出与一句原因。
 
 **P7 char 加法与字符串拼接**
+
+**English:** `char` addition and string concatenation
 
 ```java
 System.out.println('a' + 1);
@@ -3746,6 +3907,8 @@ System.out.println('a' + 'b');
 </details>
 
 **P10 引用按值传递**
+
+**English:** Pass-by-value for object references
 
 ```java
 static void change(StringBuilder sb) {
@@ -3804,6 +3967,22 @@ System.out.println(s);
 | EST-1 | 日志保留一年的存储成本 | D1 本日答案 · EST-1 |
 
 口述自评要点：每题先说结论与数字，再给 2–3 个动作/风险，最后一句 tradeoff；卡住的题只回看对应骨架，不重读长答案。
+
+#### 如果 12-28 周一考试
+
+- 起床后正常早餐；最多 10–15 分钟看自己的错题卡与英文开场/收尾句，**不做新题、不刷整场、不看别人押题**。
+- 提前检查证件、网络、电源、摄像头、安静环境；按邀约时间提前就位。
+- Breadth 20 分钟：每题先给一句结论，再两点理由/结构，最后一句 tradeoff；估算先讲假设，找缺陷先指最先爆的环节，不会的先给简单可工作方案。
+- Coding 30 分钟：先读题/跑测试→复现→边做边说→最小修改→回归旧测试→最后 1–2 分钟口述根因、边界、取舍、还会补哪些测试/监控。卡住时先同步已知和下一步，不长时间沉默。
+
+#### 如果 12-29 周二考试（12-28 为缓冲日）
+
+**不开新主题，不再做新整场；只保温、恢复。**
+
+- 上午照常或按工作安排；不额外加量。
+- 21:00–21:25：轻量回忆高频六连抽或附录 C.2 中自己最弱的 2 个题，只口述不写长答案。
+- 21:25–21:40：读 60 秒中英文自我介绍与英文模板一遍；整理证件/环境。
+- 21:40 后停止学习，早睡。29 日起床按上面的考试日流程。
 
 # 附录 A　面试实战与英文模板
 
@@ -3945,7 +4124,7 @@ System.out.println(s);
 
 - **考前 7–3 天**：完全按文首 D0–D8 执行。T1（R2/V1、D1、F1、Java 速问、高频六场景）优先；T2 主干 R1/R5/F2/R7/M2/M3 按天完成。T3（R3/R4/R8–R11、D2、V4/V5）只有主线按时完成且精力好才在附录 C 选做，不能挤掉当天任务或睡眠。
 - **考前一天（D8）**：只做高频六连抽、错题卡、编码最低分回炉和轻量自我介绍/英文模板；下午休息，21:00 前停止学习。
-- **当天**：只看自己的错题卡与英文开头/收尾句；不刷整题、不看别人押题；确认证件、网络、电量、安静环境。若 29 日考，28 日按文首缓冲日只温习最弱 2 题和自我介绍，早睡。
+- **当天**：只看自己的错题卡与英文开头/收尾句；不刷整题、不看别人押题；确认证件、网络、电量、安静环境。若 29 日考，28 日按 D8 后的缓冲日安排只温习最弱 2 题和自我介绍，早睡。
 - **物品与状态**：提前确认邀约时间、允许工具、摄像头与电源；早餐正常、不空腹猛灌咖啡；面试中先说思路再动手，不会时给可工作的简单方案。
 
 ## 3.5  行为面 STAR 故事准备：真实经历模板（Behavioral）
@@ -4151,6 +4330,8 @@ flowchart TD
 
 ### R3 · N+1 查询 / 缺索引
 
+**English ticket:** `PolicyService.getPolicies(tenantId)` must return every policy with its customer name using no more than two prepared statements regardless of policy count. Fix the N+1 query pattern, preserve missing-customer failure semantics, and add an index on `policy(tenant_id)` as needed.
+
 保单列表在测试环境很快，生产租户数据一多就超时。你要找出 N+1，并用批量查询修掉。
 
 **开场问法（English）**
@@ -4230,6 +4411,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -4283,6 +4465,8 @@ public class PolicyService {
 > **EN**：The test asserts at most two queries but we see 1+N — the loop loads the customer per policy. I collect the ids, batch-load with findAllById, index them by id and assemble in memory: two queries, at the cost of holding one page of customers.
 
 ### R4 · 刷卡跨午夜 / 时间窗口
+
+**English ticket:** A swipe is an employee ID plus a minute of day (0–1439). Return every employee with at least three swipes in any 60-minute window, including windows crossing midnight; values contain the three matching sorted minutes. When several windows qualify, return the earliest one on the clock face. Input is unordered.
 
 同一员工 60 分钟内刷卡 3 次判为可疑；输入未排序，且允许跨午夜。现有实现只处理了普通三连。
 
@@ -4407,6 +4591,8 @@ public class SwipeAnalyzer {
 > **EN**：The test expects a triple across midnight but gets nothing — the code compares raw minutes. I duplicate the sorted times with +1440 to unroll the day, slide a three-element window, and map back with modulo.
 
 ### R8 · 审计日志 / 软删除
+
+**English ticket:** `deletePolicy(id, actor)` must soft-delete a policy and append one audit entry. Repeating the same deletion must be idempotent and must not append a second audit entry; `list(tenantId)` must exclude deleted policies.
 
 保单删除是物理删除，审计和监管要求保留记录；同时列表/报表不能把已删除数据算进去。
 
@@ -4551,6 +4737,8 @@ public class PolicyAdminService {
 
 ### R9 · 课程先修 / 拓扑排序
 
+**English ticket:** Given course count n and prerequisite pairs `{a, b}` meaning b must be completed before a, determine whether all courses can be finished. Return false when the prerequisite graph contains a cycle.
+
 课程先修关系是一张有向图；“能不能修完”等价于“图里有没有环”。
 
 **开场问法（English）**
@@ -4673,6 +4861,8 @@ The traversal does not distinguish a node on the current stack from a finished o
 
 ### R10 · 门禁峰值 / 最大同时在场
 
+**English ticket:** Given unordered badge `IN`/`OUT` events with employee ID and minute of day, return the maximum number of employees simultaneously inside. Events at the same minute are processed `IN` before `OUT`, and OUT must not make occupancy negative. Empty input returns 0.
+
 门禁事件到达顺序不保证，要求算出同一时刻最多有多少人在楼里。
 
 **开场问法（English）**
@@ -4767,6 +4957,8 @@ It scans input order directly, with no sort and no rule for equal minutes. I sor
 
 ### R11 · 文件去重 / 软链接
 
+**English ticket:** `Deduper.findDuplicates(List<FileInfo>)` returns `Map<String,List<String>>` grouping paths by content hash only when bytes are identical. Use size as a cheap pre-filter, do not group same-size files with different content, and skip empty files. For the review discussion, also explain hash-collision fallback and the TOCTOU/lifecycle risks of symlink replacement.
+
 存储层想按文件大小分组，把“同样的文件”替换成指向一份内容的软链接。
 
 **开场问法（English）**
@@ -4791,10 +4983,10 @@ import java.util.Map;
 
 public class Deduper {
 
-    public Map<Long, List<String>> findDuplicates(List<FileInfo> files) {
-        Map<Long, List<String>> bySize = new HashMap<>();
+    public Map<String, List<String>> findDuplicates(List<FileInfo> files) {
+        Map<String, List<String>> bySize = new HashMap<>();
         for (FileInfo file : files) {
-            bySize.computeIfAbsent(file.size(), key -> new ArrayList<>()).add(file.path());
+            bySize.computeIfAbsent(String.valueOf(file.size()), key -> new ArrayList<>()).add(file.path());
         }
         bySize.values().removeIf(paths -> paths.size() < 2);
         return bySize;
@@ -4885,6 +5077,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 **场景**：5,000 万日活用户，平均每人每天上传 2 张 3 MB 图片；20% 的上传量集中在晚高峰 1 小时。估算每日入站量、峰值上传带宽，并说明还需要考虑什么。
 
+**Scenario (English)**: Fifty million daily active users each upload an average of two 3 MB images per day; 20% of upload volume is concentrated in the one-hour evening peak. Estimate the daily ingress volume and peak upload bandwidth, and explain what else must be considered.
+
 **60 秒骨架**
 
 - **日量**：5,000 万×2×3 MB=**300 TB/天**。
@@ -4903,6 +5097,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 **场景**：商品详情峰值 100,000 次/秒，数据库安全承载约 8,000 次/秒读。缓存命中率 95%、90% 或缓存整体不可用时，回源约多少？说明这个估算如何影响方案。
 
+**Scenario (English)**: Product-detail pages peak at 100,000 reads per second, while the database can safely serve about 8,000 read QPS. How much origin traffic reaches the database when the cache hit rate is 95%, 90%, or when the cache is completely unavailable? Explain how this estimate affects the design.
+
 **60 秒骨架**
 
 - **公式**：回源 QPS≈总读 QPS×（1−命中率）。95%→5,000；90%→10,000；0%→100,000。假设未命中通常回源一次；若生成一个页面需要多次查询，每条读还放大。
@@ -4919,6 +5115,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 ### EST-5 重试会放大多少流量
 
 **场景**：入口 10,000 次/秒的请求访问一个开始超时的下游，每个请求最多尝试 3 次（含首次）。下游全失败时最坏多少？若客户端、网关、服务各重试 3 次呢？
+
+**Scenario (English)**: Requests arrive at 10,000 per second and call a downstream dependency that is starting to time out. Each request makes at most three attempts, including the first. What is the worst-case downstream request rate if every attempt fails? What if the client, gateway, and service each retry three times?
 
 **60 秒骨架**
 
@@ -4939,6 +5137,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 **场景**：事件表按时间范围分片，每个月一片；95% 的查询是最近 7 天，所有写入都进入当前月分片。运行一年后出现什么问题？如何设计分片键？
 
+**Scenario (English)**: The events table is range-sharded by time, with one shard per month. 95% of queries cover the last seven days, and all writes go to the current month's shard. What problems appear after a year of operation, and how would you design the shard key?
+
 **60 秒骨架**
 
 - **缺陷**：范围分片只按时间切片，最新月分片同时承担几乎所有写入和热查询，旧分片几乎闲置；单月容量/写入仍到顶；跨月查询还要归并。
@@ -4952,6 +5152,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 ### REV-5 商品页串行调用二十个下游
 
 **场景**：商品详情接口在请求线程里依次调用 20 个下游：库存、价格、推荐、评论、广告……每个 P99 200 ms，没有缓存，只有部分调用设置超时，任何非核心字段失败整个页面报错。请审查。
+
+**Scenario (English)**: The product-detail API calls 20 downstream dependencies sequentially on the request thread: inventory, pricing, recommendations, reviews, ads, and so on. Each has a P99 of 200 ms; there is no cache; only some calls have timeouts; and failure of any noncritical field makes the entire page fail. Review this design.
 
 **60 秒骨架**
 
@@ -4967,6 +5169,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 **场景**：秒杀扣库存服务在每个实例里用一把 `synchronized` 全局锁包住“查库存、校验、扣减、写订单”，并调用支付网关。团队认为这样就不会超卖。请审查正确性、吞吐和可用性。
 
+**Scenario (English)**: A flash-sale inventory service uses one `synchronized` global lock per instance around "check stock, validate, decrement, and write the order," and calls the payment gateway while holding it. The team believes this prevents overselling. Review its correctness, throughput, and availability.
+
 **60 秒骨架**
 
 - **缺陷**：锁粒度太大，同一时刻只处理一个请求，吞吐极低；锁内远程调用把网络延迟放进临界区；JVM 本地锁只在单实例有效，多副本仍超卖；持有者崩溃/暂停或锁超时释放仍可能出问题。
@@ -4980,6 +5184,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 ### REV-7 在千万行表上做 `LIKE '%keyword%'` 搜索
 
 **场景**：保单全文搜索接口对标题/描述执行 `WHERE title LIKE '%keyword%' OR description LIKE '%keyword%'`，数据千万行，经常超时。有人提议“给两列加索引”或“全量迁到 NoSQL”。如何审查与改进？
+
+**Scenario (English)**: The policy full-text search endpoint runs `WHERE title LIKE '%keyword%' OR description LIKE '%keyword%'` on the title and description columns. The table has tens of millions of rows, and queries often time out. Someone proposes "adding an index to both columns" or "migrating everything to NoSQL." How would you review and improve this?
 
 **60 秒骨架**
 
@@ -4997,6 +5203,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 **场景**：下单接口和推荐接口共用一个 200 线程的 Web 线程池。推荐服务 P99 从 50 ms 涨到 3 s，调用超时设 30 s；现在推荐很慢但下单也开始超时。怎么办？
 
+**Scenario (English)**: The checkout endpoint and the recommendation endpoint share one 200-thread web thread pool. The recommendation service's P99 has risen from 50 ms to 3 s, its call timeout is set to 30 s, and checkout requests are now timing out too. What would you do?
+
 **60 秒骨架**
 
 - **立即止血**：推荐是可选字段，快速关闭/旁路该调用，返回缓存、热门列表或直接省略；若必须调用，把超时收到远小于用户延迟预算（如百毫秒级），熔断打开时走兜底。
@@ -5011,6 +5219,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 ### OPS-3 缓存集群整体不可用
 
 **场景**：Redis 集群因故障重启，商品详情缓存全部丢失；平时命中率 98%，数据库只能承受约 1 万读 QPS，入站峰值 10 万。恢复过程中如何避免把数据库打垮？
+
+**Scenario (English)**: The Redis cluster restarts after a failure and all product-detail cache entries are lost. The normal hit rate is 98%, the database can handle only about 10,000 read QPS, and inbound traffic peaks at 100,000 QPS. How do you avoid crushing the database during recovery?
 
 **60 秒骨架**
 
@@ -5027,6 +5237,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 **场景**：业务高峰时，运营在交易主库上跑大范围 `GROUP BY` 月报，主库 CPU 和 IO 接近 100%，下单延迟飙升。怎样立即处置和长期解决？
 
+**Scenario (English)**: During peak hours, an operator runs a large `GROUP BY` monthly report on the primary transactions database. Primary CPU and I/O approach 100%, and checkout latency spikes. What would you do immediately, and how would you solve this long term?
+
 **60 秒骨架**
 
 - **立即**：定位并暂停/终止该重查询（按查询 ID/取消令牌），临时限制报表入口或让报表排队到低峰；检查是否有全表扫描、缺索引或笛卡尔积。让订单主链路优先恢复。
@@ -5041,6 +5253,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 ### OPS-5 一条毒消息堵住整个分区
 
 **场景**：订单事件队列某个分区的消费位点落后数小时。消费者遇到一条格式异常消息就立即重试，永远失败；该分区后面的正常消息都无法处理。如何恢复并防再发？
+
+**Scenario (English)**: A partition of the order-events queue has a consumer lag of several hours. The consumer immediately retries a malformed message forever, so it never succeeds, and no later message in that partition can be processed. How do you recover and prevent this from happening again?
 
 **60 秒骨架**
 
@@ -5059,6 +5273,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 **场景**：用户修改收货地址，请求写主库成功后跳转详情页；详情页读异步只读副本，复制延迟在 50 ms–2 s 间波动，用户偶尔看到旧地址，甚至继续用旧值提交。怎么解决？
 
+**Scenario (English)**: A user updates their shipping address. The request succeeds on the primary and then redirects to the detail page; the page reads from an asynchronous read replica whose replication lag fluctuates between 50 ms and 2 s. The user occasionally sees the old address and may even submit an update using that stale value. How would you solve this?
+
 **60 秒骨架**
 
 - **先明确**：并非所有读都要强一致；只有刚写完的同一用户、同一关键数据的读己之写需要。
@@ -5073,6 +5289,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 **场景**：下单流程需要扣款、写订单、发确认短信、更新推荐画像、同步商品销量到搜索索引。团队想把所有步骤放一个同步请求里，全部成功才返回。如何拆分？
 
+**Scenario (English)**: The checkout flow must charge the customer, write the order, send a confirmation SMS, update the recommendation profile, and sync product sales counts to the search index. The team wants to put all of these steps in one synchronous request and return only if every step succeeds. How would you split it up?
+
 **60 秒骨架**
 
 - **同步关键路径**：校验价格/库存，调用支付/本地事务写订单与 outbox，必须在返回成功前保证强一致或可补偿；外部支付用幂等键与状态查询处理超时不确定。
@@ -5086,6 +5304,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 ### ARC-3 主库写入到 70% 了，要不要立刻分片
 
 **场景**：订单库写入压力持续增长，主库 CPU 70%，团队提议马上按用户 ID 分 16 片。你会如何决定？读副本和缓存能解决吗？
+
+**Scenario (English)**: Write load on the orders database keeps growing, and primary CPU is at 70%. The team proposes immediately sharding into 16 shards by user ID. How would you decide? Can read replicas and caching solve this?
 
 **60 秒骨架**
 
@@ -5102,6 +5322,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 **场景**：钱包可用余额读多写少。团队提议 Redis 缓存余额 TTL 1 秒，“写时更新数据库再删缓存”，扣款前读缓存判断余额。是否可行？
 
+**Scenario (English)**: Wallet available balances are read-heavy and write-light. The team proposes caching balances in Redis with a 1-second TTL, updating the database and then deleting the cache on writes, and checking the balance from the cache before each debit. Is this acceptable?
+
 **60 秒骨架**
 
 - **结论**：余额是否允许超额是正确性/资金安全问题，不能把可短暂陈旧的缓存当作扣款真相；TTL 内并发扣款或删缓存失败/主从切换可导致超扣、透支或错账。
@@ -5115,6 +5337,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 ### ARC-5 八人团队要不要一开始拆微服务
 
 **场景**：8 人团队开发保险保单管理后台，模块有客户、保单、计价、理赔、通知。顾问建议每个模块一个微服务、独立数据库，因为“大公司都这样”。如何取舍？
+
+**Scenario (English)**: An eight-person team builds an insurance policy administration back end with modules for customers, policies, pricing, claims, and notifications. A consultant recommends one microservice with its own database per module because "that is what large companies do." How would you evaluate the trade-off?
 
 **60 秒骨架**
 
@@ -5131,6 +5355,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 **场景**：合作伙伴调用 `POST /reports` 生成年度对账文件，需要 5 分钟。目前请求一直挂 HTTP 连接。业务希望可靠拿到结果并支持重试。如何调整 API？
 
+**Scenario (English)**: A partner calls `POST /reports` to generate an annual reconciliation file, which takes five minutes. Currently the request keeps the HTTP connection open the whole time. The business wants a reliable way to obtain the result and support retries. How would you change the API?
+
 **60 秒骨架**
 
 - **改异步任务 API**：校验参数和鉴权后持久化 job（queued），快速返回 `202 Accepted` + `jobId` + 状态查询地址；后台 worker 消费队列生成，状态机 queued/running/succeeded/failed，结果放对象存储。
@@ -5145,6 +5371,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 ### ARC-7 滚动发布时重命名字段并改类型
 
 **场景**：一张大表要把 `amount` 从 `VARCHAR` 金额改成整数分 `amount_cents`，并最终删旧列；发布期间新旧实例同时在线，不能停机也不能丢数据。怎么迁移？
+
+**Scenario (English)**: A large table must change `amount` from a `VARCHAR` monetary amount to integer cents in `amount_cents`, and eventually drop the old column. During the deployment, old and new instances run side by side; there can be no downtime and no data loss. How would you migrate the column?
 
 **60 秒骨架**
 
@@ -5162,6 +5390,8 @@ The root cause is treating size as identity, but size is only necessary, not suf
 ## C.3　D2 Room Booking（选做纯 Java 多阶段）
 
 ### D2 Room Booking
+
+**English ticket:** On `RoomBookingService`, complete three work items while preserving existing behavior: (1) fix overlap detection so adjacent half-open intervals `[startMinute, endMinute)` in the same room are allowed in either direction while any real overlap remains a conflict; (2) implement `findAvailableRooms(startMinute, endMinute, minCapacity)`, validating `0 <= startMinute < endMinute <= 1440` and `minCapacity >= 1`, and returning an immutable snapshot of sufficiently large rooms with no overlapping booking, ordered by capacity ascending then room ID naturally; (3) implement `bookSeries(seriesId, roomId, title, firstRange, occurrences, intervalMinutes)` with deterministic IDs `seriesId + "-" + (i + 1)`, validation of occurrence count and interval, `long` arithmetic for the end-of-series bound of minute 1440, room-existence and ID/overlap checks, and all-or-nothing failure behavior. Return the created bookings as an unmodifiable list in occurrence order; invalid or conflicting input must store nothing and reserve no ID.
 
 #### 半开区间
 
@@ -5386,6 +5616,7 @@ public final class RoomBookingService {
                 && second.startMinute() < first.endMinute();
     }
 }
+```
 
 ## C.4　补充 Breadth 主题：S-V5 与 S-X1–S-X8
 
@@ -5395,6 +5626,8 @@ public final class RoomBookingService {
 
 
 **题目**：按 `tenant_id` 分片后，大租户的数据和流量仍集中在单个分片，怎么处理？
+
+**English:** After sharding by `tenant_id`, a large tenant's data and traffic still concentrate on a single shard. How would you handle this?
 
 **答题要点**
 
@@ -5416,6 +5649,8 @@ public final class RoomBookingService {
 
 **题目**：无状态 API 扩到 4 个实例后怎么分配流量？四层和七层负载均衡差别？会话状态放哪？
 
+**English:** Once a stateless API is scaled to four instances, how do you distribute traffic? What is the difference between Layer 4 and Layer 7 load balancing? Where should session state live?
+
 **要点**：四层看 IP/端口/TCP 连接更快更通用；七层看 HTTP 路径/Header，可按路由分流、终止 TLS。常用轮询、加权、最少连接、一致性哈希；通过健康检查剔除坏实例；LB 自身做主备/多活避免单点。应用无状态，会话用签名 token 或共享存储；粘性会话降低缓存命中问题但造成不均衡。透明代理需考虑真实客户端 IP 与超时。
 
 **口述**：我把无状态 API 放多个实例后面，用七层 LB 按路径转发并健康检查，算法可用最少连接或加权轮询；会话不放本机，用 token 或共享存储。LB 自身也要冗余。取舍是七层更灵活但比四层多解析开销，粘性会话方便却可能不均衡。
@@ -5427,6 +5662,8 @@ public final class RoomBookingService {
 #### S-X2  读写副本
 
 **题目**：主库读压力太大怎么办？读写分离能解决写瓶颈吗？主从延迟下用户刚写就读不到怎么办？
+
+**English:** The primary database is under too much read load. What would you do? Can read/write splitting solve a write bottleneck? When replicas lag, how do you let users see data they just wrote?
 
 **要点**：主库接收写，异步复制到一个或多个只读副本，读请求路由到副本；能扩读不能扩写。异步复制有延迟，需监控 lag；对“读到自己刚写”的请求可路由主库、按用户粘主、携带版本/LSN 等待副本追上。副本故障可读降级或摘除；主库切换需处理提升新主、选主与数据丢失窗口；副本多了也会增加主库复制负载。
 
@@ -5440,6 +5677,8 @@ public final class RoomBookingService {
 
 **题目**：新业务一定用 NoSQL 吗？关系型数据库与 KV/文档/宽列怎么选？
 
+**English:** Must a new application use NoSQL? How do you choose among relational databases and KV, document, or wide-column stores?
+
 **要点**：先问数据关系、访问模式、事务/一致性、查询灵活性、规模与团队运维。关系型擅长强事务、多表关联、约束和临时查询，扩展需副本/分片但成熟。NoSQL 常在已知访问模式、高写入、水平扩展或半结构化数据下有优势，但 joins、跨分片事务、临时查询受限，可能最终一致。不要按品牌选，数据模型和访问模式决定；可以多语言持久化，但要明确主数据源与同步一致性。
 
 **口述**：我不会先按 SQL 或 NoSQL 品牌选，而看关系复杂度、事务一致性、查询模式和规模。需要强事务多表关联用关系库；访问模式稳定、海量写入或弹性扩展可考虑 NoSQL，但要接受查询限制和最终一致。常见是主库仍关系型，特定读路径用其他存储，并明确同步与故障边界。
@@ -5451,6 +5690,8 @@ public final class RoomBookingService {
 #### S-X4  分片
 
 **题目**：单库存储或写入到瓶颈时如何分片？分片键怎么选？跨分片查询和扩容怎么办？
+
+**English:** How do you shard when a single database reaches a storage or write bottleneck? How do you choose the shard key, and how do you handle cross-shard queries and resharding?
 
 **要点**：先考虑归档、索引、读写副本是否够；分片解决写/存储扩展。分片键要基数高、分布均匀、覆盖高频查询条件，避免单调时间或低基数导致热点；按用户/租户尤其大租户需评估。哈希分片分布均匀但范围查询要 scatter-gather，范围/目录分片便于范围扫描和迁移；路由表或客户端/SDK路由。跨分片事务、分页排序、聚合、全局 ID、唯一约束更复杂；用槽位/一致性哈希、双写回填验证再切换做再平衡。
 
@@ -5464,6 +5705,8 @@ public final class RoomBookingService {
 
 **题目**：两个请求同时扣同一账户余额/库存，怎样不超扣？乐观锁和悲观锁怎么选？
 
+**English:** Two requests try to deduct from the same account balance or stock concurrently. How do you prevent overdrawing or overselling? How do you choose between optimistic and pessimistic locking?
+
 **要点**：先找临界区与原子性边界。数据库可用条件更新 `UPDATE ... SET stock=stock-1 WHERE id=? AND stock>0`，检查影响行数，最简洁；唯一约束/幂等键防重复业务。乐观锁用 version/CAS，更新影响行数为0表示冲突，适合冲突少、可重试，冲突高时重试浪费。悲观锁 `SELECT ... FOR UPDATE` 或分布式锁适合冲突高但持锁要短，缩小事务、防死锁；不要只靠应用层先查后改。事务隔离、MVCC、无锁原子类适用单进程。
 
 **口述**：对同一条库存我会优先用带余额条件的原子更新并检查影响行数，唯一约束再加幂等；冲突少用 version 乐观锁，失败重读重试，冲突高或临界区长才用行锁/悲观锁，但事务要短。只先查再改无法防并发超扣。取舍是乐观锁吞吐高但重试多，悲观锁串行但等待和死锁风险高。
@@ -5475,6 +5718,8 @@ public final class RoomBookingService {
 #### S-X6  高可用
 
 **题目**：如何让后端服务从单台机器故障中恢复？RTO/RPO 是什么？备份存在就够了吗？
+
+**English:** How do you keep the backend service available when a single machine fails? What are RTO and RPO? Is having backups enough?
 
 **要点**：先定业务允许的恢复时间 RTO 和可接受数据丢失 RPO。消除单点：无状态服务多实例、多可用区、负载均衡健康检查；数据库主从/多副本加自动故障转移，设置副本提升与防脑裂；对象存储/消息队列选用多副本托管能力。备份要异地/隔离、防误删、定期**恢复演练**，有备份不等于能恢复。调用方设置超时、有限重试+jitter、熔断、降级、幂等；故障切换要防重试风暴与雪崩。RPO≈0需同步复制/共识代价延迟；异步复制RPO>0。
 
@@ -5488,6 +5733,8 @@ public final class RoomBookingService {
 
 **题目**：允许用户上传大文件，如何避免占满应用内存和带宽？上传成功前崩溃怎么办？
 
+**English:** How do you let users upload large files without exhausting application memory and bandwidth? How would you handle a crash before the upload completes?
+
 **要点**：常见是客户端先向 API 请求上传凭证，服务端校验身份/大小/类型配额后签发短期、限定 key 与前缀的对象存储预签名 URL；客户端直传对象存储（分片/断点续传），不经过业务服务器大数据流。上传完后调用完成接口，服务端校验对象元数据/校验和/魔数，写元数据事务并标记 PENDING，异步病毒扫描/转码后变可用。未完成/孤儿分片用生命周期规则清理；私有对象下载用短期签名 URL 或鉴权代理；防止任意 key 覆盖已有对象。
 
 **口述**：大文件不应长期穿过应用内存。我让 API 鉴权后签发限时预签 URL，客户端直传对象存储，完成后回调校验大小和校验和并记录元数据，病毒扫描异步做，未完成分片由生命周期清理。下载默认私有短签名。取舍是对象存储一致性和回调幂等需要处理，但应用层带宽与内存可控。
@@ -5500,6 +5747,8 @@ public final class RoomBookingService {
 
 **题目**：支付平台要把支付成功事件通知商户，如何设计投递、验签、重试与防重放？
 
+**English:** A payment platform must notify merchants of payment-success events. How would you design delivery, signature verification, retries, and replay protection?
+
 **要点**：业务事务写事件到 outbox，提交后由可靠中继异步 HTTP POST 到商户登记的 HTTPS URL，避免在支付事务内直接发网络请求。事件带唯一 ID、类型、版本、时间戳和负载；用平台私钥/共享密钥对原始负载+时间戳做 HMAC 签名，接收方验签并拒绝超时窗口外时间戳/重复 nonce，防重放。商户应快速返回 2xx（先落库/入队再处理），非 2xx/超时按指数退避重试并设上限/DLQ，至少一次投递要求商户按事件 ID 幂等去重。登记 URL 防 SSRF：仅 HTTPS、限制端口/DNS、禁止内网元数据地址；监控失败率并支持手工重放。
 
 **口述**：Webhook 是至少一次推送。我先在本地事务写 outbox，提交后异步签名 POST，带事件 ID、时间戳和 HMAC；接收端验签、限时间窗、按事件 ID 幂等，快速 2xx 后再处理。失败指数退避重试，超限进死信并告警；回调 URL 要防 SSRF。不能因对方超时在支付事务里无限重试，否则拖垮主流程。
@@ -5507,6 +5756,3 @@ public final class RoomBookingService {
 **English**：Webhooks are at-least-once pushes. I write events to a transactional outbox and a relay signs each HTTP POST with an HMAC over the payload and timestamp; events carry unique IDs and versions. Receivers verify the signature and freshness window, deduplicate by event ID and return 2xx quickly after durable enqueueing. Failed deliveries retry with exponential backoff and go to a dead-letter queue with alerts; callback URLs are SSRF-hardened. This decouples payment commits from merchant availability and turns delivery into an observable retry problem.
 
 **追问**：商户长时间离线后恢复，重试队列积压怎样限速并避免旧事件覆盖新状态？事件顺序如何定义？
-
-
-```
