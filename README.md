@@ -43,6 +43,39 @@
 
 > 先只按上面的时间和题面独立作答；完成后读这里。答案与代码都属于今天，不需要翻其他章节。
 
+#### 本日白板图 D1-A 转码：有界队列 + 工作池（REV-1）
+
+```mermaid
+flowchart LR
+    U["Upload job"] --> API["API accepts job"]
+    API --> Q["Bounded queue / backpressure"]
+    Q --> W["Fixed worker pool sized to cores"]
+    W --> T["CPU-bound transcoding"]
+    T --> O["Object storage / CDN"]
+    T --> DB[("Job state + idempotency key")]
+    Q -.->|"queue full"| R["429 / busy + Retry-After"]
+```
+
+**口述**：请求线程只做接收和入队，CPU 密集转码由有界线程池或进程池执行；队列满时拒绝或背压，客户端按退避+jitter 重试。同一视频版本用幂等键避免重复任务；转码失败进重试/死信。取舍是异步完成和额外任务状态，换来线程数、内存和 CPU 竞争可控。
+
+#### 本日白板图 D1-B 部分退款：幂等与额度检查（F1）
+
+```mermaid
+flowchart TD
+    R["refund(refundId, paymentId, amount)"] --> V["Validate blank IDs / amount > 0"]
+    V --> K{"refundId already accepted?"}
+    K -->|"same payment + amount"| O["Return original Refund"]
+    K -->|"different payload"| C["IllegalStateException / conflict"]
+    K -->|"no"| P{"payment exists?"}
+    P -->|"no"| N["NoSuchElementException"]
+    P -->|"yes"| L{"amount <= remaining?"}
+    L -->|"no"| I["IllegalArgumentException; no state change"]
+    L -->|"yes"| W["Append Refund once; no ID reserved on failure"]
+    W --> S["refundsFor ordered immutable; net decreases once"]
+```
+
+**口述**：先做基本格式校验，再按全局 refundId 查重；同支付同金额直接返回原退款（即使已退完也幂等），不同支付或金额冲突。只有新请求才检查支付存在和剩余可退额度，超额不改状态、不占 ID。成功后只追加一次退款；失败保持幂等、边界和原子性。
+
 #### D1 Breadth 场景题答案：REV-1
 
 ###### REV-1 每个视频新建一个线程
@@ -504,7 +537,7 @@ class V4ConcurrencyAcceptanceTest {
 
 ---
 
-###### C. 集合与泛型
+###### D1 输出预测：P3 / P6 / P12
 
 **P3 finally 与返回值**
 
@@ -577,7 +610,7 @@ try (Res r = new Res()) {
 
 ## D2 · 12-22 周二（上班）· 支付幂等编码 + 索引
 
-**主题**：把 D1 的退款幂等经验迁到 Spring/JPA 支付；数据库索引是通用主干，放晚间接续。R2 与 D1 Account Ledger 已安排到 D6 补课，不占今天编码位。
+**主题**：把 D1 的退款幂等经验迁到 Spring/JPA 支付；数据库索引是通用主干，放晚间接续。R2 已安排到 D6 补课，D1 Account Ledger 已安排到 D4 补课，均不占今天编码位。
 
 | 时间 | 分段题目 | 完成标准 |
 |---|---|---|
@@ -598,6 +631,37 @@ try (Res r = new Res()) {
 ### D2 · 本日题目完整答案、要写代码与口述
 
 > 先只按上面的时间和题面独立作答；完成后读这里。答案与代码都属于今天，不需要翻其他章节。
+
+#### 本日白板图 B1  REST 服务
+
+```mermaid
+flowchart LR
+    C["Client"] -->|"HTTPS request"| G["Load balancer / API gateway"]
+    G --> A1["REST API instance 1"]
+    G --> A2["REST API instance 2"]
+    A1 --> DB[("Database")]
+    A2 --> DB
+```
+
+**口述**：客户端经 HTTPS 到负载均衡/网关，再分发到无状态 API 实例，实例共享数据库；API 可水平扩展，数据库用索引/副本扩展。HTTP 语义给 2xx/4xx/5xx，写接口加幂等键；网关做认证、限流，健康检查摘除坏实例。
+
+#### 本日白板图 B6  支付幂等
+
+```mermaid
+flowchart TD
+    C["Retry: same key + same request"] --> A["Payment API"]
+    A --> E{"Key already stored for tenant?"}
+    E -->|"yes, same fingerprint"| OK["Return original result"]
+    E -->|"yes, different fingerprint"| CF["409 Conflict"]
+    E -->|"no"| T["Transaction: insert payment + idempotency record"]
+    T --> U[("Unique (tenant_id, key)")]
+    U -->|"insert wins"| OK
+    U -->|"duplicate-key loser"| Q["Re-read stored winner, compare fingerprint"]
+    Q -->|"same"| OK
+    Q -->|"different"| CF
+```
+
+**口述**：客户端重试携带同一幂等键。服务端按租户+key 查已存记录，请求指纹相同返回原结果，指纹不同（金额或 orderId 等）返回 409；未命中时业务写入与幂等记录同事务，用唯一约束处理并发。撞键输家回查赢家，不要在 rollback-only 外层事务里继续；记录保留到重试窗口结束。取舍是存储/查询开销换重试安全。
 
 #### D2 Breadth 主题答案：S2 索引 + S-V2
 
@@ -916,7 +980,7 @@ void concurrentRetriesCreateOnePayment() throws Exception {
 - 原子性：业务写入与幂等记录放在同一数据库事务，并用 `(tenant_id, idempotency_key)` 唯一约束兜住并发。撞键的输家回查赢家，再比较指纹；不要让失败事务处于 rollback-only。
 - TTL：幂等记录至少覆盖客户端/网关可能重试的窗口，过期清理不能早于业务上仍允许重试的时间。
 
-> **中**：我会把 key、请求指纹和结果一起持久化。同 key 同指纹返回原结果；同 key 不同金额返回 409；缺 key 返回 400，不能临时生成。业务写入和幂等记录同事务加唯一约束，并发输家回查赢家；记录保留到重试窗口结束。取舍是额外存储和查询，换来重试安全。
+> **中**：我会把 key、请求指纹和结果一起持久化。同 key 同指纹返回原结果；同 key 不同请求指纹（金额或 orderId 等）返回 409；缺 key 返回 400，不能临时生成。业务写入和幂等记录同事务加唯一约束，并发输家回查赢家；记录保留到重试窗口结束。取舍是额外存储和查询，换来重试安全。
 >
 > **EN**: Persist the idempotency key with a request fingerprint and final result. The same key and payload returns the original response; the same key with a different amount returns 409; a missing key is rejected with 400, never generated silently. The business write and idempotency record commit in one transaction with a unique constraint, and the loser of a race re-reads the winner. Keep records for the retry window. The trade-off is extra storage and a lookup for retry safety.
 
@@ -969,7 +1033,7 @@ System.out.println(counts.get("a") + " " + counts.get("c") + " " + counts.getOrD
 |---|---|---|
 | 21:00–21:30 | **B：S4 异步消息 + S5 事务一致性** | 各先 3 分钟口述再看骨架：S4 至少一次+消费幂等、分区内顺序、DLQ/积压、outbox；S5 优先本地事务、outbox、saga 补偿、T+1 对账、为什么不用 XA。有余力把 S-V4“已处理未 ack 崩溃”口述一遍。**只记关键词，不逐字背** |
 | 21:30–21:40 | 休息 | 离开屏幕 |
-| 21:40–22:10 | **A：R5 EntryExitTracker 并发**：[r5-entry-exit](problems/r5-entry-exit/README.md) 限时 30 min | 复现并发 `enter` 只能一个 true；说出 check-then-act 与锁/原子 map 操作；回归 exit 同样原子。顺带口述 D1 Stage1 的 check-then-act 银行转账也需要临界区 |
+| 21:40–22:10 | **A：R5 EntryExitTracker 并发**：[r5-entry-exit](problems/r5-entry-exit/README.md) 限时 30 min | 复现并发 `enter` 只能一个 true；说出 check-then-act 与锁/原子 map 操作；回归 exit 同样原子。只复习当天 R5，不引用其他日期的未学内容 |
 | 22:10–22:25 | **C：Quickfire** `Q13–Q16` + `P11`；写错题卡 | 说出 HashSet/LinkedHashSet/TreeSet 顺序与复杂度；fail-fast 用迭代器/removeIf；P11 能解释移除后下一轮 `ConcurrentModificationException` 与为何“删最后一个可能不抛” |
 | 22:25 后 | 收尾休息 | 不补新题 |
 
@@ -984,6 +1048,19 @@ System.out.println(counts.get("a") + " " + counts.get("c") + " " + counts.getOrD
 ### D3 · 本日题目完整答案、要写代码与口述
 
 > 先只按上面的时间和题面独立作答；完成后读这里。答案与代码都属于今天，不需要翻其他章节。
+
+#### 本日白板图 B3  消息队列
+
+```mermaid
+flowchart LR
+    P["Producer / API"] -->|"publish event"| Q["Queue / topic"]
+    Q --> C1["Consumer instance 1"]
+    Q --> C2["Consumer instance 2"]
+    C1 --> D[("Consumer DB")]
+    C2 --> D
+```
+
+**口述**：生产者把事件发到队列解耦并削峰，多个消费者实例按分区/竞争消费；同一分区内有序，跨分区不保证全局顺序。业务事务与事件用 outbox 保证不丢，消费者用唯一事件 ID 幂等，业务提交后再 ack；失败重试 + DLQ 并监控积压。语义是至少一次，不假设 broker 只投一次。
 
 #### D3 Breadth 主题答案：S4 消息 + S5 一致性 + S-V4
 
@@ -1262,7 +1339,7 @@ public class EntryExitTracker {
 
 ---
 
-### D. Records、Streams、Optional 与 Java 17
+#### D3 输出预测：P11 增强 for 中删除元素
 
 **P11 增强 for 中删除元素的结果**
 
@@ -1655,7 +1732,7 @@ public final class AccountLedger {
 
 ---
 
-###### B. 异常、资源管理与工程容错
+###### D4 输出预测：P1 / P2 / P5
 
 **P1 包装类型缓存**
 
@@ -1848,6 +1925,34 @@ System.out.println(result);
 ### D5 · 本日题目完整答案、要写代码与口述
 
 > 先只按上面的时间和题面独立作答；完成后读这里。答案与代码都属于今天，不需要翻其他章节。
+
+#### 本日白板图 B4  主从复制（读写分离）
+
+```mermaid
+flowchart LR
+    A["Application"] -->|"writes + strong reads"| P[("Primary DB")]
+    A -->|"eventual reads"| R["Read router / LB"]
+    R --> R1[("Replica 1")]
+    R --> R2[("Replica 2")]
+    P -.->|"async replication (lag)"| R1
+    P -.->|"async replication (lag)"| R2
+```
+
+**口述**：写和必须读到最新数据的请求走主库，普通读分到只读副本；主库异步复制到副本会有延迟，对“读到自己刚写”按用户路由主库或按版本等待。副本故障摘除降级，主库故障需要选主与切换并接受一定 RPO；副本扩读不扩写。
+
+#### 本日白板图 B5  分布式限流
+
+```mermaid
+flowchart LR
+    C1["Client"] --> G1["Gateway 1"]
+    C2["Client"] --> G2["Gateway 2"]
+    G1 -->|"atomic Lua"| R[("Shared Redis quota")]
+    G2 -->|"atomic Lua"| R
+    R -->|"allow / deny"| G1
+    R -->|"allow / deny"| G2
+```
+
+**口述**：多个网关不能各放本地桶，否则总额度被实例数放大。按用户+接口+窗口把令牌桶/滑窗状态放 Redis，Lua 脚本原子完成补充、扣减、过期，用服务端时间避免时钟漂移。拒绝返回 429 + Retry-After；Redis 故障时按业务选 fail-open 保守放行或 fail-closed 保护，并监控误限。
 
 #### D5 Breadth 主题答案：S6 扩展分片 + S7 限流 + S-V6
 
@@ -2786,6 +2891,21 @@ class V1AcceptanceTest {
 > **EN**: After fixing R2, I first pin the rule in tests: only completed transactions count. Customer A has completed amounts 10 and 20 plus a failed 91, so the average is 15.00, not 40.33; customer B with only failed rows must get zero, not a global average. I query by customer and `COMPLETED`, derive both numerator and count from that list, return zero for an empty result and keep two-decimal HALF_UP rounding. `list()` is unchanged. The business must confirm the status rule, and a customer/status composite index can support it.
 
 
+#### 本日白板图 B2  缓存（cache-aside）
+
+```mermaid
+flowchart LR
+    C["Client"] --> A["API service"]
+    A -->|"1 read"| K["Cache"]
+    K -->|"2a hit"| A
+    K -->|"2b miss"| D[("Database")]
+    D -->|"3 fill"| K
+    A -.->|"write: commit DB first"| D
+    A -.->|"invalidate / retry + TTL"| K
+```
+
+**口述**：读先查缓存，命中返回；未命中读数据库再回填，Key 加 TTL。写先提交数据库再删缓存，删失败重试并用 TTL 限制陈旧；热点 key 防击穿，更新后用版本或延迟双删缓解旧读回填。取舍是延迟与数据库负载改善，但引入最终一致窗口。
+
 #### D6 Breadth 主题答案：S3 Caching + S-V3
 
 ##### 1.4  S3  Caching（缓存）
@@ -3375,11 +3495,11 @@ System.out.println(x + " " + y);
 
 | 时间 | 分段题目 | 完成标准 |
 |---|---|---|
-| 09:00–09:50 | **M2 整场盲练 R6→V2**：直接在 [r6-city-autocomplete](problems/r6-city-autocomplete/README.md) 上先修缓存失效，再做 V2 幂等新增/删除/校验；也可对照独立 v2 项目要求 | 20 min 设计 +30 min 编码；先不看参考；测试要覆盖旧前缀缓存、重复 add、remove、删后重加、空白输入 |
+| 09:00–09:50 | **M2 整场盲练：20 min Breadth + 30 min R6→V2**：先从已学独立主题随机抽 4–5 题（S4 消息、S6 分片、S7 限流、S10 容错等）口述；再用 [r6-city-autocomplete](problems/r6-city-autocomplete/README.md) 做 V2 | 20 min 独立 Breadth 每题先结论+2–3 点+tradeoff；30 min 编码先不看参考；测试覆盖旧前缀缓存、重复 add、remove、删后重加、空白输入 |
 | 09:50–10:10 | 休息、走动 | 离开屏幕 |
 | 10:10–11:00 | **M2 复盘**：M2 与 R6/V2 的答案就在本日下面 | 对照红转绿、是否清对缓存、返回不可变、删除不存在 false、非法输入不改状态；口述 60 秒取舍 |
 | 11:00–14:00 | 午饭、午休、散步 | 至少 2 小时离屏休息 |
-| 14:00–14:50 | **M3 整场盲练 R7→V3/V6**：在本题答案段中对照；在 [r7-pricing-retries](problems/r7-pricing-retries/README.md) 做异常矩阵和可配置 maxAttempts | 20 min 设计（重试/超时/幂等/可观测）+30 min 编码；先盲练，注意旧单参构造器默认 3 次和非法 N 校验 |
+| 14:00–14:50 | **M3 整场盲练：20 min Breadth + 30 min R7→V3/V6**：先从已学独立主题抽 4–5 题（S1 幂等、S2 索引、S5 一致性、S9 可观测、S12 发布等）口述；再用 [r7-pricing-retries](problems/r7-pricing-retries/README.md) 做异常矩阵和可配置 maxAttempts | 20 min 独立 Breadth 口述；30 min 编码先盲练；注意旧单参构造器默认 3 次和非法 N 校验 |
 | 14:50–15:05 | 休息 | 补水、伸展 |
 | 15:05–15:55 | **M3 复盘**：V3/V6 与 M3 调用矩阵就在本日下面 | 画调用次数矩阵：持续瞬态=N 次；前 N-1 失败第 N 成功=N 次；业务/非瞬态=1 次；不额外调用；异常类型/cause 是否正确。对照自己 R7 的卡点 |
 | 15:55–16:10 | 休息 | 不再写代码 |
@@ -3388,6 +3508,8 @@ System.out.println(x + " " + y);
 | 17:30–19:30 | 晚饭、完全休息 | 不排任务 |
 | 19:30–20:15 | **低强度语言 Consolidation** `E Q25–Q28` + `P7/P10` | 线程池核心参数/有界队列；CompletableFuture thenApply/thenCompose/thenCombine；死锁与 ThreadLocal remove；堆栈/GC/泄漏。P7 char 算术输出、P10 引用传值输出 AB。只口述+对答案，不写代码 |
 | 20:15 后 | 休息 | 23:00 前睡 |
+
+**若实际 12-28 周一考试**：今天白天两套模拟照表，20:15 正常收尾；20:30–20:50 做高频六连抽，20:50–21:00 读 60 秒自我介绍并确认证件/网络/环境，21:00 后停止学习早睡。12-28 直接考试，不执行 D8 表。
 
 **如果今天精力明显下降**：保留 M2 + M2 复盘；M3 可改成仅做 V3/V6 两段编码不作完整设计，语言题只保留 1–2 个要点回顾或直接删减，不把新题移到次日；不要两套都熬到深夜。
 
@@ -4232,8 +4354,8 @@ System.out.println(s);
 |---|---|---|
 | 21:00–21:20 | **高频 Breadth 六连抽**：`EST-2 → REV-2 → OPS-1 → REV-1 → REV-3 → EST-1` | 每题约 3 分钟凭记忆口述：结论+2–3 点+tradeoff；不翻答案，卡住先跳过 |
 | 21:20–21:30 | 休息 | 离开屏幕 |
-| 21:30–21:55 | **编码错点回炉（只选一个）** | 从 R2 聚合口径、D1 取款/transfer 顺序、F1 退款幂等、R1 撞键回查、R5 临界区、F2 游标边界、R7 异常分类中选最低分的一个，空白处重写关键 5–10 行并口述一句 |
-| 21:55–22:10 | **错题卡与考前清单** | 看自己的错题卡；60 秒英文自我介绍（真实经历）；确认证件、网络、电源、摄像头、安静环境；22:10 停止学习 |
+| 21:30–21:55 | **错题卡与编码错点复盘（只看自己的笔记）** | 不新开题、不翻其他日期找新答案：读自己前几天写下的错题卡和已做过的关键 5–10 行代码；口述一个最弱点：根因/边界/修复 |
+| 21:55–22:10 | **考前清单与 60 秒英文自我介绍** | 用自己的真实经历说：我是谁→做过什么→结果/职责→为什么匹配（框架见本日答案末）；确认证件、网络、电源、摄像头、安静环境；22:10 停止学习 |
 | 22:10 后 | 放松、早睡 | 不刷题、不查新资料 |
 
 **如果实际是 28 日考（提前考试方案）**：12-27 周日晚 20:30–20:50 只做高频六连抽；20:50–21:00 读英文自我介绍并确认物品；21:00 后停止学习、早睡。12-28 直接考试，不执行 D8 表。
@@ -4398,6 +4520,15 @@ System.out.println(s);
 
 
 
+#### D8 考前口语：60 秒英文自我介绍框架（只用真实经历）
+
+- **0–10 秒：我是谁** — 当前/最近职位、年限、主要后端方向。
+- **10–25 秒：我做成过什么** — 选一个真实项目：背景 → 你的职责 → 动作 → 结果（数字/影响）。
+- **25–45 秒：技术亮点** — 2 个关键词，例如 Java/Spring、幂等/一致性、性能或稳定性；只讲你真正做过的。
+- **45–60 秒：为什么匹配** — 与 Backend GCB5 的工程能力、调试/交付/协作相连接。
+
+句式骨架：`I'm a backend engineer with ... experience. In my recent project, I ... As a result, ... I'm interested in this role because ...` 先用中文写下真实事实和数字，再翻成英文；不要编造头衔、项目或业绩。答题时放慢语速，说完即可，不追加未经准备的经历。
+
 ### 考试日执行（12-28 / 12-29）
 
 **若 12-29 周二考试**：12-28 按 D8 晚间保温；12-29 起床正常早餐，最多 10–15 分钟看错题卡与英文开场/收尾句，不做新题、不刷整场、不看押题。提前检查证件、网络、电源、摄像头、安静环境；按邀约时间就位。Breadth 20 分钟每题先给结论，再两点理由，最后 tradeoff；Coding 30 分钟先读题/跑测试→复现→边做边说→最小修改→回归旧测试→最后 1–2 分钟口述根因、边界、取舍与还会补的测试。
@@ -4543,8 +4674,9 @@ System.out.println(s);
 ## 3.4  考前清单（以 D1–D8 为主线）
 
 - **考前 7–3 天**：完全按文首 D1–D8 执行。T1（R2/V1、D1、F1、Java 速问、高频六场景）优先；T2 主干 R1/R5/F2/R7/M2/M3 按天完成。T3（R3/R4/R8–R11、D2、V4/V5）只有主线按时完成且精力好才在附录 C 选做，不能挤掉当天任务或睡眠。
-- **考前一天（D8）**：只做高频六连抽、错题卡、编码最低分回炉和轻量自我介绍/英文模板；下午休息，21:00 前停止学习。
-- **当天**：只看自己的错题卡与英文开头/收尾句；不刷整题、不看别人押题；确认证件、网络、电量、安静环境。若 29 日考，28 日按 D8 后的缓冲日安排只温习最弱 2 题和自我介绍，早睡。
+- **若 29 日考**：28 日按 D8 晚间表执行（21:00–22:10：高频六连抽、错题卡、轻量自我介绍/清单）；22:10 停止学习早睡。
+- **若 28 日考**：27 日按 D7 两套模拟，晚 20:30–21:00 做六连抽/自我介绍/物品确认后早睡；28 日直接考试，不执行 D8 表。
+- **当天**：只看自己的错题卡与英文开头/收尾句；不刷整题、不看别人押题；确认证件、网络、电量、安静环境。
 - **物品与状态**：提前确认邀约时间、允许工具、摄像头与电源；早餐正常、不空腹猛灌咖啡；面试中先说思路再动手，不会时给可工作的简单方案。
 
 ## 3.5  行为面 STAR 故事准备：真实经历模板（Behavioral）
@@ -4630,7 +4762,7 @@ System.out.println(s);
 
 # 附录 B　白板图与 Java 考前速查
 
-## 4.4  六张白板图：三分钟讲清
+## 4.4  六张白板图：三分钟讲清（汇总速查；正文对应天已内嵌）
 
 画图只画主路径，先画 4–6 个框，再用口述补失败路径、监控和取舍。以下是自编 Mermaid 示意图，GitHub/支持的 Markdown 预览可直接渲染。
 
@@ -4710,7 +4842,7 @@ flowchart TD
     C["Retry: same key + same request"] --> A["Payment API"]
     A --> E{"Key already stored for tenant?"}
     E -->|"yes, same fingerprint"| OK["Return original result"]
-    E -->|"yes, different amount"| CF["409 Conflict"]
+    E -->|"yes, different fingerprint"| CF["409 Conflict"]
     E -->|"no"| T["Transaction: insert payment + idempotency record"]
     T --> U[("Unique (tenant_id, key)")]
     U -->|"insert wins"| OK
@@ -4719,7 +4851,7 @@ flowchart TD
     Q -->|"different"| CF
 ```
 
-**口述**：客户端重试携带同一幂等键。服务端按租户+key 查已存记录，指纹相同返回原结果，不同金额返回 409；未命中时业务写入与幂等记录同事务，用唯一约束处理并发。撞键输家回查赢家，不要在 rollback-only 外层事务里继续；记录保留到重试窗口结束。取舍是存储/查询开销换重试安全。
+**口述**：客户端重试携带同一幂等键。服务端按租户+key 查已存记录，请求指纹相同返回原结果，指纹不同（金额或 orderId 等）返回 409；未命中时业务写入与幂等记录同事务，用唯一约束处理并发。撞键输家回查赢家，不要在 rollback-only 外层事务里继续；记录保留到重试窗口结束。取舍是存储/查询开销换重试安全。
 
 ## 4.5  Java 一页易错速查（Java 17）
 
@@ -4831,7 +4963,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -4859,8 +4991,10 @@ public class PolicyService {
 
         return policies.stream()
                 .map(p -> {
-                    Customer c = Objects.requireNonNull(customers.get(p.getCustomerId()),
-                            "missing customer for policy " + p.getId());
+                    Customer c = customers.get(p.getCustomerId());
+                    if (c == null) {
+                        throw new NoSuchElementException("missing customer for policy " + p.getId());
+                    }
                     return new PolicyView(p.getId(), c.getName(), p.getStatus());
                 })
                 .toList();
@@ -5450,14 +5584,29 @@ public class Deduper {
             if (sameSize.size() < 2) continue;
 
             // 2) 只对同 size 的文件算哈希
-            Map<String, List<String>> byHash = new HashMap<>();
+            Map<String, List<FileInfo>> byHash = new HashMap<>();
             for (FileInfo file : sameSize) {
                 if (file.size() == 0) continue;   // 3) 空文件跳过：软链接省不了空间
                 String key = file.size() + ":" + sha256(file.content());
-                byHash.computeIfAbsent(key, k -> new ArrayList<>()).add(file.path());
+                byHash.computeIfAbsent(key, k -> new ArrayList<>()).add(file);
             }
-            byHash.values().removeIf(paths -> paths.size() < 2);
-            groups.putAll(byHash);
+            for (Map.Entry<String, List<FileInfo>> hashEntry : byHash.entrySet()) {
+                List<FileInfo> candidates = hashEntry.getValue();
+                if (candidates.size() < 2) continue;
+
+                // 4) 哈希碰撞兜底：同一 size+hash 下再按真实内容完全相等分组
+                Map<String, List<String>> exact = new LinkedHashMap<>();
+                for (FileInfo file : candidates) {
+                    exact.computeIfAbsent(file.content(), k -> new ArrayList<>()).add(file.path());
+                }
+                int part = 0;
+                for (List<String> paths : exact.values()) {
+                    if (paths.size() < 2) continue;
+                    String key = hashEntry.getKey() + (part == 0 ? "" : ":" + part);
+                    groups.put(key, List.copyOf(paths));
+                    part++;
+                }
+            }
         }
         return groups;
     }
@@ -5482,8 +5631,8 @@ public class Deduper {
 - 空文件、单文件 → 不产生重复组。
 
 **答案（中文 / English）**
-根因是用 `size` 当唯一性判断，`size` 只是内容的必要条件。修法分两步：先按 `size` 粗筛，只对同 size 的文件算内容哈希，用 `size:hash` 做 key，必要时再逐字节确认；空文件跳过，因为软链接省不了空间。建链前重新校验源文件，缩小 TOCTOU 窗口。
-The root cause is treating size as identity, but size is only necessary, not sufficient. I filter by size first, hash only the same-size candidates, key the group by `size:hash`, and optionally confirm byte-for-byte. Empty files are skipped because a symlink saves nothing. I re-check the source before linking to narrow the TOCTOU window.
+根因是用 `size` 当唯一性判断，`size` 只是内容的必要条件。修法分两步：先按 `size` 粗筛，只对同 size 的文件算内容哈希，用 `size:hash` 做 key，并在同一哈希桶内再按真实内容完全相等分组（逐字节校验的兜底）；空文件跳过，因为软链接省不了空间。建链前重新校验源文件，缩小 TOCTOU 窗口。
+The root cause is treating size as identity, but size is only necessary, not sufficient. I filter by size first, hash only the same-size candidates, key the bucket by `size:hash`, then confirm exact content equality before grouping. It is effectively a byte-for-byte guard. Empty files are skipped because a symlink saves nothing. I re-check the source before linking to narrow the TOCTOU window.
 
 **口述（60 秒）**
 
@@ -5819,12 +5968,12 @@ The root cause is treating size as identity, but size is only necessary, not suf
 4. **16–27 分钟 · 加一个功能**：先列成功路径、重试/冲突/失败路径和写入顺序；再编码并保留旧行为。
 5. **27–30 分钟 · 验证与口述**：全量 `mvn test`；口述 diff、边界、取舍、生产化（事务/锁/唯一约束/索引）和还能补的回归测试。
 
-详细参考与常见错误清单见 D4/D6 本日答案及附录 C.3；D1/D2 验收测试、参考实现、关键 diff 与中英文口述都在对应日期段内，建议独立做完再看参考源码。
+详细参考与常见错误清单见 D4（D1 Account Ledger）与附录 C.3（D2 Room Booking）；D1/D2 验收测试、参考实现、关键 diff 与中英文口述都在对应位置，建议独立做完再看参考源码。
 
 **与现有备考计划的配合**
 
-- 纯内存 D1/D2 练“短时间读陌生多类代码并增量改造”；M1–M3 仍练 20+30 分钟整场节奏，两者互补。
-- D1/D2 属高优先级补强，但原 R/F/V 题不必删；它们分别覆盖服务层数据库查询、框架事务和更大的扩展。
+- 纯内存 D1/D2 练“短时间读陌生多类代码并增量改造”；M2–M3 仍练 20+30 分钟整场节奏，两者互补。
+- D1 Account Ledger 属高优先级补强，D2 Room Booking 为选做；原 R/F/V 题不必删，它们分别覆盖服务层数据库查询、框架事务和更大的扩展。
 - 语言速问只针对面试所用语言。本仓库以 Java 为参考语言，当前新增内容按 Java 优先；若实际面试用 Python/Go 等，优先把 D1/D2 的思路用目标语言重做，而不是同时背两套语法。
 
 ---
@@ -6225,7 +6374,7 @@ public final class RoomBookingService {
 
 # 附录 D　Karat 通用面经补充（选做，非 GCB5 主线）
 
-> 来源：公开 Karat Best Practices 与 Reddit 评论（不同公司、年份、岗位）。**GCB5 Backend 主线仍以岗位说明为准：20 min System Design – Breadth 40% + 30 min Real-World Coding 60%，coding 重点是已有代码库 debugging 与加功能。** 本附录只在主线完成、精力富余，或邀约明确提到 DSA/架构审查时使用，不占 D0–D8 主线时间。
+> 来源：公开 Karat Best Practices 与 Reddit 评论（不同公司、年份、岗位）。**GCB5 Backend 主线仍以岗位说明为准：20 min System Design – Breadth 40% + 30 min Real-World Coding 60%，coding 重点是已有代码库 debugging 与加功能。** 本附录只在主线完成、精力富余，或邀约明确提到 DSA/架构审查时使用，不占 D1–D8 主线时间。
 
 ## D.1 可选 DSA：字符串图题与 DP
 
