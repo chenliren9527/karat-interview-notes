@@ -60,7 +60,15 @@
 
 > 先只按上面的时间和题面独立作答；完成后读这里。答案与代码都属于今天，不需要翻其他章节。
 
-#### 本日白板图 D1-A 转码：有界队列 + 工作池（REV-1）
+#### D1 Breadth 场景题答案：REV-1
+
+###### REV-1 每个视频新建一个线程
+
+**场景**：媒体处理服务每收到一个上传任务就 `new Thread` 做 CPU 密集转码，没有上限；任务超时后客户端会立刻重试。流量上涨时会发生什么？如何改造？
+
+**Scenario (English)**: The media-processing service starts a `new Thread` for every upload task to perform CPU-intensive transcoding, with no upper bound. After a task times out, the client retries immediately. What happens as traffic grows, and how would you redesign the service?
+
+##### 本日白板图 D1-A 转码：有界队列 + 工作池（REV-1）
 
 ```mermaid
 flowchart LR
@@ -74,32 +82,6 @@ flowchart LR
 ```
 
 **口述**：请求线程只做接收和入队，CPU 密集转码由有界线程池或进程池执行；队列满时拒绝或背压，客户端按退避+jitter 重试。同一视频版本用幂等键避免重复任务；转码失败进重试/死信。取舍是异步完成和额外任务状态，换来线程数、内存和 CPU 竞争可控。
-
-#### 本日白板图 D1-B 部分退款：幂等与额度检查（F1）
-
-```mermaid
-flowchart TD
-    R["refund(refundId, paymentId, amount)"] --> V["Validate blank IDs / amount > 0"]
-    V --> K{"refundId already accepted?"}
-    K -->|"same payment + amount"| O["Return original Refund"]
-    K -->|"different payload"| C["IllegalStateException / conflict"]
-    K -->|"no"| P{"payment exists?"}
-    P -->|"no"| N["NoSuchElementException"]
-    P -->|"yes"| L{"amount <= remaining?"}
-    L -->|"no"| I["IllegalArgumentException; no state change"]
-    L -->|"yes"| W["Append Refund once; no ID reserved on failure"]
-    W --> S["refundsFor ordered immutable; net decreases once"]
-```
-
-**口述**：先做基本格式校验，再按全局 refundId 查重；同支付同金额直接返回原退款（即使已退完也幂等），不同支付或金额冲突。只有新请求才检查支付存在和剩余可退额度，超额不改状态、不占 ID。成功后只追加一次退款；失败保持幂等、边界和原子性。
-
-#### D1 Breadth 场景题答案：REV-1
-
-###### REV-1 每个视频新建一个线程
-
-**场景**：媒体处理服务每收到一个上传任务就 `new Thread` 做 CPU 密集转码，没有上限；任务超时后客户端会立刻重试。流量上涨时会发生什么？如何改造？
-
-**Scenario (English)**: The media-processing service starts a `new Thread` for every upload task to perform CPU-intensive transcoding, with no upper bound. After a task times out, the client retries immediately. What happens as traffic grows, and how would you redesign the service?
 
 **60 秒骨架**
 
@@ -179,6 +161,24 @@ flowchart TD
 - **任务**：实现部分/全额退款，支持重试幂等、拒绝同一退款 ID 的冲突复用、禁止超额退款，并让净收款金额反映已退款金额；旧接口和旧行为不能回归。
 - **怎么练**：先跑 `mvn test` 确认基线全绿，读 README 的验收规则，先补会失败的新功能测试，再用最小改动实现，最后跑全量并口述幂等、边界和兼容性取舍。
 - **建议时限**：30 分钟；若只练设计，可用 5 分钟先说出数据模型、幂等键作用域和异常策略，再动手。
+
+##### 本日白板图 D1-B 部分退款：幂等与额度检查（F1）
+
+```mermaid
+flowchart TD
+    R["refund(refundId, paymentId, amount)"] --> V["Validate blank IDs / amount > 0"]
+    V --> K{"refundId already accepted?"}
+    K -->|"same payment + amount"| O["Return original Refund"]
+    K -->|"different payload"| C["IllegalStateException / conflict"]
+    K -->|"no"| P{"payment exists?"}
+    P -->|"no"| N["NoSuchElementException"]
+    P -->|"yes"| L{"amount <= remaining?"}
+    L -->|"no"| I["IllegalArgumentException; no state change"]
+    L -->|"yes"| W["Append Refund once; no ID reserved on failure"]
+    W --> S["refundsFor ordered immutable; net decreases once"]
+```
+
+**口述**：先做基本格式校验，再按全局 refundId 查重；同支付同金额直接返回原退款（即使已退完也幂等），不同支付或金额冲突。只有新请求才检查支付存在和剩余可退额度，超额不改状态、不占 ID。成功后只追加一次退款；失败保持幂等、边界和原子性。
 
 **现有代码（节选）**
 
@@ -649,37 +649,6 @@ try (Res r = new Res()) {
 
 > 先只按上面的时间和题面独立作答；完成后读这里。答案与代码都属于今天，不需要翻其他章节。
 
-#### 本日白板图 B1  REST 服务
-
-```mermaid
-flowchart LR
-    C["Client"] -->|"HTTPS request"| G["Load balancer / API gateway"]
-    G --> A1["REST API instance 1"]
-    G --> A2["REST API instance 2"]
-    A1 --> DB[("Database")]
-    A2 --> DB
-```
-
-**口述**：客户端经 HTTPS 到负载均衡/网关，再分发到无状态 API 实例，实例共享数据库；API 可水平扩展，数据库用索引/副本扩展。HTTP 语义给 2xx/4xx/5xx，写接口加幂等键；网关做认证、限流，健康检查摘除坏实例。
-
-#### 本日白板图 B6  支付幂等
-
-```mermaid
-flowchart TD
-    C["Request/retry: same tenant + same idempotency key"] --> A["Payment API"]
-    A --> E{"Key already stored for tenant?"}
-    E -->|"yes, same fingerprint"| OK["Return original result"]
-    E -->|"yes, different fingerprint"| CF["409 Conflict"]
-    E -->|"no"| T["Transaction: insert payment row carrying idempotency key"]
-    T --> U[("Unique (tenant_id, key)")]
-    U -->|"insert wins"| OK
-    U -->|"duplicate-key loser"| Q["Re-read stored winner, compare fingerprint"]
-    Q -->|"same"| OK
-    Q -->|"different"| CF
-```
-
-**口述**：客户端重试携带同一幂等键。服务端按租户+key 查已存记录，请求指纹相同返回原结果，指纹不同（金额或 orderId 等）返回 409；未命中时插入 payment 行（该行同时保存幂等键；本题复用 payment 表，独立幂等表/TTL 是通用扩展），用唯一约束处理并发。撞键输家回查赢家，不要在 rollback-only 外层事务里继续；记录保留到重试窗口结束。取舍是存储/查询开销换重试安全。
-
 #### D2 Breadth 主题答案：S2 索引 + S-V2
 
 ##### 1.3  S2  DB schema & index（数据库表与索引）
@@ -760,6 +729,24 @@ flowchart TD
 > **→** 先写一条失败测试：同 tenant/key 调两次应只有一条记录。接口已经接收并保存 `Idempotency-Key`，表上已有 `(tenant_id, idempotency_key)` 唯一约束，但服务层没有拿它查重，也没有处理撞键。修法是在服务层先按 tenant+key 查，命中就返回原记录（金额/orderId 不同返回 409）；未命中才在独立事务插入，撞已有唯一键后在新事务回查。
 >
 > **EN｜** First write a failing test: the same tenant and key used twice must produce one record. The API already accepts and stores `Idempotency-Key`; the service never uses it to deduplicate and never handles the unique-key violation. The table already has a unique constraint on `(tenant_id, idempotency_key)`. I pre-check by tenant and key, return the original record (409 if amount or orderId differs), and only insert in a separate transaction on a miss; a unique-key conflict is re-read in a new transaction.
+
+##### 本日白板图 B6  支付幂等
+
+```mermaid
+flowchart TD
+    C["Request/retry: same tenant + same idempotency key"] --> A["Payment API"]
+    A --> E{"Key already stored for tenant?"}
+    E -->|"yes, same fingerprint"| OK["Return original result"]
+    E -->|"yes, different fingerprint"| CF["409 Conflict"]
+    E -->|"no"| T["Transaction: insert payment row carrying idempotency key"]
+    T --> U[("Unique (tenant_id, key)")]
+    U -->|"insert wins"| OK
+    U -->|"duplicate-key loser"| Q["Re-read stored winner, compare fingerprint"]
+    Q -->|"same"| OK
+    Q -->|"different"| CF
+```
+
+**口述**：客户端重试携带同一幂等键。服务端按租户+key 查已存记录，请求指纹相同返回原结果，指纹不同（金额或 orderId 等）返回 409；未命中时插入 payment 行（该行同时保存幂等键；本题复用 payment 表，独立幂等表/TTL 是通用扩展），用唯一约束处理并发。撞键输家回查赢家，不要在 rollback-only 外层事务里继续；记录保留到重试窗口结束。取舍是存储/查询开销换重试安全。
 
 **现有代码（节选）**
 
@@ -944,6 +931,19 @@ void concurrentRetriesCreateOnePayment() throws Exception {
 
 > “Let's say we're building a payments API for external partners, and they retry when a call times out. How would you design the endpoint so a retry doesn't charge the customer twice?”
 
+##### 本日白板图 B1  REST 服务
+
+```mermaid
+flowchart LR
+    C["Client"] -->|"HTTPS request"| G["Load balancer / API gateway"]
+    G --> A1["REST API instance 1"]
+    G --> A2["REST API instance 2"]
+    A1 --> DB[("Database")]
+    A2 --> DB
+```
+
+**口述**：客户端经 HTTPS 到负载均衡/网关，再分发到无状态 API 实例，实例共享数据库；API 可水平扩展，数据库用索引/副本扩展。HTTP 语义给 2xx/4xx/5xx，写接口加幂等键；网关做认证、限流，健康检查摘除坏实例。
+
 **3 分钟答法（中文）**
 
 1. 澄清调用方、读写比例、幂等要求、分页方式、版本策略。
@@ -1068,7 +1068,17 @@ System.out.println(counts.get("a") + " " + counts.get("c") + " " + counts.getOrD
 
 > 先只按上面的时间和题面独立作答；完成后读这里。答案与代码都属于今天，不需要翻其他章节。
 
-#### 本日白板图 B3  消息队列
+#### D3 Breadth 主题答案：S4 消息 + S5 一致性 + S-V4
+
+##### 1.5  S4  Async & messaging（异步与消息队列）
+
+用消息队列解耦、削峰，并处理重复、顺序和积压。
+
+**开场问法（English）**
+
+> “We're moving policy issuance to an asynchronous flow with a queue. How do you handle duplicate messages, ordering and a backlog?”
+
+##### 本日白板图 B3  消息队列
 
 ```mermaid
 flowchart LR
@@ -1080,16 +1090,6 @@ flowchart LR
 ```
 
 **口述**：生产者把事件发到队列解耦并削峰，多个消费者实例按分区/竞争消费；同一分区内有序，跨分区不保证全局顺序。业务事务与事件用 outbox 保证不丢，消费者用唯一事件 ID 幂等，业务提交后再 ack；失败重试 + DLQ 并监控积压。语义是至少一次，不假设 broker 只投一次。
-
-#### D3 Breadth 主题答案：S4 消息 + S5 一致性 + S-V4
-
-##### 1.5  S4  Async & messaging（异步与消息队列）
-
-用消息队列解耦、削峰，并处理重复、顺序和积压。
-
-**开场问法（English）**
-
-> “We're moving policy issuance to an asynchronous flow with a queue. How do you handle duplicate messages, ordering and a backlog?”
 
 **3 分钟答法（中文）**
 
@@ -1945,7 +1945,17 @@ System.out.println(result);
 
 > 先只按上面的时间和题面独立作答；完成后读这里。答案与代码都属于今天，不需要翻其他章节。
 
-#### 本日白板图 B4  主从复制（读写分离）
+#### D5 Breadth 主题答案：S6 扩展分片 + S7 限流 + S-V6
+
+##### 1.7  S6  Scaling & sharding（扩容与分片）
+
+数据/流量涨 10 倍时，怎么扩。
+
+**开场问法（English）**
+
+> “Traffic grows tenfold. Where's your bottleneck, and what do you scale first?”
+
+##### 本日白板图 B4  主从复制（读写分离）
 
 ```mermaid
 flowchart LR
@@ -1958,30 +1968,6 @@ flowchart LR
 ```
 
 **口述**：写和必须读到最新数据的请求走主库，普通读分到只读副本；主库异步复制到副本会有延迟，对“读到自己刚写”按用户路由主库或按版本等待。副本故障摘除降级，主库故障需要选主与切换并接受一定 RPO；副本扩读不扩写。
-
-#### 本日白板图 B5  分布式限流
-
-```mermaid
-flowchart LR
-    C1["Client"] --> G1["Gateway 1"]
-    C2["Client"] --> G2["Gateway 2"]
-    G1 -->|"atomic Lua"| R[("Shared Redis quota")]
-    G2 -->|"atomic Lua"| R
-    R -->|"allow / deny"| G1
-    R -->|"allow / deny"| G2
-```
-
-**口述**：多个网关不能各放本地桶，否则总额度被实例数放大。按用户+接口+窗口把令牌桶/滑窗状态放 Redis，Lua 脚本原子完成补充、扣减、过期，用服务端时间避免时钟漂移。拒绝返回 429 + Retry-After；Redis 故障时按业务选 fail-open 保守放行或 fail-closed 保护，并监控误限。
-
-#### D5 Breadth 主题答案：S6 扩展分片 + S7 限流 + S-V6
-
-##### 1.7  S6  Scaling & sharding（扩容与分片）
-
-数据/流量涨 10 倍时，怎么扩。
-
-**开场问法（English）**
-
-> “Traffic grows tenfold. Where's your bottleneck, and what do you scale first?”
 
 **3 分钟答法（中文）**
 
@@ -2028,6 +2014,20 @@ flowchart LR
 **开场问法（English）**
 
 > “Partners are hammering the API. How would you rate-limit them per tenant, and what do you return when they're over the limit?”
+
+##### 本日白板图 B5  分布式限流
+
+```mermaid
+flowchart LR
+    C1["Client"] --> G1["Gateway 1"]
+    C2["Client"] --> G2["Gateway 2"]
+    G1 -->|"atomic Lua"| R[("Shared Redis quota")]
+    G2 -->|"atomic Lua"| R
+    R -->|"allow / deny"| G1
+    R -->|"allow / deny"| G2
+```
+
+**口述**：多个网关不能各放本地桶，否则总额度被实例数放大。按用户+接口+窗口把令牌桶/滑窗状态放 Redis，Lua 脚本原子完成补充、扣减、过期，用服务端时间避免时钟漂移。拒绝返回 429 + Retry-After；Redis 故障时按业务选 fail-open 保守放行或 fail-closed 保护，并监控误限。
 
 **3 分钟答法（中文）**
 
@@ -2910,7 +2910,17 @@ class V1AcceptanceTest {
 > **EN**: After fixing R2, I first pin the rule in tests: only completed transactions count. Customer A has completed amounts 10 and 20 plus a failed 91, so the average is 15.00, not 40.33; customer B with only failed rows must get zero, not a global average. I query by customer and `COMPLETED`, derive both numerator and count from that list, return zero for an empty result and keep two-decimal HALF_UP rounding. `list()` is unchanged. The business must confirm the status rule, and a customer/status composite index can support it.
 
 
-#### 本日白板图 B2  缓存（cache-aside）
+#### D6 Breadth 主题答案：S3 Caching + S-V3
+
+##### 1.4  S3  Caching（缓存）
+
+用缓存降低读延迟，同时讲清一致性与失效。
+
+**开场问法（English）**
+
+> “Product configuration is read a hundred times more than it's written. How would you add a cache, and how do you keep it from serving stale data?”
+
+##### 本日白板图 B2  缓存（cache-aside）
 
 ```mermaid
 flowchart LR
@@ -2925,16 +2935,6 @@ flowchart LR
 ```
 
 **口述**：读先查缓存，命中返回；未命中读数据库再回填，Key 加 TTL。写先提交数据库再删缓存，删失败重试并用 TTL 限制陈旧；热点 key 防击穿，更新后用版本或延迟双删缓解旧读回填。取舍是延迟与数据库负载改善，但引入最终一致窗口。
-
-#### D6 Breadth 主题答案：S3 Caching + S-V3
-
-##### 1.4  S3  Caching（缓存）
-
-用缓存降低读延迟，同时讲清一致性与失效。
-
-**开场问法（English）**
-
-> “Product configuration is read a hundred times more than it's written. How would you add a cache, and how do you keep it from serving stale data?”
 
 **3 分钟答法（中文）**
 
