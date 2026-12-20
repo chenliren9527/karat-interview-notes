@@ -14,6 +14,7 @@
 - 全部项目目录与链接见 [problems/README.md](problems/README.md)。
 - 每天先回忆昨日错题，限时编码并出声；结束后写 3 行错题卡，次日先提取。
 - Breadth 与语言题先计时口述再看答案；最后一天只复现高频题，不新学。
+- **图的使用边界**：B1–B6 是系统设计口述用白板图；D1-A/D1-B 是编程题学习用解题流程图，**不要求考试时必须画**。
 - **附录 D 是选做补充**：来自通用 Karat 社区面经的 DSA/架构审查加练，不属于已确认的 GCB5 主线；只有主线完成、精力富余，或邀约明确提到相关形式时才看，不替代 20+30 主线。
 
 
@@ -68,7 +69,9 @@
 
 **Scenario (English)**: The media-processing service starts a `new Thread` for every upload task to perform CPU-intensive transcoding, with no upper bound. After a task times out, the client retries immediately. What happens as traffic grows, and how would you redesign the service?
 
-##### 本日白板图 D1-A 转码：有界队列 + 工作池（REV-1）
+以下流程图仅用于复习时串起 REV-1 的因果，不是考试必画内容。
+
+##### 本日解题流程图（学习用，不要求考试必画）D1-A 转码：有界队列 + 工作池（REV-1）
 
 ```mermaid
 flowchart LR
@@ -182,7 +185,9 @@ public Refund refund(String refundId, String paymentId, long amountCents) {
 
 把上面的实现思路串成一张决策图（先看流程，再读参考代码）：
 
-##### 本日白板图 D1-B 部分退款：幂等与额度检查（F1）
+这张图仅作 F1 复习/口述辅助，不是考试要求提交的白板内容；可以不画，直接按步骤写代码。
+
+##### 本日解题流程图（学习用，不要求考试必画）D1-B 部分退款：幂等与额度检查（F1）
 
 ```mermaid
 flowchart TD
