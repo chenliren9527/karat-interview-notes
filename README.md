@@ -73,12 +73,12 @@
 ```mermaid
 flowchart LR
     U["Upload job"] --> API["API accepts job"]
-    API --> Q["Bounded queue / backpressure"]
+    API --> Q["Bounded queue with backpressure"]
     Q --> W["Fixed worker pool sized to cores"]
     W --> T["CPU-bound transcoding"]
     T --> O["Object storage / CDN"]
-    T --> DB[("Job state + idempotency key")]
-    Q -.->|"queue full"| R["429 / busy + Retry-After"]
+    T --> DB[("Job state and idempotency key")]
+    Q -.->|"queue full"| R["429 busy or Retry-After"]
 ```
 
 **口述**：请求线程只做接收和入队，CPU 密集转码由有界线程池或进程池执行；队列满时拒绝或背压，客户端按退避+jitter 重试。同一视频版本用幂等键避免重复任务；转码失败进重试/死信。取舍是异步完成和额外任务状态，换来线程数、内存和 CPU 竞争可控。
@@ -162,24 +162,6 @@ flowchart LR
 - **怎么练**：先跑 `mvn test` 确认基线全绿，读 README 的验收规则，先补会失败的新功能测试，再用最小改动实现，最后跑全量并口述幂等、边界和兼容性取舍。
 - **建议时限**：30 分钟；若只练设计，可用 5 分钟先说出数据模型、幂等键作用域和异常策略，再动手。
 
-##### 本日白板图 D1-B 部分退款：幂等与额度检查（F1）
-
-```mermaid
-flowchart TD
-    R["refund(refundId, paymentId, amount)"] --> V["Validate blank IDs / amount > 0"]
-    V --> K{"refundId already accepted?"}
-    K -->|"same payment + amount"| O["Return original Refund"]
-    K -->|"different payload"| C["IllegalStateException / conflict"]
-    K -->|"no"| P{"payment exists?"}
-    P -->|"no"| N["NoSuchElementException"]
-    P -->|"yes"| L{"amount <= remaining?"}
-    L -->|"no"| I["IllegalArgumentException; no state change"]
-    L -->|"yes"| W["Append Refund once; no ID reserved on failure"]
-    W --> S["refundsFor ordered immutable; net decreases once"]
-```
-
-**口述**：先做基本格式校验，再按全局 refundId 查重；同支付同金额直接返回原退款（即使已退完也幂等），不同支付或金额冲突。只有新请求才检查支付存在和剩余可退额度，超额不改状态、不占 ID。成功后只追加一次退款；失败保持幂等、边界和原子性。
-
 **现有代码（节选）**
 
 `PaymentLedger` 已有 `payments` / `refunds` 两个 `LinkedHashMap`，以及 `record`、`getPayment`、`refundsFor`、`refundedCentsFor`、`capturedCentsFor`、`netCapturedCentsFor`。起始代码只缺写路径：
@@ -197,6 +179,26 @@ public Refund refund(String refundId, String paymentId, long amountCents) {
 3. **新退款校验支付存在**：用已有 `getPayment(paymentId)`，不存在抛 `NoSuchElementException`。
 4. **禁止超额**：剩余可退额度 = `payment.capturedCents() - refundedCentsFor(paymentId)`。新金额大于余额时抛 `IllegalArgumentException`，不写入 `refunds`，也不占用该 `refundId`。
 5. **成功后只写一次**：把 `new Refund(refundId, paymentId, amountCents)` 放进已有 `refunds` Map。查询和净额方法会自动反映这笔退款，不需要改旧方法和旧测试。
+
+把上面的实现思路串成一张决策图（先看流程，再读参考代码）：
+
+##### 本日白板图 D1-B 部分退款：幂等与额度检查（F1）
+
+```mermaid
+flowchart TD
+    A["refund request"] --> B["Validate blank IDs and positive amount"]
+    B --> C{"refundId already accepted"}
+    C -->|"same payment and amount"| D["Return original Refund"]
+    C -->|"different payment or amount"| E["Throw IllegalStateException"]
+    C -->|"new refund id"| F{"payment exists"}
+    F -->|"no"| G["Throw NoSuchElementException"]
+    F -->|"yes"| H{"amount within remaining"}
+    H -->|"no"| I["Throw IllegalArgumentException without state change"]
+    H -->|"yes"| J["Append Refund once"]
+    J --> K["refundsFor ordered immutable and net decreases once"]
+```
+
+**说明**：这张图就是 F1 的执行顺序——基本校验 → 幂等查重（同 payload 返原结果、异 payload 冲突）→ 仅新请求检查支付与剩余额度 → 成功后追加一次；失败不改状态、不占 ID。如果严格按接口做“同支付同金额”比较，则不同 `paymentId` 或不同金额都走冲突分支。
 
 **参考实现（替换起始 stub 及其上方已不适用的 `UnsupportedOperationException` 注释；其余代码保持不变）**
 
@@ -734,12 +736,12 @@ try (Res r = new Res()) {
 
 ```mermaid
 flowchart TD
-    C["Request/retry: same tenant + same idempotency key"] --> A["Payment API"]
-    A --> E{"Key already stored for tenant?"}
+    C["Request or retry with same tenant and idempotency key"] --> A["Payment API"]
+    A --> E{"Key already stored for tenant"}
     E -->|"yes, same fingerprint"| OK["Return original result"]
     E -->|"yes, different fingerprint"| CF["409 Conflict"]
     E -->|"no"| T["Transaction: insert payment row carrying idempotency key"]
-    T --> U[("Unique (tenant_id, key)")]
+    T --> U[("Unique tenant and idempotency key")]
     U -->|"insert wins"| OK
     U -->|"duplicate-key loser"| Q["Re-read stored winner, compare fingerprint"]
     Q -->|"same"| OK
@@ -1959,12 +1961,12 @@ System.out.println(result);
 
 ```mermaid
 flowchart LR
-    A["Application"] -->|"writes + strong reads"| P[("Primary DB")]
+    A["Application"] -->|"writes and strong reads"| P[("Primary DB")]
     A -->|"eventual reads"| R["Read router / LB"]
     R --> R1[("Replica 1")]
     R --> R2[("Replica 2")]
-    P -.->|"async replication (lag)"| R1
-    P -.->|"async replication (lag)"| R2
+    P -.->|"async replication with lag"| R1
+    P -.->|"async replication with lag"| R2
 ```
 
 **口述**：写和必须读到最新数据的请求走主库，普通读分到只读副本；主库异步复制到副本会有延迟，对“读到自己刚写”按用户路由主库或按版本等待。副本故障摘除降级，主库故障需要选主与切换并接受一定 RPO；副本扩读不扩写。
@@ -2930,8 +2932,8 @@ flowchart LR
     K -->|"2b miss"| D[("Database")]
     D -->|"3 fill"| K
     D -->|"return result"| A
-    A -.->|"write: commit DB first"| D
-    A -.->|"invalidate / retry + TTL"| K
+    A -.->|"write commit DB first"| D
+    A -.->|"invalidate or retry with TTL"| K
 ```
 
 **口述**：读先查缓存，命中返回；未命中读数据库再回填，Key 加 TTL。写先提交数据库再删缓存，删失败重试并用 TTL 限制陈旧；热点 key 防击穿，更新后用版本或延迟双删缓解旧读回填。取舍是延迟与数据库负载改善，但引入最终一致窗口。
@@ -4817,8 +4819,8 @@ flowchart LR
     K -->|"2b miss"| D[("Database")]
     D -->|"3 fill"| K
     D -->|"return result"| A
-    A -.->|"write: commit DB first"| D
-    A -.->|"invalidate / retry + TTL"| K
+    A -.->|"write commit DB first"| D
+    A -.->|"invalidate or retry with TTL"| K
 ```
 
 **口述**：读先查缓存，命中返回；未命中读数据库再回填，Key 加 TTL。写先提交数据库再删缓存，删失败重试并用 TTL 限制陈旧；热点 key 防击穿，更新后用版本或延迟双删缓解旧读回填。取舍是延迟与数据库负载改善，但引入最终一致窗口。
@@ -4840,12 +4842,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    A["Application"] -->|"writes + strong reads"| P[("Primary DB")]
+    A["Application"] -->|"writes and strong reads"| P[("Primary DB")]
     A -->|"eventual reads"| R["Read router / LB"]
     R --> R1[("Replica 1")]
     R --> R2[("Replica 2")]
-    P -.->|"async replication (lag)"| R1
-    P -.->|"async replication (lag)"| R2
+    P -.->|"async replication with lag"| R1
+    P -.->|"async replication with lag"| R2
 ```
 
 **口述**：写和必须读到最新数据的请求走主库，普通读分到只读副本；主库异步复制到副本会有延迟，对“读到自己刚写”按用户路由主库或按版本等待。副本故障摘除降级，主库故障需要选主与切换并接受一定 RPO；副本扩读不扩写。
@@ -4868,12 +4870,12 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    C["Request/retry: same tenant + same idempotency key"] --> A["Payment API"]
-    A --> E{"Key already stored for tenant?"}
+    C["Request or retry with same tenant and idempotency key"] --> A["Payment API"]
+    A --> E{"Key already stored for tenant"}
     E -->|"yes, same fingerprint"| OK["Return original result"]
     E -->|"yes, different fingerprint"| CF["409 Conflict"]
     E -->|"no"| T["Transaction: insert payment row carrying idempotency key"]
-    T --> U[("Unique (tenant_id, key)")]
+    T --> U[("Unique tenant and idempotency key")]
     U -->|"insert wins"| OK
     U -->|"duplicate-key loser"| Q["Re-read stored winner, compare fingerprint"]
     Q -->|"same"| OK
