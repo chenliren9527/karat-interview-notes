@@ -4,7 +4,7 @@
 >
 > **形式**：20 min System Design – Breadth（40%）+ 30 min Real-World Backend Coding（60%）
 >
-> **预计考试**：2026-12-28 / 29 · v3.16（12-20 深夜再排：12-21 起执行） · 非官方个人备考资料，题面/范围/流程以正式邀约和考官为准。
+> **考试时间**：2026-12-29 周二 14:00（以正式邀约为准） · v3.17（12-20 深夜排期：12-21 起执行） · 非官方个人备考资料，题面/范围/流程以正式邀约和考官为准。
 
 ## 怎么用
 
@@ -16,6 +16,23 @@
 - Breadth 与语言题先计时口述再看答案；最后一天只复现高频题，不新学。
 - **附录 D 是选做补充**：来自通用 Karat 社区面经的 DSA/架构审查加练，不属于已确认的 GCB5 主线；只有主线完成、精力富余，或邀约明确提到相关形式时才看，不替代 20+30 主线。
 
+
+## 记忆回路：每日开始 3 分钟 + 结束 5 分钟
+
+> 用间隔提取强化记忆：先合上材料回忆，再看锚点，只补遗漏关键词。不重读长答案，也不把复习堆到 D8。下面给出可执行的固定时段；最多 3 个重点，卡住 10 秒就看本行锚点，锚点不够再看自己前几天的错题卡。
+
+| 日期 | 开始 3 分钟（闭卷回抽，带锚点） | 结束 5 分钟（闭卷复述） |
+|---|---|---|
+| D1 · 12-21 | **21:00 直接开始**；D0 已取消，无旧题可抽 | **22:40–22:45**：F1 校验→按 refundId 查重→剩余额度→追加一次；同 payload 返原结果，异 payload 冲突 |
+| D2 · 12-22 | **20:57–21:00**：D1 ① F1 同 payload 返原/异 payload 冲突→余量不足不改状态；② REV-1 无界线程→有界池+有界队列+背压+幂等；③ EST-1 ≈0.52 TB/天、≈454 TB/年、≈37 TB/30 天 | **22:25–22:30**：这 5 分钟只选 2 项：S2 等值列→范围列（如有）→排序列→覆盖/回表；R1 同 key 同指纹返原、异指纹 409、唯一约束+撞键回查 |
+| D3 · 12-23 | **20:57–21:00**：D2 ① S2 等值列→范围列→排序列→覆盖/回表；② R1 同 key 同指纹返原、异指纹 409、唯一约束+撞键回查 | **22:25–22:30**：S4 至少一次+消费幂等+DLQ；S5 本地事务/outbox/saga；R5 同一 employeeId 并发 enter 只允许一个 true，exit 同样原子 |
+| D4 · 12-24 | **20:57–21:00**：D3 ① S4 至少一次+消费幂等+DLQ；② S5 outbox/saga；③ R5 同一 employeeId 并发 enter 只允许一个 true | **22:25–22:30**：AccountLedger 基本校验→幂等查重→账户/余额校验→原子追加；Q1–Q6 只选最没把握的 1 题说关键词 |
+| D5 · 12-25 | **20:57–21:00**：D4 AccountLedger 校验顺序（基本校验→幂等→余额→追加）；再抽 D1 的 F1 同 payload 返原、异 payload 冲突（D+4） | **22:25–22:30**：S6 先无状态扩展/读副本再分片、S7 令牌桶/滑窗+429 Retry-After；F2 active/忽略大小写/包含式边界/limit+1 游标 |
+| D6 · 12-26 | **08:57–09:00**：D5 ① S6 先扩展/副本再分片；② S7 令牌桶/滑窗+429；再抽 D2 R1 唯一约束+撞键回查（D+4） | **22:25–22:30**：EST-2 8,300/s vs 69/s；REV-2 大小粗筛+哈希+不可变 blob/引用计数；R7 只重试 TransientException，Business 原样直抛 |
+| D7 · 12-27 | **08:57–09:00**：D6 ① R2/V1 只算该客户，V1 只算 COMPLETED、无成功交易返 0；② R7 只重试 TransientException；再抽 D3 R5 同一 employeeId 并发 enter 只允许一个 true（D+4） | **20:15–20:20**：S11 QPS/存储/带宽三公式；S12 expand-contract；两套模拟任选 1 个最没把握的错点 |
+| D8 · 12-28 | **不另加 3 分钟**：21:00–21:20 的高频六连抽就是最终提取，已含 D1 的 REV-1/REV-3/EST-1 和 D6 的 EST-2/REV-2/OPS-1；按 D8 表执行，不翻答案直到口述完 | **不另加 5 分钟**：21:30–22:10 的错题卡、自我介绍/清单已含收尾；**22:10 硬停** |
+
+**规则**：① D2–D5 的 3 分钟在 20:57–21:00；D6/D7 在 08:57–09:00；D1 21:00 直接开始（无旧题），D8 不另加。结束 5 分钟：D1 22:40–22:45、D2–D6 22:25–22:30、D7 20:15–20:20；D8 已含在 21:30–22:10 内。② 每次只抽表内最多 3 项，其他未列内容由自己错题卡决定，不额外加时。③ 已确认 **12-29 周二 14:00 考试**：D8 晚 22:10 硬停；考试当天早上不做新题，只按“12-29 考试日流程”轻量温习与检查设备。④ 卡住 10 秒才看本行锚点；六连抽时则先跳过，六题说完再看本日全文。
 
 ---
 
@@ -620,7 +637,7 @@ try (Res r = new Res()) {
 | 22:10–22:25 | **C · Quickfire** `Q11/Q12` + `P8`；写错题卡 | 区分 ArrayList/LinkedList 与 ArrayDeque；说 HashMap 哈希桶、equals/hashCode、扩容和并发不安全；P8 输出 `2 null 0` 并解释 merge/getOrDefault |
 | 22:25 后 | 收尾休息 | 23:00 前睡 |
 
-**晨间可选 3 分钟**：回忆昨天 D1 的 F1（同 ID 同 payload 原退款、异 payload 冲突、超额不改状态）和 REV-1/EST-1 各一个关键词；不补新题。
+**开始回抽**：按开头“记忆回路” D2 行的 20:57–21:00 执行；不再另设“晨间可选”清单。
 
 **本日实际题目（已直接拆到本段；完整题面/答案在 README 对应标题）**：
 - **语言口述 **：Q11 `ArrayList` 和 `LinkedList` 怎么选？常见集合如何取舍；Q12 `HashMap` 的基本结构和工作原理？它线程安全吗。
@@ -649,11 +666,11 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    C["Retry: same key + same request"] --> A["Payment API"]
+    C["Request/retry: same tenant + same idempotency key"] --> A["Payment API"]
     A --> E{"Key already stored for tenant?"}
     E -->|"yes, same fingerprint"| OK["Return original result"]
     E -->|"yes, different fingerprint"| CF["409 Conflict"]
-    E -->|"no"| T["Transaction: insert payment + idempotency record"]
+    E -->|"no"| T["Transaction: insert payment row carrying idempotency key"]
     T --> U[("Unique (tenant_id, key)")]
     U -->|"insert wins"| OK
     U -->|"duplicate-key loser"| Q["Re-read stored winner, compare fingerprint"]
@@ -661,7 +678,7 @@ flowchart TD
     Q -->|"different"| CF
 ```
 
-**口述**：客户端重试携带同一幂等键。服务端按租户+key 查已存记录，请求指纹相同返回原结果，指纹不同（金额或 orderId 等）返回 409；未命中时业务写入与幂等记录同事务，用唯一约束处理并发。撞键输家回查赢家，不要在 rollback-only 外层事务里继续；记录保留到重试窗口结束。取舍是存储/查询开销换重试安全。
+**口述**：客户端重试携带同一幂等键。服务端按租户+key 查已存记录，请求指纹相同返回原结果，指纹不同（金额或 orderId 等）返回 409；未命中时插入 payment 行（该行同时保存幂等键；本题复用 payment 表，独立幂等表/TTL 是通用扩展），用唯一约束处理并发。撞键输家回查赢家，不要在 rollback-only 外层事务里继续；记录保留到重试窗口结束。取舍是存储/查询开销换重试安全。
 
 #### D2 Breadth 主题答案：S2 索引 + S-V2
 
@@ -1037,7 +1054,9 @@ System.out.println(counts.get("a") + " " + counts.get("c") + " " + counts.getOrD
 | 22:10–22:25 | **C：Quickfire** `Q13–Q16` + `P11`；写错题卡 | 说出 HashSet/LinkedHashSet/TreeSet 顺序与复杂度；fail-fast 用迭代器/removeIf；P11 能解释移除后下一轮 `ConcurrentModificationException` 与为何“删最后一个可能不抛” |
 | 22:25 后 | 收尾休息 | 不补新题 |
 
-**穿插点**：今天 R5 的并发、S4 的消息重试和 D2 R1 幂等都围绕“同一操作重复发生”。睡前用 1 分钟回答：幂等键、唯一约束、锁分别防什么？
+**R5 前置 3 分钟**：并发只针对同一 employeeId；锁或原子 `putIfAbsent/remove` 保护“检查→写入”整个状态转换；不同员工互不阻塞。Q22/Q24 在后续 D5/D6 再展开，今天先建立这个最小模型。
+
+**穿插点**：今天 R5 的并发、S4 的消息重试和 D2 R1 幂等都围绕“同一操作重复发生”。幂等键、唯一约束、锁分别防什么——并入开头“记忆回路” D3 结束 5 分钟，不再另加时。
 
 **本日实际题目（已直接拆到本段；完整题面/答案在 README 对应标题）**：
 - **语言口述 **：Q13 `HashSet`、`LinkedHashSet`、`TreeSet` 有什么区别；Q15 什么是类型擦除？泛型有哪些限制；Q16 泛型通配符 PECS 是什么？泛型数组和数组协变有何区别；Q14 什么是 fail-fast？增强 for 中删除元素为什么会 `ConcurrentModificationException`。
@@ -1365,14 +1384,14 @@ System.out.println(values);
 
 ## D4 · 12-24 周四（上班 · 补课：Account Ledger + Quickfire A）
 
-**目标**：把错过的 T1 纯 Java 渐进题与语言对象基础补回来；原恢复日 S8/S-V7、Q17–Q19 本轮不排，主线下一天直接进入 D5。
+**目标**：把错过的 T1 纯 Java 渐进题与语言对象基础补回来；先做 Quickfire A（含 BigDecimal 要点），再做 AccountLedger。原恢复日 S8/S-V7、Q17–Q19 本轮不排，主线下一天直接进入 D5。
 
 | 时间 | 分段题目 | 完成标准 |
 |---|---|---|
-| 21:00–21:40 | **A · D1 Account Ledger（T1，补课）**：[d1-account-ledger](problems/d1-account-ledger/README.md)，40 min | 基线 6 条绿；取款边界 `>` 修复、本账户 DEPOSIT 均值、幂等/原子/不超扣 transfer 三阶段（答案见本日 D4 下方） |
-| 21:40–21:50 | 休息 | 离开屏幕 |
-| 21:50–22:25 | **B · Quickfire A（T1 语言，补课）**：`Q1–Q6` + `P1/P2/P5` | 对象相等/hashCode/String 常量池/final/finally/值传递/不可变；P1、P2、P5 先写输出再对解析（答案见本日 D4 下方） |
-| 22:25 后 | 休息 | 写错题卡；若有余力只回顾 S8 一题，不强制 |
+| 21:00–21:35 | **A · Quickfire A（T1 语言，补课）**：`Q1–Q6` + `P1/P2/P5` | 对象相等/hashCode/String 常量池/final/finally/值传递/不可变；P1、P2、P5 先写输出再对解析（答案见本日 D4 下方）。先看 BigDecimal scale/compareTo 再进入代码 |
+| 21:35–21:45 | 休息 | 离开屏幕 |
+| 21:45–22:25 | **B · D1 Account Ledger（T1，补课）**：[d1-account-ledger](problems/d1-account-ledger/README.md)，40 min | 基线 6 条绿；取款边界 `>` 修复、本账户 DEPOSIT 均值、幂等/原子/不超扣 transfer 三阶段；Starter 已有 record/Stream，可先读懂或改用循环，不因语法卡住（答案见本日 D4 下方） |
+| 22:25 后 | 休息 | 写错题卡；S8 是本轮未排选读，不在今天预习、不额外加时 |
 
 **本日实际题目（完整题面/答案就在本日下方）**：
 - D1 Account Ledger 三阶段：取款边界、只统计本账户 DEPOSIT 的均值、幂等/原子 transfer。
@@ -1381,6 +1400,123 @@ System.out.println(values);
 ### D4 · 本日题目完整答案、要写代码与口述
 
 > 先只按上面的时间和题面独立作答；完成后读这里。答案与代码都属于今天，不需要翻其他章节。
+
+#### D4 语言题答案：Quickfire A
+
+**Q1 `==` 和 `equals` 有什么区别？**
+
+**English:** What is the difference between `==` and `equals`?
+
+**口述要点**：`==` 对基本类型比较值，对引用比较是否指向同一个对象；`equals` 是方法，默认 `Object.equals` 也是引用比较，类可以按业务状态重写。`String`、包装类型和 `record` 重写了值语义。比较业务值时用 `equals`，需要“是否为同一实例”才用 `==`；判空用 `Objects.equals(a, b)` 或先查 null。
+
+**陷阱**：`new String("a") == "a"` 为 false；包装类型 `==` 在缓存范围外为 false；枚举本应用 `==`；重写 `equals` 必须同时重写 `hashCode`。
+
+**English cue:** `==` compares primitive values or reference identity; `equals` compares logical equality and should be used for value objects.
+
+**Q2 `equals` / `hashCode` 的契约是什么？为什么可变 key 危险？**
+
+**English:** What is the `equals`/`hashCode` contract, and why are mutable keys dangerous?
+
+**口述要点**：`equals` 要满足自反、对称、传递、一致；对任何非 null 的 x，`x.equals(null)` 必须返回 false；若 `a.equals(b)` 为 true，则 `a.hashCode() == b.hashCode()`；哈希相同不要求相等，碰撞由 `equals` 区分。`HashMap`/`HashSet` 先用哈希定位桶，再用 `equals` 找 key。如果 key 入桶后修改了参与 `equals`/`hashCode` 的字段，哈希或比较结果变化，就可能查不到、删不掉或出现重复。
+
+**陷阱**：只重写 `equals` 不重写 `hashCode`，相等对象可能进不同桶；用可变 `List` 或可变业务对象做 key；`equals` 参数类型错写成自定义类导致重载而非重写，应加 `@Override`。`record` 会按全部组件生成两者，是好的值对象起点。
+
+**English cue:** Equal objects must have equal hash codes, and hash-map keys must stay stable while they are in the map.
+
+**Q3 为什么 String 不可变？字符串常量池是什么？**
+
+**English:** Why is `String` immutable, and what is the string constant pool?
+
+**口述要点**：`String` 是 final 类，内部存储不对外暴露修改途径；`substring`、`concat`、`replace`、`trim` 等返回新对象。不可变带来可安全共享、可作为 HashMap key、多线程无需同步、可缓存哈希和常量池复用。字面量 `"java"` 在常量池复用，编译期常量拼接会被折叠；`new String(...)` 创建新的堆对象，运行时拼接也产生新字符串，内容相等但 `==` 未必相同。
+
+**陷阱**：`==` 比较 String 看的是引用，内容比较用 `equals`；循环里 `s += x` 会反复创建对象，用 `StringBuilder`；不可变不代表无内存开销。`final` 引用仍可指向可变对象。
+
+**English cue:** Strings are immutable and literals are interned, so compare their contents with `equals`, not `==`.
+
+**Q4 `final`、`finally`、`finalize` 分别是什么？**
+
+**English:** What are `final`, `finally`, and `finalize`?
+
+**口述要点**：`final` 是修饰符：变量不可再次赋值、方法不可重写、类不可继承；`final` 引用只固定指向谁，不代表对象内部不可变。`finally` 是异常处理块，用于清理，通常总会执行；但 `try-with-resources` 更安全地管理可关闭资源。`finalize` 是旧的 GC 回收前钩子，已废弃、不保证及时或一定执行，不应依赖。`finally` 中写 `return`/`throw` 会覆盖原返回值或吞掉原异常，应避免。
+
+**English cue:** `final` restricts reassignment, overriding or inheritance; `finally` is for cleanup; `finalize` is deprecated and must not be relied on.
+
+**Q5 Java 是值传递还是引用传递？**
+
+**English:** Does Java pass arguments by value or by reference?
+
+**口述要点**：Java 永远是值传递。基本类型传值副本；对象参数传的是引用副本。方法内给参数重新赋值只改变局部副本，不影响调用者变量指向；但通过这个引用修改对象状态，调用者能看到，因为两边指向同一对象。`String`、包装类型不可变，所以看起来像“不改原值”。
+
+**陷阱**：想用方法交换两个对象引用，Java 做不到通过简单 `swap(a,b)` 实现；需要交换容器内容、返回封装结果或数组。说“对象是引用传递”不准确，正确表述是“引用按值传递”。
+
+**English cue:** Java is always pass-by-value; for objects, the copied value is the reference, so mutating the object is visible but reassigning the parameter is not.
+
+**Q6 如何设计不可变对象？`List.copyOf`、`unmodifiableList` 与 `Stream.toList()` 有何区别？**
+
+**English:** How do you design an immutable object, and how do `List.copyOf`, `unmodifiableList`, and `Stream.toList()` differ?
+
+**口述要点**：类设为 final 或限制继承，字段 private final，不提供修改器，构造时完成防御性拷贝，getter 不泄漏内部可变集合/数组，必要时返回副本。`Collections.unmodifiableList(list)` 是不可修改的**视图**，原 list 变化会反映出来；`List.copyOf(list)` 拍不可变快照，不随后续改动变化，且拒绝 null 元素；Java 16+ `stream.toList()` 返回不可修改列表，但允许 null 元素。不可变对象天然线程安全、适合做 key 和共享，代价是每次修改要新建。
+
+**陷阱**：`final` 只保证引用不变；`record` 只做浅层不可变，若组件是可变的 `List`/数组仍可能被改，应在紧凑构造器拷贝；`Arrays.asList` 大小固定但元素可 set；`List.of` 不可变且拒绝 null。
+
+**English cue:** Immutability requires final references plus defensive copies; an unmodifiable view is not the same as an immutable snapshot.
+
+---
+
+###### D4 输出预测：P1 / P2 / P5
+
+**P1 包装类型缓存**
+
+**English:** Primitive wrapper caching
+
+```java
+Integer a = 127, b = 127;
+Integer c = 128, d = 128;
+System.out.println((a == b) + " " + (c == d) + " " + (c.intValue() == d.intValue()));
+```
+
+<details>
+<summary>答案与原因</summary>
+
+`true false true`。自动装箱对 `byte` 范围的整数使用缓存 `-128..127`，所以 `a == b` 为同一缓存对象；128 超出范围通常各建一个对象，引用不等；拆箱后比较基本值相等。
+</details>
+
+**P2 字符串引用**
+
+**English:** String references
+
+```java
+String a = "java";
+String b = "ja" + "va";
+String c = new String("java");
+String d = "ja";
+d = d + "va";
+System.out.println((a == b) + " " + (a == c) + " " + (a == d) + " " + a.equals(d));
+```
+
+<details>
+<summary>答案与原因</summary>
+
+`true false false true`。`a` 与编译期常量折叠的 `b` 指向常量池同一对象；`new String` 和运行时拼接的 `d` 不是那个对象；`equals` 比内容所以最后为真。
+</details>
+
+**P5 BigDecimal 的 equals 与 compareTo**
+
+**English:** BigDecimal `equals` vs. `compareTo`
+
+```java
+BigDecimal a = new BigDecimal("1.0");
+BigDecimal b = new BigDecimal("1.00");
+System.out.println(a.equals(b));
+System.out.println(a.compareTo(b));
+```
+
+<details>
+<summary>答案与原因</summary>
+
+`false` 和 `0`。`BigDecimal.equals` 同时比较数值和 scale，`1.0` 与 `1.00` 数值同但 scale 不同；`compareTo` 只比数值。因此测试金额时想忽略 scale 用 `compareTo`/AssertJ `isEqualByComparingTo`，但 D1 的返回接口故意约定 scale 为 2，就应同时验证规范格式。
+</details>
+
 
 #### D4 编码答案：D1 Account Ledger 完整复盘与参考源码
 
@@ -1670,123 +1806,6 @@ public final class AccountLedger {
 ```
 
 
-#### D4 语言题答案：Quickfire A
-
-**Q1 `==` 和 `equals` 有什么区别？**
-
-**English:** What is the difference between `==` and `equals`?
-
-**口述要点**：`==` 对基本类型比较值，对引用比较是否指向同一个对象；`equals` 是方法，默认 `Object.equals` 也是引用比较，类可以按业务状态重写。`String`、包装类型和 `record` 重写了值语义。比较业务值时用 `equals`，需要“是否为同一实例”才用 `==`；判空用 `Objects.equals(a, b)` 或先查 null。
-
-**陷阱**：`new String("a") == "a"` 为 false；包装类型 `==` 在缓存范围外为 false；枚举本应用 `==`；重写 `equals` 必须同时重写 `hashCode`。
-
-**English cue:** `==` compares primitive values or reference identity; `equals` compares logical equality and should be used for value objects.
-
-**Q2 `equals` / `hashCode` 的契约是什么？为什么可变 key 危险？**
-
-**English:** What is the `equals`/`hashCode` contract, and why are mutable keys dangerous?
-
-**口述要点**：`equals` 要满足自反、对称、传递、一致、非 null 比较返回 false；若 `a.equals(b)` 为 true，则 `a.hashCode() == b.hashCode()`；哈希相同不要求相等，碰撞由 `equals` 区分。`HashMap`/`HashSet` 先用哈希定位桶，再用 `equals` 找 key。如果 key 入桶后修改了参与 `equals`/`hashCode` 的字段，哈希或比较结果变化，就可能查不到、删不掉或出现重复。
-
-**陷阱**：只重写 `equals` 不重写 `hashCode`，相等对象可能进不同桶；用可变 `List` 或可变业务对象做 key；`equals` 参数类型错写成自定义类导致重载而非重写，应加 `@Override`。`record` 会按全部组件生成两者，是好的值对象起点。
-
-**English cue:** Equal objects must have equal hash codes, and hash-map keys must stay stable while they are in the map.
-
-**Q3 为什么 String 不可变？字符串常量池是什么？**
-
-**English:** Why is `String` immutable, and what is the string constant pool?
-
-**口述要点**：`String` 是 final 类，内部存储不对外暴露修改途径；`substring`、`concat`、`replace`、`trim` 等返回新对象。不可变带来可安全共享、可作为 HashMap key、多线程无需同步、可缓存哈希和常量池复用。字面量 `"java"` 在常量池复用，编译期常量拼接会被折叠；`new String(...)` 创建新的堆对象，运行时拼接也产生新字符串，内容相等但 `==` 未必相同。
-
-**陷阱**：`==` 比较 String 看的是引用，内容比较用 `equals`；循环里 `s += x` 会反复创建对象，用 `StringBuilder`；不可变不代表无内存开销。`final` 引用仍可指向可变对象。
-
-**English cue:** Strings are immutable and literals are interned, so compare their contents with `equals`, not `==`.
-
-**Q4 `final`、`finally`、`finalize` 分别是什么？**
-
-**English:** What are `final`, `finally`, and `finalize`?
-
-**口述要点**：`final` 是修饰符：变量不可再次赋值、方法不可重写、类不可继承；`final` 引用只固定指向谁，不代表对象内部不可变。`finally` 是异常处理块，用于清理，通常总会执行；但 `try-with-resources` 更安全地管理可关闭资源。`finalize` 是旧的 GC 回收前钩子，已废弃、不保证及时或一定执行，不应依赖。`finally` 中写 `return`/`throw` 会覆盖原返回值或吞掉原异常，应避免。
-
-**English cue:** `final` restricts reassignment, overriding or inheritance; `finally` is for cleanup; `finalize` is deprecated and must not be relied on.
-
-**Q5 Java 是值传递还是引用传递？**
-
-**English:** Does Java pass arguments by value or by reference?
-
-**口述要点**：Java 永远是值传递。基本类型传值副本；对象参数传的是引用副本。方法内给参数重新赋值只改变局部副本，不影响调用者变量指向；但通过这个引用修改对象状态，调用者能看到，因为两边指向同一对象。`String`、包装类型不可变，所以看起来像“不改原值”。
-
-**陷阱**：想用方法交换两个对象引用，Java 做不到通过简单 `swap(a,b)` 实现；需要交换容器内容、返回封装结果或数组。说“对象是引用传递”不准确，正确表述是“引用按值传递”。
-
-**English cue:** Java is always pass-by-value; for objects, the copied value is the reference, so mutating the object is visible but reassigning the parameter is not.
-
-**Q6 如何设计不可变对象？`List.copyOf`、`unmodifiableList` 与 `Stream.toList()` 有何区别？**
-
-**English:** How do you design an immutable object, and how do `List.copyOf`, `unmodifiableList`, and `Stream.toList()` differ?
-
-**口述要点**：类设为 final 或限制继承，字段 private final，不提供修改器，构造时完成防御性拷贝，getter 不泄漏内部可变集合/数组，必要时返回副本。`Collections.unmodifiableList(list)` 是不可修改的**视图**，原 list 变化会反映出来；`List.copyOf(list)` 拍不可变快照，不随后续改动变化，且拒绝 null 元素；Java 16+ `stream.toList()` 返回不可修改列表，但允许 null 元素。不可变对象天然线程安全、适合做 key 和共享，代价是每次修改要新建。
-
-**陷阱**：`final` 只保证引用不变；`record` 只做浅层不可变，若组件是可变的 `List`/数组仍可能被改，应在紧凑构造器拷贝；`Arrays.asList` 大小固定但元素可 set；`List.of` 不可变且拒绝 null。
-
-**English cue:** Immutability requires final references plus defensive copies; an unmodifiable view is not the same as an immutable snapshot.
-
----
-
-###### D4 输出预测：P1 / P2 / P5
-
-**P1 包装类型缓存**
-
-**English:** Primitive wrapper caching
-
-```java
-Integer a = 127, b = 127;
-Integer c = 128, d = 128;
-System.out.println((a == b) + " " + (c == d) + " " + (c.intValue() == d.intValue()));
-```
-
-<details>
-<summary>答案与原因</summary>
-
-`true false true`。自动装箱对 `byte` 范围的整数使用缓存 `-128..127`，所以 `a == b` 为同一缓存对象；128 超出范围通常各建一个对象，引用不等；拆箱后比较基本值相等。
-</details>
-
-**P2 字符串引用**
-
-**English:** String references
-
-```java
-String a = "java";
-String b = "ja" + "va";
-String c = new String("java");
-String d = "ja";
-d = d + "va";
-System.out.println((a == b) + " " + (a == c) + " " + (a == d) + " " + a.equals(d));
-```
-
-<details>
-<summary>答案与原因</summary>
-
-`true false false true`。`a` 与编译期常量折叠的 `b` 指向常量池同一对象；`new String` 和运行时拼接的 `d` 不是那个对象；`equals` 比内容所以最后为真。
-</details>
-
-**P5 BigDecimal 的 equals 与 compareTo**
-
-**English:** BigDecimal `equals` vs. `compareTo`
-
-```java
-BigDecimal a = new BigDecimal("1.0");
-BigDecimal b = new BigDecimal("1.00");
-System.out.println(a.equals(b));
-System.out.println(a.compareTo(b));
-```
-
-<details>
-<summary>答案与原因</summary>
-
-`false` 和 `0`。`BigDecimal.equals` 同时比较数值和 scale，`1.0` 与 `1.00` 数值同但 scale 不同；`compareTo` 只比数值。因此测试金额时想忽略 scale 用 `compareTo`/AssertJ `isEqualByComparingTo`，但 D1 的返回接口故意约定 scale 为 2，就应同时验证规范格式。
-</details>
-
-
 #### D4 选读（本轮未排）：S8 安全 + S-V7
 
 ##### 1.9  S8  Auth & security（认证与安全）
@@ -1911,7 +1930,7 @@ System.out.println(result);
 |---|---|---|
 | 21:00–21:30 | **B：S6 扩展分片 + S7 限流** | S6：先找瓶颈→无状态水平扩→读副本/缓存→写多才分片→高基数均匀分片键→预分片/一致哈希/双写迁移；S7：令牌桶/滑动窗口/漏桶、Redis+Lua 原子、429+Retry-After、本地+集中两层。每题 3 分钟口述后只补“加分/易错点” |
 | 21:30–21:40 | 休息 | 离开屏幕 |
-| 21:40–22:10 | **A：F2 商品目录过滤 + 键集分页**：[f2-catalog-search](problems/f2-catalog-search/README.md) 限时 30–35 min | 先写/口述验收：active、category 忽略大小写、价格双闭区间、SKU 升序、afterSku 排他、limit 1–100、只有还有下一条才返回 cursor；`CatalogPage` 不可变。若未做完，22:10 后最多补 5 min，不挤睡眠 |
+| 21:40–22:10 | **A：F2 商品目录过滤 + 键集分页**：[f2-catalog-search](problems/f2-catalog-search/README.md) 限时 30 min | 先写/口述验收：active、category 忽略大小写、价格双闭区间、SKU 升序、afterSku 排他、limit 1–100、只有还有下一条才返回 cursor；`CatalogPage` 不可变；22:10 到点即收，不占 Quickfire/记忆回路时间 |
 | 22:10–22:25 | **C：Quickfire** `Q20/Q21` + `Q22`；写错题卡 | Optional：`orElse` 会先求值 vs `orElseGet` 惰性、Optional 用于返回值；Java17 instanceof 模式/switch 表达式/sealed；并发原子性/可见性/有序性、synchronized vs volatile vs Atomic |
 | 22:25 后 | 收尾休息 | 23:00 前睡 |
 
@@ -2013,7 +2032,7 @@ flowchart LR
 **3 分钟答法（中文）**
 
 1. 澄清维度（IP/user/tenant/API）、阈值、突发、是否分布式。
-2. 算法：令牌桶（允许突发）、滑动窗口（精确）、漏桶（平滑）。
+2. 算法：令牌桶（允许突发）、滑动窗口计数（近似；滑动日志精确）、漏桶（平滑）。
 3. 分布式：Redis + Lua 原子；本地 + 集中两级。
 4. 返回 429 + Retry-After；区分限流与熔断。
 5. 监控：拒绝率、热点租户、误伤。
@@ -2032,7 +2051,7 @@ flowchart LR
 
 - **令牌桶和滑动窗口区别？（Token bucket vs sliding window — what is the difference?）**
 
-> **→** 令牌桶按固定速率放令牌、桶容量决定允许的突发，实现简单；滑动窗口按真实时间片计数，边界更精确但有状态、存储更重。固定窗口在临界点会放过 2 倍流量。网关限流常用令牌桶/漏桶，计费配额用滑动窗口更准。
+> **→** 令牌桶按固定速率放令牌、桶容量决定允许的突发，实现简单；滑动窗口计数按时间片近似（滑动日志才精确），边界比固定窗口平滑但有状态、存储更重。固定窗口在临界点会放过 2 倍流量。网关限流常用令牌桶/漏桶，计费配额用滑动窗口更准。
 >
 > **EN｜** A token bucket refills at a fixed rate and the bucket size sets the burst you allow — simple to implement. A sliding window counts over real time and is more accurate at the boundary, but it is stateful and heavier to store, and a fixed window can let through twice the limit around a boundary. Gateways usually run token or leaky buckets; billing quotas want a sliding window.
 
@@ -2900,6 +2919,7 @@ flowchart LR
     K -->|"2a hit"| A
     K -->|"2b miss"| D[("Database")]
     D -->|"3 fill"| K
+    D -->|"return result"| A
     A -.->|"write: commit DB first"| D
     A -.->|"invalidate / retry + TTL"| K
 ```
@@ -3499,7 +3519,7 @@ System.out.println(x + " " + y);
 | 09:50–10:10 | 休息、走动 | 离开屏幕 |
 | 10:10–11:00 | **M2 复盘**：M2 与 R6/V2 的答案就在本日下面 | 对照红转绿、是否清对缓存、返回不可变、删除不存在 false、非法输入不改状态；口述 60 秒取舍 |
 | 11:00–14:00 | 午饭、午休、散步 | 至少 2 小时离屏休息 |
-| 14:00–14:50 | **M3 整场盲练：20 min Breadth + 30 min R7→V3/V6**：先从已学独立主题抽 4–5 题（S1 幂等、S2 索引、S5 一致性、S9 可观测、S12 发布等）口述；再用 [r7-pricing-retries](problems/r7-pricing-retries/README.md) 做异常矩阵和可配置 maxAttempts | 20 min 独立 Breadth 口述；30 min 编码先盲练；注意旧单参构造器默认 3 次和非法 N 校验 |
+| 14:00–14:50 | **M3 整场盲练：20 min Breadth + 30 min R7→V3/V6**：先从已学独立主题抽 4–5 题（S1 幂等、S2 索引、S5 一致性、S9 可观测等）口述；再用 [r7-pricing-retries](problems/r7-pricing-retries/README.md) 做异常矩阵和可配置 maxAttempts | 20 min 独立 Breadth 口述；30 min 编码先盲练；注意旧单参构造器默认 3 次和非法 N 校验 |
 | 14:50–15:05 | 休息 | 补水、伸展 |
 | 15:05–15:55 | **M3 复盘**：V3/V6 与 M3 调用矩阵就在本日下面 | 画调用次数矩阵：持续瞬态=N 次；前 N-1 失败第 N 成功=N 次；业务/非瞬态=1 次；不额外调用；异常类型/cause 是否正确。对照自己 R7 的卡点 |
 | 15:55–16:10 | 休息 | 不再写代码 |
@@ -3508,8 +3528,6 @@ System.out.println(x + " " + y);
 | 17:30–19:30 | 晚饭、完全休息 | 不排任务 |
 | 19:30–20:15 | **低强度语言 Consolidation** `E Q25–Q28` + `P7/P10` | 线程池核心参数/有界队列；CompletableFuture thenApply/thenCompose/thenCombine；死锁与 ThreadLocal remove；堆栈/GC/泄漏。P7 char 算术输出、P10 引用传值输出 AB。只口述+对答案，不写代码 |
 | 20:15 后 | 休息 | 23:00 前睡 |
-
-**若实际 12-28 周一考试**：今天白天两套模拟照表，20:15 正常收尾；20:30–20:50 做高频六连抽，20:50–21:00 读 60 秒自我介绍并确认证件/网络/环境，21:00 后停止学习早睡。12-28 直接考试，不执行 D8 表。
 
 **如果今天精力明显下降**：保留 M2 + M2 复盘；M3 可改成仅做 V3/V6 两段编码不作完整设计，语言题只保留 1–2 个要点回顾或直接删减，不把新题移到次日；不要两套都熬到深夜。
 
@@ -4346,19 +4364,19 @@ System.out.println(s);
 
 
 
-## D8 · 12-28 周一（按 29 日考试）· 考前保温与高频二次提取
+## D8 · 12-28 周一 · 考前最后一天（12-29 14:00 考试）· 高频二次提取
 
-**目标**：若 29 日考试，今天正常工作/生活，只在晚上做轻量口述与错题回看；不学新知识、不做整套模拟。若实际 28 日考试，今天已经是考试日：12-27 晚按下面“提前考试”方案做 20 分钟高频六连抽后早睡，今天不再执行本表。
+**目标**：明天 12-29 周二 14:00 考试。今天正常工作/生活，只在晚上做轻量口述与错题回看；不学新知识、不做整套模拟，22:10 硬停。
 
 | 时间 | 分段题目 | 完成标准 |
 |---|---|---|
 | 21:00–21:20 | **高频 Breadth 六连抽**：`EST-2 → REV-2 → OPS-1 → REV-1 → REV-3 → EST-1` | 每题约 3 分钟凭记忆口述：结论+2–3 点+tradeoff；不翻答案，卡住先跳过 |
 | 21:20–21:30 | 休息 | 离开屏幕 |
-| 21:30–21:55 | **错题卡与编码错点复盘（只看自己的笔记）** | 不新开题、不翻其他日期找新答案：读自己前几天写下的错题卡和已做过的关键 5–10 行代码；口述一个最弱点：根因/边界/修复 |
+| 21:30–21:55 | **错题卡与编码错点复盘（只看自己的笔记）** | 不新开题、不翻其他日期找新答案：读自己前几天写下的错题卡（含已摘录的关键 5–10 行代码）；口述一个最弱点：根因/边界/修复 |
 | 21:55–22:10 | **考前清单与 60 秒英文自我介绍** | 用自己的真实经历说：我是谁→做过什么→结果/职责→为什么匹配（框架见本日答案末）；确认证件、网络、电源、摄像头、安静环境；22:10 停止学习 |
 | 22:10 后 | 放松、早睡 | 不刷题、不查新资料 |
 
-**如果实际是 28 日考（提前考试方案）**：12-27 周日晚 20:30–20:50 只做高频六连抽；20:50–21:00 读英文自我介绍并确认物品；21:00 后停止学习、早睡。12-28 直接考试，不执行 D8 表。
+**明天 14:00 考试**：今晚按表 22:10 停止学习，准备好证件/电脑/充电器/安静环境，按平时时间睡。
 
 ---
 
@@ -4367,7 +4385,7 @@ System.out.println(s);
 
 ---
 
-### D8 · 本日题目完整答案、要写代码与口述
+### D8 · 本日题目完整答案与口述
 
 > 今天只做已经练过的高频六题二次提取。为方便最后一天不看其他日期，下面直接附六题完整中英文答案与口述；先合上凭记忆说，再对照。
 
@@ -4529,11 +4547,21 @@ System.out.println(s);
 
 句式骨架：`I'm a backend engineer with ... experience. In my recent project, I ... As a result, ... I'm interested in this role because ...` 先用中文写下真实事实和数字，再翻成英文；不要编造头衔、项目或业绩。答题时放慢语速，说完即可，不追加未经准备的经历。
 
-### 考试日执行（12-28 / 12-29）
+## 12-29 周二 · 14:00 考试日流程
 
-**若 12-29 周二考试**：12-28 按 D8 晚间保温；12-29 起床正常早餐，最多 10–15 分钟看错题卡与英文开场/收尾句，不做新题、不刷整场、不看押题。提前检查证件、网络、电源、摄像头、安静环境；按邀约时间就位。Breadth 20 分钟每题先给结论，再两点理由，最后 tradeoff；Coding 30 分钟先读题/跑测试→复现→边做边说→最小修改→回归旧测试→最后 1–2 分钟口述根因、边界、取舍与还会补的测试。
+> **前提**：12-29 请假或至少从 12:30 起不安排工作。若无法请假，提前和主管确认午间离场；09:00–11:30 只在工间做最多 10 分钟的轻量回顾，12:30 后必须独处完成设备检查。
 
-**若 12-28 周一考试**：12-27 按 D7 两套模拟；晚 20:30–20:50 只做高频六连抽，20:50–21:00 读自我介绍并确认物品，21:00 后停止学习早睡；12-28 按上面的考试日流程执行。不要因为只剩一天再开新题。
+- **08:00–09:00 起床、正常早餐**：不空腹猛喝咖啡，不刷整题、不看别人押题。
+- **09:00–11:30 正常生活/轻量保温**：最多 10–15 分钟看自己的错题卡、英文开场/收尾句；不学新知识、不做整套模拟。
+- **11:30–12:30 正常午餐**：避免过饱；证件、电脑、充电器、耳机提前放好。
+- **12:30–13:20 检查设备与环境**：笔记本/台式机、Chrome 或 Firefox、网络、电源、摄像头、麦克风、耳机；完成 AV Test，关闭无关应用/标签/通知，确认安静环境。
+- **13:20–13:40 提前就位**：按邀约链接进入面试等待；深呼吸，看一页自我介绍/开场句；不再临时背新题。
+- **13:40–13:45 机动/洗手间**：离开屏幕活动一下；不再改答案。
+- **13:45–14:00 等待开始**：轻量呼吸/喝水，确认处于静音和安静环境。
+- **14:00 开始（计划 50 分钟：Breadth 20 + Coding 30；邀约若写 45–60 分钟以邀约为准）**：
+  - Breadth 20 分钟：每题先结论 → 2 点理由/结构 → 一句 tradeoff；估算先讲假设，找缺陷先指最先爆的环节。
+  - Coding 30 分钟：读题/跑测试 → 复现 → 边做边说 → 最小修改 → 回归旧测试 → 最后 1–2 分钟口述根因、边界、取舍、还会补的测试；不要长时间沉默。
+- **考试结束后**：休息、复盘，不立即刷题；以正式邀约上的实际时间和链接为准。
 
 # 附录 A　面试实战与英文模板
 
@@ -4673,10 +4701,10 @@ System.out.println(s);
 
 ## 3.4  考前清单（以 D1–D8 为主线）
 
-- **考前 7–3 天**：完全按文首 D1–D8 执行。T1（R2/V1、D1、F1、Java 速问、高频六场景）优先；T2 主干 R1/R5/F2/R7/M2/M3 按天完成。T3（R3/R4/R8–R11、D2、V4/V5）只有主线按时完成且精力好才在附录 C 选做，不能挤掉当天任务或睡眠。
-- **若 29 日考**：28 日按 D8 晚间表执行（21:00–22:10：高频六连抽、错题卡、轻量自我介绍/清单）；22:10 停止学习早睡。
-- **若 28 日考**：27 日按 D7 两套模拟，晚 20:30–21:00 做六连抽/自我介绍/物品确认后早睡；28 日直接考试，不执行 D8 表。
-- **当天**：只看自己的错题卡与英文开头/收尾句；不刷整题、不看别人押题；确认证件、网络、电量、安静环境。
+- **考前 7–3 天**：完全按文首 D1–D8 执行。T1（R2/V1、D1、F1、Java 速问、高频六场景）优先；T2 主干 R1/R5/F2/R7/M2/M3 按天完成。T3（R3/R4/R8–R11、D2）只有主线按时完成且精力好才在附录 C 选做；V4/V5 分别在 D1/D5 答案区作为选练，不能挤掉当天任务或睡眠。
+- **考前最后一天（12-28，D8）**：按 D8 晚间表 21:00–22:10 做六连抽、错题卡、自我介绍/清单；22:10 硬停，按平时时间睡。
+- **考试当天（12-29 周二 14:00）**：早上正常早餐；最多 10–15 分钟看错题卡与英文开头/收尾句；不刷整题、不看别人押题。12:30 开始检查证件、网络、电源、摄像头、麦克风/耳机与安静环境，按邀约提前就位。
+- **面试中**：先说思路再动手；Breadth 每题结论→2 点理由→tradeoff；Coding 先可运行版本，再优化。
 - **物品与状态**：提前确认邀约时间、允许工具、摄像头与电源；早餐正常、不空腹猛灌咖啡；面试中先说思路再动手，不会时给可工作的简单方案。
 
 ## 3.5  行为面 STAR 故事准备：真实经历模板（Behavioral）
@@ -4788,6 +4816,7 @@ flowchart LR
     K -->|"2a hit"| A
     K -->|"2b miss"| D[("Database")]
     D -->|"3 fill"| K
+    D -->|"return result"| A
     A -.->|"write: commit DB first"| D
     A -.->|"invalidate / retry + TTL"| K
 ```
@@ -4839,11 +4868,11 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    C["Retry: same key + same request"] --> A["Payment API"]
+    C["Request/retry: same tenant + same idempotency key"] --> A["Payment API"]
     A --> E{"Key already stored for tenant?"}
     E -->|"yes, same fingerprint"| OK["Return original result"]
     E -->|"yes, different fingerprint"| CF["409 Conflict"]
-    E -->|"no"| T["Transaction: insert payment + idempotency record"]
+    E -->|"no"| T["Transaction: insert payment row carrying idempotency key"]
     T --> U[("Unique (tenant_id, key)")]
     U -->|"insert wins"| OK
     U -->|"duplicate-key loser"| Q["Re-read stored winner, compare fingerprint"]
@@ -4851,7 +4880,7 @@ flowchart TD
     Q -->|"different"| CF
 ```
 
-**口述**：客户端重试携带同一幂等键。服务端按租户+key 查已存记录，请求指纹相同返回原结果，指纹不同（金额或 orderId 等）返回 409；未命中时业务写入与幂等记录同事务，用唯一约束处理并发。撞键输家回查赢家，不要在 rollback-only 外层事务里继续；记录保留到重试窗口结束。取舍是存储/查询开销换重试安全。
+**口述**：客户端重试携带同一幂等键。服务端按租户+key 查已存记录，请求指纹相同返回原结果，指纹不同（金额或 orderId 等）返回 409；未命中时插入 payment 行（该行同时保存幂等键；本题复用 payment 表，独立幂等表/TTL 是通用扩展），用唯一约束处理并发。撞键输家回查赢家，不要在 rollback-only 外层事务里继续；记录保留到重试窗口结束。取舍是存储/查询开销换重试安全。
 
 ## 4.5  Java 一页易错速查（Java 17）
 
@@ -5956,7 +5985,7 @@ The root cause is treating size as identity, but size is only necessary, not suf
 
 ---
 
-## C.3　D2 Room Booking（选做纯 Java 多阶段）
+## C.3　D1/D2 参考材料（D1 Account Ledger 为主线 D4 任务；D2 Room Booking 为选做）
 
 ##### 5.4  固定训练法与参考指南
 
@@ -5973,7 +6002,7 @@ The root cause is treating size as identity, but size is only necessary, not suf
 **与现有备考计划的配合**
 
 - 纯内存 D1/D2 练“短时间读陌生多类代码并增量改造”；M2–M3 仍练 20+30 分钟整场节奏，两者互补。
-- D1 Account Ledger 属高优先级补强，D2 Room Booking 为选做；原 R/F/V 题不必删，它们分别覆盖服务层数据库查询、框架事务和更大的扩展。
+- D1 Account Ledger 是 D4 主线任务，本附录只保留参考材料；D2 Room Booking 为本轮未排的选做。两者都练“短时间读陌生多类代码并增量改造”；原 R/F/V 题不必删，它们分别覆盖服务层数据库查询、框架事务和更大的扩展。
 - 语言速问只针对面试所用语言。本仓库以 Java 为参考语言，当前新增内容按 Java 优先；若实际面试用 Python/Go 等，优先把 D1/D2 的思路用目标语言重做，而不是同时背两套语法。
 
 ---
@@ -6362,9 +6391,9 @@ public final class RoomBookingService {
 
 **English:** A payment platform must notify merchants of payment-success events. How would you design delivery, signature verification, retries, and replay protection?
 
-**要点**：业务事务写事件到 outbox，提交后由可靠中继异步 HTTP POST 到商户登记的 HTTPS URL，避免在支付事务内直接发网络请求。事件带唯一 ID、类型、版本、时间戳和负载；用平台私钥/共享密钥对原始负载+时间戳做 HMAC 签名，接收方验签并拒绝超时窗口外时间戳/重复 nonce，防重放。商户应快速返回 2xx（先落库/入队再处理），非 2xx/超时按指数退避重试并设上限/DLQ，至少一次投递要求商户按事件 ID 幂等去重。登记 URL 防 SSRF：仅 HTTPS、限制端口/DNS、禁止内网元数据地址；监控失败率并支持手工重放。
+**要点**：业务事务写事件到 outbox，提交后由可靠中继异步 HTTP POST 到商户登记的 HTTPS URL，避免在支付事务内直接发网络请求。事件带唯一 ID、类型、版本、时间戳和负载；二选一：用共享密钥对原始负载+时间戳做 HMAC-SHA256，或平台私钥做 RSA/ECDSA/Ed25519 数字签名；接收方用共享密钥或平台公钥验签，并拒绝超时窗口外时间戳和重复事件 ID，防重放。商户应快速返回 2xx（先落库/入队再处理），非 2xx/超时按指数退避重试并设上限/DLQ，至少一次投递要求商户按事件 ID 幂等去重。登记 URL 防 SSRF：仅 HTTPS、限制端口/DNS、禁止内网元数据地址；监控失败率并支持手工重放。
 
-**口述**：Webhook 是至少一次推送。我先在本地事务写 outbox，提交后异步签名 POST，带事件 ID、时间戳和 HMAC；接收端验签、限时间窗、按事件 ID 幂等，快速 2xx 后再处理。失败指数退避重试，超限进死信并告警；回调 URL 要防 SSRF。不能因对方超时在支付事务里无限重试，否则拖垮主流程。
+**口述**：Webhook 是至少一次推送。我先在本地事务写 outbox，提交后异步签名 POST，带事件 ID、时间戳和 HMAC-SHA256（或平台私钥数字签名）；接收端验签、限时间窗、按事件 ID 幂等，快速 2xx 后再处理。失败指数退避重试，超限进死信并告警；回调 URL 要防 SSRF。不能因对方超时在支付事务里无限重试，否则拖垮主流程。
 
 **English**：Webhooks are at-least-once pushes. I write events to a transactional outbox and a relay signs each HTTP POST with an HMAC over the payload and timestamp; events carry unique IDs and versions. Receivers verify the signature and freshness window, deduplicate by event ID and return 2xx quickly after durable enqueueing. Failed deliveries retry with exponential backoff and go to a dead-letter queue with alerts; callback URLs are SSRF-hardened. This decouples payment commits from merchant availability and turns delivery into an observable retry problem.
 
