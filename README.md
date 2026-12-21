@@ -18,6 +18,8 @@
 - **附录 D 是选做补充**：来自通用 Karat 社区面经的 DSA/架构审查加练，不属于已确认的 GCB5 主线；只有主线完成、精力富余，或邀约明确提到相关形式时才看，不替代 20+30 主线。
 
 
+- **Breadth 口述长度对齐 20 分钟考试**：每题第一轮只练 **60–90 秒**：结论 → 机制/2–3 点 → tradeoff → 失败模式或监控；有追问问再展开到 2–3 分钟。文中的“3 分钟答法 / 完整英文示范 70–90 秒”是学习参考，不是每题考试都要说满 3 分钟。20 分钟通常是多个孤立 topic 的快问快答，不要把主题强行串成一个大型系统。
+
 ## 记忆回路：每日开始 3 分钟 + 结束 5 分钟
 
 > 用间隔提取强化记忆：先合上材料回忆，再看锚点，只补遗漏关键词。不重读长答案，也不把复习堆到 D8。下面给出可执行的固定时段；最多 3 个重点，卡住 10 秒就看本行锚点，锚点不够再看自己前几天的错题卡。
@@ -45,8 +47,8 @@
 |---|---|---|
 | 21:00–21:30 | **A · 高频 Breadth 后三题**：`REV-1 → REV-3 → EST-1` | 每题先口述再看骨架：无界线程/重试 → 有界池+队列+背压+幂等；一致哈希只均衡数量不均衡字节/热点；日志 100×200×300B 推年存储与冷热分层 |
 | 21:30–21:40 | 休息 | 离开屏幕 |
-| 21:40–22:15 | **B · F1 支付账本部分退款（T1 加功能）**：[f1-payment-refunds](problems/f1-payment-refunds/README.md)，限时 35 min | 同 ID 同 payload 返回原退款；不同 payload 冲突 `IllegalStateException`；超额/非法不改状态且不占 ID；整数分、不超退、查询有序不可变 |
-| 22:15–22:25 | 休息 | 补水、伸展 |
+| 21:40–22:10 | **B · F1 支付账本部分退款（T1 加功能）**：[f1-payment-refunds](problems/f1-payment-refunds/README.md)，限时 30 min | 同 ID 同 payload 返回原退款；不同 payload 冲突 `IllegalStateException`；超额/非法不改状态且不占 ID；整数分、不超退、查询有序不可变 |
+| 22:10–22:25 | 休息、整理验收点 | 离开屏幕；把 F1 的 3–5 个关键验收点记在错题卡，不继续写代码 |
 | 22:25–22:40 | **C · Quickfire B**：`Q7–Q10` + `P3/P6/P12` | checked/unchecked、finally/try-with-resources、保留 cause、重试分类；P3 finally 覆盖返回值、P6 整数除法、P12 suppressed |
 | 22:40 后 | 收尾休息 | 写错题卡，不补新题；23:00 前睡 |
 
@@ -146,13 +148,13 @@ flowchart LR
 
 **完整英文示范（约 70 秒）**
 
-> Let me state the assumptions first. A hundred services at two hundred lines per second is twenty thousand lines per second. If one stored line averages about three hundred bytes after compression, that is six megabytes per second, or roughly 0.52 terabytes per day. Over 365 days a single copy is about 189 terabytes. With two replicas and about twenty percent overhead for indexes and metadata, I would provision roughly 450 terabytes, or about half a petabyte, for a year. For the hot thirty days the same math gives around 37 terabytes with replication. That tells me storage cost is significant but predictable. I would stream logs into a buffer, batch and compress them in object storage, and use lifecycle policies to move older data to cold tiers while keeping only the recent window searchable. I would also sample debug logs and monitor actual bytes per event. The trade-off is retention and query speed versus cost, and I would validate the average size from a real one-day sample.
+> Let me state the assumptions first. A hundred services at two hundred lines per second is twenty thousand lines per second. If one stored line averages about three hundred bytes after compression, that is six megabytes per second, or roughly 0.52 terabytes per day. Over 365 days a single copy is about 189 terabytes. With two replicas and about twenty percent overhead for indexes and metadata, I would provision roughly 454 terabytes, or about 0.45 petabytes, for a year. For the hot thirty days the same math gives around 37 terabytes with replication. That tells me storage cost is significant but predictable. I would stream logs into a buffer, batch and compress them in object storage, and use lifecycle policies to move older data to cold tiers while keeping only the recent window searchable. I would also sample debug logs and monitor actual bytes per event. The trade-off is retention and query speed versus cost, and I would validate the average size from a real one-day sample.
 
 **复习映射**：S11 容量估算、S9 可观测性。
 
 
 
-#### D1 编码答案：F1 Payment Ledger（含 V4）
+#### D1 编码答案：F1 Payment Ledger（含选练 V4，不在今日必做）
 
 ##### 2.19  功能扩展练习：F1 支付账本部分退款
 
@@ -845,6 +847,15 @@ public class PaymentService {
     // 不在事务里：唯一键冲突后要开新事务回查
     public Payment charge(String tenantId, String orderId,
                           String idempotencyKey, BigDecimal amount) {
+        if (tenantId == null || tenantId.isBlank()) {
+            throw new IllegalArgumentException("X-Tenant-Id is required");
+        }
+        if (orderId == null || orderId.isBlank()) {
+            throw new IllegalArgumentException("orderId is required");
+        }
+        if (amount == null) {
+            throw new IllegalArgumentException("amount is required");
+        }
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
             throw new IllegalArgumentException("Idempotency-Key is required");
         }
@@ -875,6 +886,20 @@ public class PaymentService {
 ```
 
 注意：`charge` 不再标 `@Transactional`。首次插入由 `TransactionTemplate` 开启并提交独立事务；如果把它放在一个外层事务里，唯一键冲突会把外层事务标记为 rollback-only，随后回查或返回都会失败。`PaymentService` 的单构造器由 Spring 自动注入 `PaymentRepository` 与 `TransactionTemplate`。
+
+**HTTP 状态码映射**：`ConflictException` 已带 `@ResponseStatus(HttpStatus.CONFLICT)`，会映射为 **409**；`IllegalArgumentException` 本身默认可能变成 **500**，所以 Web 层应显式用 `@RestControllerAdvice` 映射为 **400 Bad Request**。例如：
+
+```java
+@RestControllerAdvice
+class ApiExceptionHandler {
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    void badRequest(IllegalArgumentException e) {
+        // 返回统一错误体 {code, message, traceId} 时在此封装
+    }
+}
+```
+
 
 **补测试**
 
@@ -1055,7 +1080,7 @@ System.out.println(counts.get("a") + " " + counts.get("c") + " " + counts.getOrD
 
 | 时间 | 分段题目 | 完成标准 |
 |---|---|---|
-| 21:00–21:30 | **B：S4 异步消息 + S5 事务一致性** | 各先 3 分钟口述再看骨架：S4 至少一次+消费幂等、分区内顺序、DLQ/积压、outbox；S5 优先本地事务、outbox、saga 补偿、T+1 对账、为什么不用 XA。有余力把 S-V4“已处理未 ack 崩溃”口述一遍。**只记关键词，不逐字背** |
+| 21:00–21:30 | **B：S4 异步消息 + S5 事务一致性** | 各先 60–90 秒口述再看骨架（有余力再展开到 2–3 分钟）：S4 至少一次+消费幂等、分区内顺序、DLQ/积压、outbox；S5 优先本地事务、outbox、saga 补偿、T+1 对账、为什么不用 XA。有余力把 S-V4“已处理未 ack 崩溃”口述一遍。**只记关键词，不逐字背** |
 | 21:30–21:40 | 休息 | 离开屏幕 |
 | 21:40–22:10 | **A：R5 EntryExitTracker 并发**：[r5-entry-exit](problems/r5-entry-exit/README.md) 限时 30 min | 复现并发 `enter` 只能一个 true；说出 check-then-act 与锁/原子 map 操作；回归 exit 同样原子。只复习当天 R5，不引用其他日期的未学内容 |
 | 22:10–22:25 | **C：Quickfire** `Q13–Q16` + `P11`；写错题卡 | 说出 HashSet/LinkedHashSet/TreeSet 顺序与复杂度；fail-fast 用迭代器/removeIf；P11 能解释移除后下一轮 `ConcurrentModificationException` 与为何“删最后一个可能不抛” |
@@ -1935,7 +1960,7 @@ System.out.println(result);
 
 | 时间 | 分段题目 | 完成标准 |
 |---|---|---|
-| 21:00–21:30 | **B：S6 扩展分片 + S7 限流** | S6：先找瓶颈→无状态水平扩→读副本/缓存→写多才分片→高基数均匀分片键→预分片/一致哈希/双写迁移；S7：令牌桶/滑动窗口/漏桶、Redis+Lua 原子、429+Retry-After、本地+集中两层。每题 3 分钟口述后只补“加分/易错点” |
+| 21:00–21:30 | **B：S6 扩展分片 + S7 限流** | S6：先找瓶颈→无状态水平扩→读副本/缓存→写多才分片→高基数均匀分片键→预分片/一致哈希/双写迁移；S7：令牌桶/滑动窗口/漏桶、Redis+Lua 原子、429+Retry-After、本地+集中两层。每题先 60–90 秒口述，时间有余再展开；只补“加分/易错点” |
 | 21:30–21:40 | 休息 | 离开屏幕 |
 | 21:40–22:10 | **A：F2 商品目录过滤 + 键集分页**：[f2-catalog-search](problems/f2-catalog-search/README.md) 限时 30 min | 先写/口述验收：active、category 忽略大小写、价格双闭区间、SKU 升序、afterSku 排他、limit 1–100、只有还有下一条才返回 cursor；`CatalogPage` 不可变；22:10 到点即收，不占 Quickfire/记忆回路时间 |
 | 22:10–22:25 | **C：Quickfire** `Q20/Q21` + `Q22`；写错题卡 | Optional：`orElse` 会先求值 vs `orElseGet` 惰性、Optional 用于返回值；Java17 instanceof 模式/switch 表达式/sealed；并发原子性/可见性/有序性、synchronized vs volatile vs Atomic |
@@ -2582,7 +2607,7 @@ class V5AcceptanceTest {
 | 10:15–10:25 | 休息 | 走动、补水 |
 | 10:25–10:55 | **C · V1 仅统计成功交易（补课）**：[v1-completed-average](problems/v1-completed-average/README.md)，限时 30 min | 只有该客户 COMPLETED 计入分子和分母，无成功交易返回 0；验证与 R2 的口径差异（答案见本日 D6 下方） |
 | 10:55–11:05 | 休息 | 离开屏幕 |
-| 11:05–11:35 | **Breadth：S3 缓存 + S-V3 删缓存失败** | S3 3 分钟口述 cache-aside/穿透/击穿/雪崩/TTL；S-V3 说 DB 提交后删缓存失败的 TTL/重试/outbox/CDC/回填竞态（答案见本日 D6 下方） |
+| 11:05–11:35 | **Breadth：S3 缓存 + S-V3 删缓存失败** | S3 先 60–90 秒口述 cache-aside/穿透/击穿/雪崩/TTL；有余力再展开 S-V3（DB 提交后删缓存失败：TTL/重试/outbox/CDC/回填竞态）（答案见本日 D6 下方） |
 | 11:35–20:50 | 午饭、午休、运动、晚饭 | 至少 2 小时真正离屏，不补新题 |
 | 21:00–21:30 | **B：S9 可观测性 + S10 容错** | S9：SLO→日志/traceId→RED/USE→追踪→告警/runbook；S10：超时层层小于上游、有界重试+退避抖动、熔断、舱壁、降级 |
 | 21:30–21:40 | 休息 | 离开屏幕 |
@@ -4539,7 +4564,7 @@ System.out.println(s);
 
 **完整英文示范（约 70 秒）**
 
-> Let me state the assumptions first. A hundred services at two hundred lines per second is twenty thousand lines per second. If one stored line averages about three hundred bytes after compression, that is six megabytes per second, or roughly 0.52 terabytes per day. Over 365 days a single copy is about 189 terabytes. With two replicas and about twenty percent overhead for indexes and metadata, I would provision roughly 450 terabytes, or about half a petabyte, for a year. For the hot thirty days the same math gives around 37 terabytes with replication. That tells me storage cost is significant but predictable. I would stream logs into a buffer, batch and compress them in object storage, and use lifecycle policies to move older data to cold tiers while keeping only the recent window searchable. I would also sample debug logs and monitor actual bytes per event. The trade-off is retention and query speed versus cost, and I would validate the average size from a real one-day sample.
+> Let me state the assumptions first. A hundred services at two hundred lines per second is twenty thousand lines per second. If one stored line averages about three hundred bytes after compression, that is six megabytes per second, or roughly 0.52 terabytes per day. Over 365 days a single copy is about 189 terabytes. With two replicas and about twenty percent overhead for indexes and metadata, I would provision roughly 454 terabytes, or about 0.45 petabytes, for a year. For the hot thirty days the same math gives around 37 terabytes with replication. That tells me storage cost is significant but predictable. I would stream logs into a buffer, batch and compress them in object storage, and use lifecycle policies to move older data to cold tiers while keeping only the recent window searchable. I would also sample debug logs and monitor actual bytes per event. The trade-off is retention and query speed versus cost, and I would validate the average size from a real one-day sample.
 
 **复习映射**：S11 容量估算、S9 可观测性。
 
